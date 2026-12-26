@@ -3213,6 +3213,398 @@ const VFX3D = (() => {
     ui.restore();
   }
 
+  // ==========================================================================
+  //  15. VFX3D.skillCallout(C, cam, worldPos, t, t0, opts)
+  //      Diegetic 3D World-Space Skill Invocation Glyphs:
+  //      - Claude ('claude'): Italic ink-blade slash + 'Agent()' dissolving in embers
+  //      - Codex  ('codex') : Geometric spatial-rift corner brackets + 'spawn_agent()'
+  //                           / 'close_agent()' (+ 4 closing diamond pips on recall!)
+  // ==========================================================================
+  function skillCallout(C, cam, worldPos, t, t0, opts) {
+    const o = opts || {};
+    const dur = o.dur ?? 0.90;
+    const dt = t - t0;
+    if (dt < 0 || dt > dur) return;
+
+    const fg = C.fg || C.ui;
+    const glowF = C.glowF;
+    if (!fg) return;
+
+    const style = o.style === 'claude' ? 'claude' : 'codex';
+    const label = o.label || (style === 'claude' ? 'Agent' : 'spawn_agent');
+    const suffix = o.suffix !== undefined ? o.suffix : '()';
+    const seed = o.seed ?? Math.round(t0 * 100);
+    const W = C.W || 1920;
+    const H = C.H || 1080;
+
+    // 1. Project 3D world position (with gentle organic drift) -> screen space
+    const uLife = clamp(dt / dur, 0, 1);
+    let sx, sy, depthScale = 1.0;
+    if (o.screenPos) {
+      sx = o.screenPos[0] + (o.drift ? o.drift[0] * dt * 60 : 0);
+      sy = o.screenPos[1] + (o.drift ? o.drift[1] * dt * 60 : 0);
+      depthScale = 1.0;
+    } else if (cam && worldPos) {
+      const wp = toArr(worldPos);
+      const dr = o.drift ? toArr(o.drift) : [0, style === 'claude' ? 0.22 : 0.10, 0];
+      const p3 = [wp[0] + dr[0] * dt, wp[1] + dr[1] * dt, wp[2] + dr[2] * dt];
+      const sp = projW(cam, p3);
+      if (!sp || !Number.isFinite(sp.x) || !Number.isFinite(sp.y) || sp.z <= 0.6) return;
+      sx = sp.x;
+      sy = sp.y;
+      depthScale = clamp(12.5 / Math.max(4.5, sp.z), 0.84, 1.16);
+    } else {
+      return;
+    }
+
+    // Keep comfortably inside cinema safe margins regardless of camera shake
+    sx = clamp(sx, 180, W - 180);
+    sy = clamp(sy, 96, H - 96);
+
+    // Optional subtle screen-space anchor from spatial slit / portal / casting hand
+    let ax = null, ay = null;
+    if (o.anchor3 && cam) {
+      const ap = projW(cam, toArr(o.anchor3));
+      if (ap && Number.isFinite(ap.x) && Number.isFinite(ap.y) && ap.z > 0.6) {
+        ax = ap.x;
+        ay = ap.y;
+      }
+    }
+
+    // 2. Envelope timing: crisp 0.10s snap-in, clean hold, faction-native exit
+    const inDur = o.inDur ?? 0.11;
+    const outDur = o.outDur ?? (style === 'claude' ? 0.24 : 0.18);
+    const uIn = clamp(dt / inDur, 0, 1);
+    const eIn = outExpo(uIn);
+    const uOut = clamp((dur - dt) / outDur, 0, 1);
+    const eOut = outCubic(uOut);
+    const env = Math.min(eIn, eOut);
+    if (env <= 0.005) return;
+
+    const baseSize = o.size ?? (style === 'claude' ? 34 : 31);
+    const fontSize = Math.round(clamp(baseSize * depthScale, 25, 40));
+    const fontSpec = style === 'claude'
+      ? `italic 700 ${fontSize}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`
+      : `700 ${fontSize}px "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace`;
+
+    // Measure text accurately
+    fg.save();
+    fg.font = fontSpec;
+    const mainW = fg.measureText(label).width;
+    const sufW = suffix ? fg.measureText(suffix).width : 0;
+    const chevW = style === 'claude' ? fg.measureText('› ').width : 0;
+    const totalW = chevW + mainW + sufW;
+    fg.restore();
+
+    const halfW = totalW * 0.5;
+    const padX = style === 'claude' ? 14 : 18;
+    const padY = Math.round(fontSize * 0.52);
+
+    // 3. Faction colors
+    const colAccent = style === 'claude' ? '#ff5422' : '#32e6ff';
+    const colBright = style === 'claude' ? '#ff854f' : '#7cf4ff';
+    const colCore = style === 'claude' ? '#fff8f0' : '#eefeff';
+    const colInk = style === 'claude' ? '#07050a' : '#040914';
+
+    // Ephemeral exit drift for Claude vs crisp snap-shut for Codex
+    const exitFrac = 1 - uOut;
+    const offX = style === 'claude'
+      ? lerp(-18, 0, eIn) + exitFrac * 14
+      : (dt < 0.065 ? sHash(seed + Math.floor(dt * 90) * 13) * 2.5 * (1 - dt / 0.065) : 0);
+    const offY = style === 'claude'
+      ? -exitFrac * 10
+      : 0;
+    const cx = sx + offX;
+    const cy = sy + offY;
+
+    // 4. Optional subtle connecting energy hairline to slit/portal (Codex spatial discipline)
+    if (ax !== null && ay !== null) {
+      const dist = Math.hypot(cx - ax, cy - ay);
+      if (dist > 36 && dist < 520) {
+        const edgeX = cx + (ax < cx ? -(halfW + padX) : (halfW + padX)) * 0.55;
+        const edgeY = cy + (ay > cy ? padY + 3 : -(padY + 3));
+        const tipX = lerp(ax, edgeX, clamp(eIn * 1.25, 0, 1));
+        const tipY = lerp(ay, edgeY, clamp(eIn * 1.25, 0, 1));
+        const startX = lerp(ax, edgeX, 0.22);
+        const startY = lerp(ay, edgeY, 0.22);
+
+        const drawLink = (ctx, lw, alphaMul) => {
+          const lg = ctx.createLinearGradient(startX, startY, tipX, tipY);
+          if (style === 'claude') {
+            lg.addColorStop(0.0, 'rgba(255, 76, 28, 0)');
+            lg.addColorStop(0.55, `rgba(255, 84, 34, ${(0.34 * env * alphaMul).toFixed(4)})`);
+            lg.addColorStop(1.0, `rgba(255, 130, 74, ${(0.56 * env * alphaMul).toFixed(4)})`);
+          } else {
+            lg.addColorStop(0.0, 'rgba(42, 224, 255, 0)');
+            lg.addColorStop(0.55, `rgba(42, 224, 255, ${(0.36 * env * alphaMul).toFixed(4)})`);
+            lg.addColorStop(1.0, `rgba(124, 244, 255, ${(0.62 * env * alphaMul).toFixed(4)})`);
+          }
+          ctx.save();
+          ctx.strokeStyle = lg;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+          // Tiny geometric anchor diamond at callout joint
+          if (eIn > 0.55) {
+            ctx.fillStyle = style === 'claude'
+              ? `rgba(255, 102, 46, ${(0.72 * env * alphaMul).toFixed(4)})`
+              : `rgba(88, 240, 255, ${(0.78 * env * alphaMul).toFixed(4)})`;
+            const dr = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY - dr);
+            ctx.lineTo(tipX + dr, tipY);
+            ctx.lineTo(tipX, tipY + dr);
+            ctx.lineTo(tipX - dr, tipY);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+        drawLink(fg, 1.35, 1.0);
+        if (glowF) drawLink(glowF, 2.6, 0.55);
+      }
+    }
+
+    // 5. Feather-soft atmospheric ink halo behind glyphs (NO solid box — ensures high contrast on overcast sky!)
+    fg.save();
+    fg.translate(cx, cy);
+    const haloRx = halfW + padX + 28;
+    const haloRy = padY + 20;
+    fg.scale(1.0, haloRy / Math.max(1, haloRx));
+    const hg = fg.createRadialGradient(0, 0, haloRx * 0.14, 0, 0, haloRx);
+    hg.addColorStop(0.0, `rgba(5, 8, 15, ${(0.36 * env).toFixed(4)})`);
+    hg.addColorStop(0.58, `rgba(5, 8, 15, ${(0.16 * env).toFixed(4)})`);
+    hg.addColorStop(1.0, 'rgba(5, 8, 15, 0)');
+    fg.fillStyle = hg;
+    fg.beginPath();
+    fg.arc(0, 0, haloRx, 0, TAU);
+    fg.fill();
+    fg.restore();
+
+    // 6. Faction-specific diegetic framing accent
+    if (style === 'claude') {
+      // Tapered diagonal vermilion ink-blade underline zipping left-to-right!
+      const slashProg = clamp(dt / 0.14, 0, 1);
+      const slashE = outExpo(slashProg);
+      const xL = cx - halfW - 10;
+      const xR = lerp(xL, cx + halfW + 14, slashE);
+      const yBase = cy + padY + 3;
+      const slant = -2.2;
+
+      const drawBladeLine = (ctx, thickness, col, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(xL, yBase + slant - thickness * 0.65);
+        ctx.lineTo(xR, yBase - slant);
+        ctx.lineTo(xL + 8, yBase + slant + thickness * 0.85);
+        ctx.lineTo(xL - 5, yBase + slant + thickness * 0.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      drawBladeLine(fg, 4.6, colInk, env * 0.92);
+      drawBladeLine(fg, 2.7, colAccent, env * 0.98);
+      if (glowF) drawBladeLine(glowF, 5.0, colAccent, env * 0.62);
+
+      // Drifting vermilion embers sparking off the blade underline & on ephemeral dissolve!
+      if (glowF) {
+        glowF.save();
+        const nEmbers = 6;
+        for (let i = 0; i < nEmbers; i++) {
+          const s0 = seed * 17 + i * 31;
+          const spawnDelay = i < 3 ? 0.02 + i * 0.04 : dur - outDur - 0.04 + (i - 3) * 0.04;
+          const age = dt - spawnDelay;
+          if (age < 0 || age > 0.42) continue;
+          const eu = age / 0.42;
+          const ea = Math.sin(eu * Math.PI) * (i >= 3 ? 0.95 : 0.72);
+          const ex = lerp(xL + 10, cx + halfW + 6, hash1(s0 + 1)) + age * (48 + hash1(s0 + 2) * 58);
+          const ey = (i < 3 ? yBase : cy + sHash(s0 + 3) * padY * 0.8) - age * (26 + hash1(s0 + 4) * 34);
+          const er = lerp(1.6, 3.2, hash1(s0 + 5)) * (1 - eu * 0.4);
+          glowF.fillStyle = `rgba(255, 92, 36, ${ea.toFixed(4)})`;
+          glowF.beginPath();
+          glowF.arc(ex, ey, er, 0, TAU);
+          glowF.fill();
+        }
+        glowF.restore();
+      }
+    } else {
+      // Codex: Geometric spatial-rift brackets snapping open horizontally from center slit!
+      const openScale = Math.min(outExpo(clamp(dt / 0.11, 0, 1)), outExpo(clamp((dur - dt) / 0.14, 0, 1)));
+      const bx = (halfW + padX) * openScale;
+      const by = padY + 3;
+      const arm = Math.min(13, bx * 0.35);
+
+      const drawBrackets = (ctx, lw, col, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'square';
+        ctx.lineJoin = 'miter';
+        ctx.beginPath();
+        // Top-left & bottom-left L-bracket corners
+        ctx.moveTo(cx - bx + arm, cy - by);
+        ctx.lineTo(cx - bx, cy - by);
+        ctx.lineTo(cx - bx, cy + by);
+        ctx.lineTo(cx - bx + arm, cy + by);
+        // Top-right & bottom-right L-bracket corners
+        ctx.moveTo(cx + bx - arm, cy - by);
+        ctx.lineTo(cx + bx, cy - by);
+        ctx.lineTo(cx + bx, cy + by);
+        ctx.lineTo(cx + bx - arm, cy + by);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      drawBrackets(fg, 4.4, colInk, env * 0.88);
+      drawBrackets(fg, 1.9, colBright, env * 0.96);
+      if (glowF) drawBrackets(glowF, 3.8, colAccent, env * 0.62);
+
+      // Brief crisp vertical spatial-slit flash on exact open (dt < 0.08) and exact close (last 0.08s)
+      const slitFlash = dt < 0.08 ? (1 - dt / 0.08) : (dur - dt < 0.08 ? (1 - (dur - dt) / 0.08) : 0);
+      if (slitFlash > 0.02 && glowF) {
+        glowF.save();
+        glowF.strokeStyle = `rgba(180, 250, 255, ${(slitFlash * 0.90).toFixed(4)})`;
+        glowF.lineWidth = 2.5 * slitFlash + 1.0;
+        glowF.beginPath();
+        glowF.moveTo(cx, cy - by - 12);
+        glowF.lineTo(cx, cy + by + 12);
+        glowF.stroke();
+        glowF.restore();
+      }
+    }
+
+    // 7. Crisp Diegetic Monospace Glyphs (thick obsidian cel-outline + white-hot core + tinted parens + bloom)
+    const textScaleX = style === 'codex'
+      ? clamp(lerp(0.62, 1.0, outExpo(clamp(dt / 0.10, 0, 1))) * lerp(0.55, 1.0, outCubic(clamp((dur - dt) / 0.13, 0, 1))), 0.05, 1.0)
+      : lerp(1.09, 1.0, eIn);
+    const textScaleY = style === 'claude' ? lerp(0.92, 1.0, eIn) : 1.0;
+
+    const drawTextPass = (ctx, isGlow) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(textScaleX, textScaleY);
+      ctx.font = fontSpec;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      const xStart = -halfW;
+
+      if (isGlow) {
+        ctx.globalAlpha = clamp(env * 0.46, 0, 1);
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = colAccent;
+        ctx.lineWidth = fontSize * 0.18;
+        if (style === 'claude') {
+          ctx.strokeText('› ', xStart, 0);
+        }
+        ctx.strokeText(label, xStart + chevW, 0);
+        if (suffix) ctx.strokeText(suffix, xStart + chevW + mainW, 0);
+      } else {
+        ctx.globalAlpha = clamp(env, 0, 1);
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = colInk;
+        ctx.lineWidth = Math.max(4.6, fontSize * 0.17);
+        // Dark cel-ink outline pass
+        if (style === 'claude') ctx.strokeText('› ', xStart, 0);
+        ctx.strokeText(label, xStart + chevW, 0);
+        if (suffix) ctx.strokeText(suffix, xStart + chevW + mainW, 0);
+        // Crisp foreground fill pass
+        if (style === 'claude') {
+          ctx.fillStyle = colBright;
+          ctx.fillText('› ', xStart, 0);
+        }
+        ctx.fillStyle = colCore;
+        ctx.fillText(label, xStart + chevW, 0);
+        if (suffix) {
+          ctx.fillStyle = colBright;
+          ctx.fillText(suffix, xStart + chevW + mainW, 0);
+        }
+      }
+      ctx.restore();
+    };
+
+    if (glowF) drawTextPass(glowF, true);
+    drawTextPass(fg, false);
+
+    // 8. Optional Lifecycle Diamond Pips (for Codex close_agent() reclaiming all 4 persistent agents!)
+    if (Array.isArray(o.pipTimes) && o.pipTimes.length > 0) {
+      const n = o.pipTimes.length;
+      const gap = 24;
+      const py = cy + padY + 21;
+      const x0 = cx - (n - 1) * gap * 0.5;
+      const rPip = 5.4;
+
+      for (let i = 0; i < n; i++) {
+        const px = x0 + i * gap;
+        const pt = o.pipTimes[i];
+        const closed = t >= pt;
+        const sinceClose = t - pt;
+
+        fg.save();
+        fg.globalAlpha = clamp(env, 0, 1);
+        fg.beginPath();
+        fg.moveTo(px, py - rPip);
+        fg.lineTo(px + rPip, py);
+        fg.lineTo(px, py + rPip);
+        fg.lineTo(px - rPip, py);
+        fg.closePath();
+
+        if (!closed) {
+          fg.strokeStyle = colInk;
+          fg.lineWidth = 3.6;
+          fg.stroke();
+          fg.fillStyle = '#56f2ff';
+          fg.fill();
+          if (glowF) {
+            glowF.save();
+            glowF.globalAlpha = clamp(env * 0.72, 0, 1);
+            glowF.fillStyle = '#28e0ff';
+            glowF.beginPath();
+            glowF.arc(px, py, rPip * 1.35, 0, TAU);
+            glowF.fill();
+            glowF.restore();
+          }
+        } else {
+          // Clean hollow diamond showing this sub-agent has been explicitly closed!
+          fg.strokeStyle = colInk;
+          fg.lineWidth = 3.2;
+          fg.stroke();
+          fg.strokeStyle = 'rgba(84, 232, 255, 0.46)';
+          fg.lineWidth = 1.5;
+          fg.stroke();
+
+          // Crisp 0.28s cyan micro-ripple right on exact recall tick!
+          if (sinceClose >= 0 && sinceClose < 0.28) {
+            const ru = sinceClose / 0.28;
+            const rr = lerp(rPip, rPip * 3.1, outCubic(ru));
+            const ra = (1 - ru) * env;
+            const drawRip = (ctx, lw, alphaMul) => {
+              ctx.save();
+              ctx.strokeStyle = `rgba(140, 250, 255, ${(ra * alphaMul).toFixed(4)})`;
+              ctx.lineWidth = lw;
+              ctx.beginPath();
+              ctx.moveTo(px, py - rr);
+              ctx.lineTo(px + rr, py);
+              ctx.lineTo(px, py + rr);
+              ctx.lineTo(px - rr, py);
+              ctx.closePath();
+              ctx.stroke();
+              ctx.restore();
+            };
+            drawRip(fg, 1.8, 0.95);
+            if (glowF) drawRip(glowF, 3.2, 0.75);
+          }
+        }
+        fg.restore();
+      }
+    }
+  }
+
   return {
     slashRibbon,
     shockRing,
@@ -3230,6 +3622,7 @@ const VFX3D = (() => {
     focusLines,
     splitSlashDivider,
     titleSmash,
+    skillCallout,
   };
 })();
 if (typeof globalThis !== 'undefined') globalThis.VFX3D = VFX3D;

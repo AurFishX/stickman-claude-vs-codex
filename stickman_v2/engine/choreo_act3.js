@@ -796,6 +796,28 @@
     // Clamp Act III rblur strictly <= 0.095 for crisp tactical squad readability
     fx.rblur = Math.min(fx.rblur, 0.095);
 
+    // Diegetic 3D Skill Callouts: Claude's Starburst Agent() blitz + Codex's spawn_agent() #3 & #4!
+    if (VFX3D.skillCallout) {
+      if (t >= 23.22 && t <= 24.20) {
+        VFX3D.skillCallout(C, cam, [-3.35, 2.25, 0.20], t, 23.22, {
+          label: 'Agent', suffix: '()', style: 'claude', dur: 0.95, size: 35,
+          drift: [0.22, 0.16, 0.0], seed: 2322,
+        });
+      }
+      if (t >= 26.38 && t <= 27.26) {
+        VFX3D.skillCallout(C, cam, [5.35, 2.80, -0.45], t, 26.38, {
+          label: 'spawn_agent', suffix: '()', style: 'codex', dur: 0.86, size: 30,
+          drift: [0.08, 0.10, 0.0], anchor3: [3.20, 1.95, -0.85], seed: 2638,
+        });
+      }
+      if (t >= 29.23 && t <= 30.12) {
+        VFX3D.skillCallout(C, cam, [6.20, 3.25, 1.40], t, 29.23, {
+          label: 'spawn_agent', suffix: '()', style: 'codex', dur: 0.86, size: 30,
+          drift: [0.06, 0.10, 0.0], anchor3: [6.25, 2.20, 1.65], seed: 2923,
+        });
+      }
+    }
+
     const focusScreenPt = CAM3D.project(cam, focusWorld);
     return { cam, env, focusScreenPt };
   }

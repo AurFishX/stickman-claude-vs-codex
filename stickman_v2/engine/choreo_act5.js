@@ -506,6 +506,23 @@
       }
     }
 
+    // Diegetic 3D Skill Callouts: Climax zenith Agent() callback + Poetic Codex close_agent() reclaiming all 4 units!
+    if (VFX3D.skillCallout) {
+      if (t >= 47.05 && t <= 48.04) {
+        VFX3D.skillCallout(C, cam, [-5.65, 16.50, -3.20], t, 47.05, {
+          label: 'Agent', suffix: '()', style: 'claude', dur: 0.96, size: 35,
+          drift: [-0.22, -0.18, -0.10], seed: 4705,
+        });
+      }
+      if (t >= 55.20 && t <= 57.24) {
+        VFX3D.skillCallout(C, cam, [4.85, 4.72, -0.35], t, 55.20, {
+          label: 'close_agent', suffix: '()', style: 'codex', dur: 2.02, size: 32,
+          drift: [0.0, 0.04, 0.0], anchor3: [4.85, 3.65, -0.45],
+          pipTimes: [55.45, 55.85, 56.25, 56.65], seed: 5520,
+        });
+      }
+    }
+
     // 9. S16 RAZOR-SHARP CLEAN TITLE SMASH WIPE (57.80 – 58.00s transition; >=58.00s handled cleanly above)
     if (t >= 57.80) {
       // Mask out S15 foreground glow behind the sweeping obsidian katana wipe so ZERO actor glow bleeds through!

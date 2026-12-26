@@ -687,6 +687,14 @@
       });
     }
 
+    // Diegetic 3D Skill Callout: Mid-air Codex spawn_agent() for #2 Twin-Blade!
+    if (VFX3D.skillCallout && t >= 13.43 && t <= 14.35) {
+      VFX3D.skillCallout(C, cam, [4.85, 8.65, 0.25], t, 13.43, {
+        label: 'spawn_agent', suffix: '()', style: 'codex', dur: 0.90, size: 30,
+        drift: [0.10, 0.14, 0.0], anchor3: [2.85, 6.65, 0.25], seed: 1343,
+      });
+    }
+
     const focusScreenPt = CAM3D.project(cam, focusWorld);
     return { cam, env, focusScreenPt };
   }

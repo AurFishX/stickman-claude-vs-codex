@@ -659,6 +659,22 @@
       }
     }
 
+    // Diegetic 3D Skill Callouts: First reveal of Claude's ephemeral Agent() vs Codex's persistent spawn_agent()!
+    if (VFX3D.skillCallout) {
+      if (t >= 6.38 && t <= 7.26) {
+        VFX3D.skillCallout(C, cam, [-2.35, 2.75, 0.25], t, 6.38, {
+          label: 'Agent', suffix: '()', style: 'claude', dur: 0.86, size: 33,
+          drift: [0.18, 0.24, 0.0], seed: 638,
+        });
+      }
+      if (t >= 7.48 && t <= 8.44) {
+        VFX3D.skillCallout(C, cam, [2.85, 2.55, 0.15], t, 7.48, {
+          label: 'spawn_agent', suffix: '()', style: 'codex', dur: 0.94, size: 30,
+          drift: [0.06, 0.10, 0.0], anchor3: [0.85, 1.95, 0.10], seed: 748,
+        });
+      }
+    }
+
     const focusScreenPt = CAM3D.project(cam, focusWorld);
     return { cam, env, focusScreenPt };
   }
