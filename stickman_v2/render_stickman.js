@@ -108,6 +108,7 @@ async function renderFrames(frames) {
   }));
   process.stdout.write('\n');
   await browser.close();
+  if (typeof srv.closeAllConnections === 'function') srv.closeAllConnections();
   srv.close();
   if (queue.length || !alive) throw new Error(`rendering incomplete: ${errors.join(' | ')}`);
 }
@@ -134,7 +135,8 @@ function encode() {
     const frames = frameList();
     console.log(`Rendering ${frames.length} frame(s) with ${Math.min(WORKERS, frames.length)} worker(s) -> ${OUT}`);
     await renderFrames(frames);
-    if (frames.length !== TOTAL || flag('--no-encode')) return;
+    if (frames.length !== TOTAL || flag('--no-encode')) process.exit(0);
   }
   encode();
+  process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

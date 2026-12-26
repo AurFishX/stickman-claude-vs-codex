@@ -620,7 +620,7 @@
     }),
 
     spirit_salute_recall: makePose({
-      // S15 dignified kneeling/upright knightly salute as helical cyan-ink ribbons recall them into portal!
+      // S13 dignified upright knightly salute as helical cyan-ink ribbons recall them into portal!
       pelvisY: 0.96, pelvisPitch: 0.12, hipTwist: 0.0,
       spinePitch: 0.16, spineYaw: 0.0, spineRoll: 0.0,
       headPitch: 0.22, headYaw: 0.0,
@@ -628,8 +628,102 @@
       rFoot: { x: -0.22, y: 0.0, z:  0.24 },
       lHand: { x:  0.34, y: 1.48, z: -0.06 },
       rHand: { x:  0.32, y: 1.32, z:  0.22 },
-      wpn: { hand: 'R', pitch: 1.46, yaw: 0.0, roll: 0.0, len: 2.60, spin: 0 },
+      wpn: { hand: 'R', pitch: 1.46, yaw: 0.0, roll: 0.0, len: 2.10, spin: 0 },
       squash: 1.0, eyeFlare: 0.90,
+    }),
+
+    // ------------------------------------------------------------------------
+    // V2 SPECIALIST SUB-AGENT & FAST TACTICAL COMMAND POSES
+    // ------------------------------------------------------------------------
+    shield_block: makePose({
+      // #1 Shield Vanguard braced low: left forearm holding energy buckler squarely forward, right spear coiled back!
+      pelvisY: 0.80, pelvisPitch: 0.16, hipTwist: -0.24,
+      spinePitch: 0.18, spineYaw: -0.20, spineRoll: 0.06,
+      headPitch: -0.14, headYaw: 0.22,
+      lFoot: { x:  0.48, y: 0.0, z: -0.26 },
+      rFoot: { x: -0.46, y: 0.0, z:  0.26 },
+      lHand: { x:  0.62, y: 1.24, z: -0.10 },
+      rHand: { x: -0.26, y: 1.05, z:  0.34 },
+      wpn: { hand: 'R', pitch: -0.22, yaw: -2.35, roll: 0.12, len: 1.85, spin: 0 },
+      squash: 0.90, eyeFlare: 0.95,
+    }),
+
+    shield_bash: makePose({
+      // #1 Shield Vanguard exploding forward slamming left energy buckler straight ahead!
+      pelvisY: 0.78, pelvisPitch: 0.38, hipTwist: -0.42,
+      spinePitch: 0.44, spineYaw: -0.36, spineRoll: 0.10,
+      headPitch: -0.32, headYaw: 0.34,
+      lFoot: { x:  0.58, y: 0.0, z: -0.24 },
+      rFoot: { x: -0.58, y: 0.10, z:  0.26 },
+      lHand: { x:  0.88, y: 1.28, z: -0.04 },
+      rHand: { x: -0.38, y: 1.08, z:  0.42 },
+      wpn: { hand: 'R', pitch: -0.32, yaw: -2.55, roll: 0.15, len: 1.85, spin: 0 },
+      squash: 1.14, eyeFlare: 1.0,
+    }),
+
+    twin_flurry: makePose({
+      // #2 Twin-Blade Striker crouching lean forward whipping dual reverse-grip daggers in X-cross!
+      pelvisY: 0.74, pelvisPitch: 0.46, hipTwist: 0.34,
+      spinePitch: 0.50, spineYaw: 0.28, spineRoll: 0.12,
+      headPitch: -0.40, headYaw: -0.24,
+      lFoot: { x:  0.52, y: 0.0, z: -0.22 },
+      rFoot: { x: -0.56, y: 0.08, z:  0.24 },
+      lHand: { x:  0.72, y: 1.24, z: -0.26 },
+      rHand: { x:  0.76, y: 1.18, z:  0.24 },
+      wpn: { hand: 'R', pitch: 0.14, yaw: -0.45, roll: 0.85, len: 1.05, spin: 0 },
+      squash: 1.12, eyeFlare: 1.0,
+    }),
+
+    twin_launch: makePose({
+      // #2 Twin-Blade Striker springing skyward in a double-rising twin-blade uppercut!
+      pelvisY: 1.16, pelvisPitch: -0.24, hipTwist: 0.22,
+      spinePitch: -0.26, spineYaw: 0.18, spineRoll: -0.10,
+      headPitch: -0.22, headYaw: -0.14,
+      lFoot: { x:  0.36, y: 0.54, z: -0.20 },
+      rFoot: { x: -0.44, y: 0.12, z:  0.22 },
+      lHand: { x:  0.62, y: 1.98, z: -0.26 },
+      rHand: { x:  0.68, y: 2.04, z:  0.24 },
+      wpn: { hand: 'R', pitch: 1.12, yaw: -0.18, roll: -0.25, len: 1.05, spin: 0 },
+      squash: 1.16, eyeFlare: 1.0,
+    }),
+
+    breaker_cleave: makePose({
+      // #3 Breaker wide low-torque horizontal/diagonal heavy greatsword sweep!
+      pelvisY: 0.76, pelvisPitch: 0.32, hipTwist: 0.78,
+      spinePitch: 0.34, spineYaw: 0.72, spineRoll: 0.16,
+      headPitch: -0.24, headYaw: -0.62,
+      lFoot: { x:  0.58, y: 0.0, z: -0.26 },
+      rFoot: { x: -0.54, y: 0.0, z:  0.28 },
+      lHand: { x:  0.64, y: 1.16, z: -0.34 },
+      rHand: { x:  0.76, y: 1.12, z: -0.18 },
+      wpn: { hand: 'BOTH', pitch: 0.08, yaw: 1.25, roll: 1.35, len: 2.35, spin: 0 },
+      squash: 1.14, eyeFlare: 1.0,
+    }),
+
+    lancer_snipe: makePose({
+      // #4 Lancer deep planted forward rail-lance aim extending ultra-long spear dead-level!
+      pelvisY: 0.78, pelvisPitch: 0.30, hipTwist: 0.54,
+      spinePitch: 0.32, spineYaw: 0.52, spineRoll: 0.06,
+      headPitch: -0.26, headYaw: -0.48,
+      lFoot: { x:  0.66, y: 0.0, z: -0.20 },
+      rFoot: { x: -0.64, y: 0.0, z:  0.22 },
+      lHand: { x:  0.86, y: 1.34, z: -0.06 },
+      rHand: { x:  0.12, y: 1.30, z:  0.18 },
+      wpn: { hand: 'BOTH', pitch: 0.04, yaw: 0.0, roll: 0.0, len: 2.85, spin: 0 },
+      squash: 1.08, eyeFlare: 1.0,
+    }),
+
+    codex_quick_flick: makePose({
+      // Codex snappy mid-combat 0.3s spatial slit flick: left hand gripping halberd cleanly, right hand whipping sideways/forward!
+      pelvisY: 0.98, pelvisPitch: 0.08, hipTwist: 0.32,
+      spinePitch: 0.10, spineYaw: 0.36, spineRoll: -0.06,
+      headPitch: -0.06, headYaw: -0.30,
+      lFoot: { x:  0.38, y: 0.0, z: -0.22 },
+      rFoot: { x: -0.36, y: 0.0, z:  0.24 },
+      lHand: { x: -0.12, y: 1.38, z: -0.34 },
+      rHand: { x:  0.68, y: 1.48, z:  0.32 },
+      wpn: { hand: 'L', pitch: 1.08, yaw: -0.18, roll: 0.10, len: 2.55, spin: 0 },
+      squash: 1.04, eyeFlare: 1.0,
     }),
   };
 
@@ -776,6 +870,7 @@
     function buildState(pos, pose, alpha, dissolve, recallFade, portalEmergence, portalClipY, scale) {
       return {
         kind: base.kind || 'claude',
+        spiritRole: base.spiritRole || null,
         pos: [pos[0], pos[1], pos[2]],
         pose,
         alpha,
@@ -788,6 +883,7 @@
         eyeCol: base.eyeCol || '#ff3b1f',
         accentCol: base.accentCol || '#e63b1c',
         cuts,
+        seed: base.seed != null ? base.seed : (base.spiritId != null ? base.spiritId + 17 : (base.cloneId != null ? base.cloneId + 7 : 1)),
       };
     }
 
@@ -880,14 +976,16 @@
     }, extra || {});
   }
 
-  function spiritBase(index, weaponType, extra) {
+  function spiritBase(index, roleOrWeapon, extra) {
+    const role = roleOrWeapon || 'shield';
     return Object.assign({
       kind: 'spirit',
-      scale: 1.0, // ARCHETYPES.spirit.heightScale is already 2.95/2.20!
-      weaponType: weaponType || 'halberd',
-      eyeCol: '#4cf3ff',
-      accentCol: '#386dff',
-      cuts: [33.00, 41.50, 46.00, 51.50, 54.50],
+      spiritRole: role,
+      scale: 1.0, // Role heights (0.84x–0.92x Codex) solved directly inside RIG3D!
+      weaponType: role,
+      eyeCol: '#38e8ff',
+      accentCol: '#26e0ff',
+      cuts: [11.00, 23.00, 35.00, 46.00, 51.50, 54.50],
       spiritId: index,
     }, extra || {});
   }
@@ -927,7 +1025,7 @@
 
       // Ground contact shadow beneath character when near ground
       if (ARENA && ARENA.drawContactShadow && st.pos[1] < 10) {
-        const archMul = st.kind === 'spirit' ? 1.35 : 1.0;
+        const archMul = st.kind === 'spirit' ? 0.92 : 1.0;
         const shadowR = 0.84 * archMul * (st.scale || 1);
         const visFade = (1 - (st.dissolve || 0)) * (1 - (st.recallFade || 0)) * (st.portalEmergence != null ? st.portalEmergence : 1);
         const shadowA = 0.56 * st.alpha * visFade * Math.max(0, 1 - st.pos[1] / 10);
@@ -972,4 +1070,5 @@
     facingBetween,
     renderSceneActors,
   };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.POSES3D;
 })(typeof window !== 'undefined' ? window : globalThis);

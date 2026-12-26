@@ -25,7 +25,15 @@ All modules live under `stickman_v2/` and load as plain global IIFEs in `index.h
 - `+X` = Right across the battle plateau (Claude starts around `x = -7`, Codex starts around `x = +7`).
 - `+Y` = **UP** (ground plane is `y = 0`; jumping goes to `y > 0`, aerial starburst climax at `y = 14..22`).
 - `+Z` = Toward default audience camera (`z = +16..+24` is front; `-Z` is deep into background).
-- **Character Height**: Standard stickman height is **`2.2` world units** (Claude `2.2`, Codex `2.3`, Spirit Warriors `2.95` towering heavy build!).
+- **Character Height**:
+  - **Claude Code**: `2.20` world units (lean athletic martial artist, obsidian + vermilion rim + long crimson scarf + straight tang dao).
+  - **Codex**: `2.30` world units (tallest regal protagonist commander, slate-indigo + silver-white chest armor + midnight-indigo cape + twin-crescent halberd).
+  - **Claude Shadow Clones**: `2.18` world units (pitch-black dry-brush sumi-ink + blazing vermilion outline, shatter immediately after striking).
+  - **Codex's 4 Persistent Sub-Agents (`spirit`)**: STRICTLY SMALLER than Codex (`0.84× – 0.92×` of Codex's `2.30u` height = `1.93u – 2.12u`, NEVER towering over Codex!), sharing Codex's deep indigo-obsidian + icy-cyan palette with 4 distinct specialist silhouettes (`spiritRole` or `weaponType`):
+    1. `'shield'` (#1 盾卫 Vanguard, `~2.07u` / `0.90×` Codex): broader angular shoulder plates, horizontal visor brow, **left-arm hexagonal/kite cyan-rimmed obsidian energy buckler shield**, right-hand compact tactical spear (`len: 1.85`).
+    2. `'twinblade'` (#2 双刃 Striker, `~1.93u` / `0.84×` Codex): lean agile build, **2 short fluttering electric-cyan cloth streamers** from neck, **dual reverse-grip curved cyan-edged daggers** (both R & L hands!).
+    3. `'breaker'` (#3 重锋 Breaker, `~2.12u` / `0.92×` Codex): twin swept angular V-horn head crest, angular collar plates, **heavy segmented obsidian-cyan greatsword/cleaver** (`len: 2.35`).
+    4. `'lancer'` (#4 长狙 Lancer, `~2.02u` / `0.88×` Codex): tall narrow vertical rear fin-crest, sleek silhouette, **ultra-long slim piercing cyan rail-lance** (`len: 2.85`).
 
 ## 2. Shared Layer Context (`C` passed to renderers)
 `MAIN` owns 5 offscreen 1920×1080 Canvas2D layers composited in WebGL2 (`POST_GL`):
@@ -87,8 +95,10 @@ All modules live under `stickman_v2/` and load as plain global IIFEs in `index.h
 - `burstSparks(C, cam, pos3, t, t0, opts)` — 3D directional spark & ink-droplet explosion!
 - `starburstSigil(C, cam, pos3, normal3, t, t0, opts)` — Claude's iconic spinning 8-pointed vermilion starburst ring!
 - `clonePoof(C, cam, pos3, t, t0, opts)` — vermilion ink smoke + ember shatter burst when a clone vanishes!
-- `spatialPortal(C, cam, pos3, normal3, t, t0, tClose, opts)` — Codex's spinning glowing cyan-indigo geometric dimensional rift!
-- `commandTether(C, cam, from3, to3, t, t0, dur, opts)` — glowing cyan lightning arc connecting Codex's hand to his 4 Spirit Warriors!
+- `spatialPortal(C, cam, pos3, normal3, t, t0, tClose, opts)` — Codex's spinning glowing cyan-indigo geometric dimensional rift (used for Act V poetic closing recall!).
+- `spatialSlit(C, cam, pos3, normal3, t, t0, opts)` — Codex's ultra-snappy (`0.28–0.45s` total dur) razor-sharp vertical/diagonal dimensional tear crack for mid-combat instant Sub-Agent deployment with ZERO long ceremonial windup! (`opts`: `{ dur, openDur, closeDur, height, width, tilt, color, alpha, seed }`).
+- `railBeam(C, cam, from3, to3, t, t0, dur, opts)` — #4 Lancer's supersonic piercing electric-cyan rail-lance laser spear streak + spiraling micro shock-rings + dark ink edges (`opts`: `{ width, color, coreColor, alpha, seed }`).
+- `commandTether(C, cam, from3, to3, t, t0, dur, opts)` — glowing cyan lightning arc connecting Codex's hand to his 4 Spirit Specialists!
 - `skyBeam(C, cam, base3, top3, t, t0, dur, opts)` — colossal cobalt-cyan energy pillar!
 - `recallRibbon(C, cam, from3, to3, t, t0, dur, opts)` — 3D helical black-cyan ink ribbon pulling a Spirit Warrior into the closing portal!
 - `impactGraphic(C, cam, screenPt, style, progress, seed)` — full-screen *Combat Gods* B&W/red/cyan graphic ink-spike impact frame on `C.ui`!

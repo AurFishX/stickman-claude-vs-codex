@@ -7,20 +7,22 @@
 //  100% deterministic, sample-free procedural DSP reusing ../../src/audio/dsp
 //  and ../../src/audio/instruments.
 //
-//  Acts:
-//    Act I   (0–8s)   : Tense wind & sub drone → tight shamisen ostinato →
-//                       4.5s drum fill → explosive 140 BPM drop at 5.0s!
-//    Act II  (8–20s)  : Relentless 140 BPM martial percussion + syncopated
-//                       combat bass + shamisen/synth stabs + 17.1–17.6s
-//                       tension drop before spatial blast!
-//    Act III (20–33s) : Blistering double-time hi-hats + fiery arpeggiated
-//                       shamisen & soaring lead melody driving shadow clones!
-//    Act IV  (33–46s) : Heavy dark half-time cinematic Reese bass + ominous
-//                       low brass & dark choir chords for spatial domain!
-//    Act V   (46–60s) : Epic crescendo (46–51.35s) → COMPLETE VACUUM SILENCE
-//                       (51.35–51.80s) → NUCLEAR SUB-BASS + ORCHESTRAL-TAIKO
-//                       CLIMAX → haunting solo guqin/shamisen recall motif
-//                       (54.5–57.8s) → huge final taiko + sub + gong smash!
+//  Acts (v2 Dynamic Multi-Agent Tactical Battle, 140 BPM · 60.000s):
+//    Act I   (0–11s)  : Cold wind/shakuhachi tension (0–1.8s) → snappy build
+//                       (1.8–3.3s) → explosive taiko/shamisen drop at 4.20s →
+//                       escalating groove through 6.40s Clone #1 & 7.75s Shield!
+//    Act II  (11–23s) : 11.20s crater slam + slow-mo sub-swell → high-flying
+//                       aerial shamisen/synth drive (13.3–20.4s) → 20.40s drop!
+//    Act III (23–35s) : Double-time war drums & shamisen riff (23.15s starburst!)
+//                       → 26.85s Breaker dual-cleave → 29.75s Lancer rail-shot →
+//                       frantic 3v4 team brawl (30.5–34.8s)!
+//    Act IV  (35–46s) : 35.10s midnight-indigo brass/choir & taiko squad relay
+//                       (35.4–39.9s) → dramatic drop-out tension (40.8–43.4s) →
+//                       triumphant dark-epic swell at 43.50s 2nd command tether!
+//    Act V   (46–60s) : Vertical dive riser (46–51.35s) → -75 dBFS VACUUM VOID
+//                       (51.35–51.80s) → 51.80s nuclear sub-drop + slow-mo choir
+//                       → serene koto/strings 4-spirit recall (54.5–57.8s) →
+//                       57.85s katana wipe + 58.05s final taiko/gong fade!
 // ============================================================================
 
 const D = require('../../src/audio/dsp');
@@ -428,439 +430,491 @@ function timeline(C) {
 }
 
 // ============================================================================
-//  ACT I (0.00 – 8.00s): Cold Tension → Shamisen Build → 4.5s Fill → 5.0s DROP!
+//  ACT I (0.00 – 11.00s): Cold Shakuhachi Tension (0–1.8s) → Snappy Build
+//  (1.8–3.3s) → Explosive 4.20s Drop → 6.40s Clone #1 & 7.75s Shield Parry!
 // ============================================================================
 function act1(T, M, r) {
-  // 0.00–3.00s: Tense dark sub drone + icy high string harmonics + sparse heartbeat taiko
-  M(0.0, I.drone(r, { notes: [38, 45, 50], dur: 4.5, att: 1.4, rel: 0.5, cutoff: 320, hpf: 45, sub: 0.45 }), 0.18, 0, 0.35);
-  M(0.3, I.strings(r, { notes: [62, 69, 74], dur: 2.8, att: 1.2, rel: 0.4, cutoff: 1400, cutoffEnd: 2200, vib: 0.06, hpf: 240 }), 0.075, 0, 0.55);
-  // Sparse cold shamisen/qin notes establishing Eastern dojo tension
-  M(0.65, I.pluck(r, { body: 'qin', freq: mtof(50), dur: 2.4, t60: 3.0, vel: 0.85, bend: yin(0.4, 0.14) }), 0.24, -0.18, 0.45);
-  M(1.90, I.pluck(r, { body: 'qin', freq: mtof(57), dur: 1.8, t60: 2.2, vel: 0.65, bend: slide(0.12, 0.25, 1) }), 0.20, 0.22, 0.45);
-  M(2.45, I.harmonic(r, { freq: mtof(81), t60: 1.8 }), 0.10, -0.25, 0.6);
-  // Deep ominous heartbeat taiko
-  M(0.05, I.taiko(r, { f0: 46, vel: 0.72, decay: 0.55, slap: 0.25 }), 0.34, 0, 0.38);
-  M(1.55, I.taiko(r, { f0: 44, vel: 0.78, decay: 0.55, slap: 0.30 }), 0.36, 0, 0.38);
+  // 0.00–1.80s (S01_establish): Tight cold wind, dark sub drone & haunting shakuhachi breath
+  M(0.0, I.drone(r, { notes: [38, 45, 50], dur: 2.3, att: 0.55, rel: 0.35, cutoff: 340, hpf: 45, sub: 0.45 }), 0.19, 0, 0.35);
+  M(0.08, I.strings(r, { notes: [62, 69, 74], dur: 1.72, att: 0.55, rel: 0.25, cutoff: 1500, cutoffEnd: 2400, vib: 0.06, hpf: 240 }), 0.085, 0, 0.52);
+  // Cold breathy shakuhachi/bamboo flute motif (D5 -> F5 -> E5 fall)
+  M(0.18, I.dizi(r, {
+    notes: [
+      { t: 0.00, dur: 0.62, m: 74, grace: 72, vel: 0.78 },
+      { t: 0.62, dur: 0.42, m: 77, vel: 0.85 },
+      { t: 1.04, dur: 0.56, m: 76, fall: true, vel: 0.72 },
+    ],
+    vel: 0.85,
+  }), 0.16, -0.18, 0.52);
+  M(0.04, I.taiko(r, { f0: 46, vel: 0.78, decay: 0.52, slap: 0.28 }), 0.36, 0, 0.38);
+  M(0.95, I.pluck(r, { body: 'qin', freq: mtof(50), dur: 1.2, t60: 2.2, vel: 0.82, bend: yin(0.25, 0.14) }), 0.24, 0.20, 0.45);
 
-  // 3.00–4.50s (S02_eyes): Tight rhythmic Shamisen ostinato + taut pulse bass building!
-  const ost = [0, 0, 3, 2, 0, 0, 5, 3, 0, 0, 3, 4, 5, 3]; // 14 steps of 16ths (3.00 -> 4.50s)
+  // 1.80–3.30s (S02_eyes): Snappy shamisen + shime percussion build -> 2.85s drum fill!
+  const ost = [0, 0, 3, 2, 0, 3, 5, 3, 0, 3]; // 10 steps of 16ths (1.80 -> 2.85s)
   for (let k = 0; k < ost.length; k++) {
-    const t = 3.00 + k * T.s16;
-    if (t >= 4.48) break;
+    const t = 1.80 + k * T.s16;
+    if (t >= 2.84) break;
     const u = k / ost.length;
-    const accent = (k === 0 || k === 8) ? 1.0 : (k % 2 === 0 ? 0.78 : 0.56);
-    M(t, shamisen(r, { freq: mtof(deg(ost[k], 50)), dur: 0.32, t60: 0.45, vel: accent * lerp(0.7, 1.0, u), bachi: 0.95 }), 0.22, k % 2 ? 0.22 : -0.22, 0.2);
-    // Tight shime-daiko tick accelerating tension
-    M(t, I.taiko(r, { f0: 360, vel: lerp(0.35, 0.9, u) * accent, decay: 0.04, slap: 1 }), 0.10, 0.3, 0.14);
-    // Pulsing 8th-note sub-grit bass
+    const acc = (k === 0 || k === 5) ? 1.0 : (k % 2 === 0 ? 0.80 : 0.58);
+    M(t, shamisen(r, { freq: mtof(deg(ost[k], 50)), dur: 0.28, t60: 0.42, vel: acc * lerp(0.75, 1.0, u), bachi: 0.96 }), 0.25, k % 2 ? 0.24 : -0.24, 0.2);
+    M(t, I.taiko(r, { f0: 365, vel: lerp(0.42, 0.92, u) * acc, decay: 0.04, slap: 1 }), 0.11, 0.3, 0.14);
     if (k % 2 === 0) {
-      M(t, combatBass(r, { note: k < 8 ? 38 : 37, dur: T.s16 * 1.7, vel: lerp(0.55, 0.92, u), cut0: lerp(450, 1400, u), cut1: 220 }), 0.26, 0, 0.1);
+      M(t, combatBass(r, { note: k < 6 ? 38 : 37, dur: T.s16 * 1.65, vel: lerp(0.62, 0.95, u), cut0: lerp(550, 1550, u), cut1: 230 }), 0.29, 0, 0.1);
     }
   }
-  // Cut accents at 3.00 and 3.85
-  M(3.00, I.taiko(r, { f0: 54, vel: 0.9, decay: 0.35, slap: 0.7 }), 0.42, -0.15, 0.28);
-  M(3.85, I.taiko(r, { f0: 52, vel: 0.95, decay: 0.35, slap: 0.75 }), 0.44, 0.15, 0.28);
-  // Rising tense string tremolo 3.00–4.92s
-  M(3.00, I.strings(r, { notes: [50, 57, 62], dur: 1.92, att: 1.6, rel: 0.05, trem: 12, tremEnd: 19, tremDepth: 0.65, cutoff: 800, cutoffEnd: 4200, hpf: 140 }), 0.18, 0, 0.25);
+  // Cut accents on 1.80s (Claude) & 2.35s (Codex)
+  M(1.80, I.taiko(r, { f0: 54, vel: 0.92, decay: 0.30, slap: 0.72 }), 0.44, -0.18, 0.26);
+  M(2.35, I.taiko(r, { f0: 52, vel: 0.96, decay: 0.30, slap: 0.78 }), 0.46, 0.18, 0.26);
+  // Rising tense string tremolo (1.80 -> 4.18s)
+  M(1.80, I.strings(r, { notes: [50, 57, 62], dur: 2.36, att: 2.0, rel: 0.04, trem: 13, tremEnd: 21, tremDepth: 0.65, cutoff: 850, cutoffEnd: 4800, hpf: 140 }), 0.20, 0, 0.25);
 
-  // 4.50–4.96s: Blistering pre-drop drum fill + rapid shamisen tremolo!
-  M(4.50, shamisen(r, { freq: mtof(62), dur: 0.47, t60: 0.6, hits: tremHits(r, 0.44, 0.55, 1.0, 18, 26), mute: 0.45 }), 0.26, 0, 0.2);
-  const fillSteps = [0, 0.09, 0.17, 0.24, 0.30, 0.355, 0.40, 0.44];
-  fillSteps.forEach((dt, idx) => {
-    const u = idx / (fillSteps.length - 1);
-    M(4.50 + dt, crackSnare(r, { vel: lerp(0.5, 1.0, u), decay: 0.085 }), 0.36, idx % 2 ? 0.28 : -0.28, 0.18);
-    M(4.50 + dt, I.taiko(r, { f0: 95 + 35 * u, vel: lerp(0.55, 1.0, u), decay: 0.14, slap: 0.9 }), 0.32, idx % 2 ? -0.22 : 0.22, 0.2);
+  // 2.85–3.28s: Blistering pre-dash drum fill + rapid shamisen tremolo!
+  M(2.85, shamisen(r, { freq: mtof(62), dur: 0.44, t60: 0.55, hits: tremHits(r, 0.42, 0.55, 1.0, 18, 26), mute: 0.43 }), 0.28, 0, 0.2);
+  const fillDt = [0, 0.08, 0.155, 0.22, 0.28, 0.335, 0.385, 0.42];
+  fillDt.forEach((dt, idx) => {
+    const u = idx / (fillDt.length - 1);
+    M(2.85 + dt, crackSnare(r, { vel: lerp(0.5, 1.0, u), decay: 0.08 }), 0.38, idx % 2 ? 0.28 : -0.28, 0.18);
+    M(2.85 + dt, I.taiko(r, { f0: 96 + 38 * u, vel: lerp(0.55, 1.0, u), decay: 0.13, slap: 0.92 }), 0.34, idx % 2 ? -0.22 : 0.22, 0.2);
   });
 
-  // 5.00–8.00s (S03_orbit_clash): EXPLOSIVE 140 BPM HYBRID DROP!
-  M(5.00, I.cymbal(r, { dur: 2.0, vel: 0.95 }), 0.16, 0, 0.35);
-  M(5.00, epicBrass(r, { notes: [38, 45, 50, 57], dur: 0.72, att: 0.025, rel: 0.22, cut0: 500, cutPk: 3000, cutSus: 1400 }), 0.34, 0, 0.28);
-  M(6.714, epicBrass(r, { notes: [34, 41, 46, 53], dur: 0.65, att: 0.03, rel: 0.22, cut0: 500, cutPk: 2600, cutSus: 1200 }), 0.30, 0, 0.28);
+  // 3.30–4.18s: Supersonic charge sprint straight into the 4.20s EXPLOSIVE DROP!
+  M(3.30, I.taiko(r, { f0: 52, vel: 0.95, decay: 0.32, slap: 0.7 }), 0.44, 0, 0.24);
+  for (let k = 0; k < 8; k++) {
+    const t = 3.30 + k * T.s16;
+    if (t >= 4.16) break;
+    const u = k / 7;
+    M(t, shamisen(r, { freq: mtof(deg(k % 5, 62)), dur: 0.24, t60: 0.4, vel: lerp(0.75, 1.0, u), bachi: 0.98 }), 0.26, k % 2 ? 0.32 : -0.32, 0.2);
+    M(t, I.taiko(r, { f0: 82 + 48 * u, vel: lerp(0.6, 1.0, u), decay: 0.13, slap: 0.88 }), 0.34, k % 2 ? -0.2 : 0.2, 0.2);
+    if (k % 2 === 0) M(t, combatBass(r, { note: 38 + (k >= 4 ? 3 : 0), dur: 0.20, vel: 0.92, cut0: lerp(1200, 2400, u), cut1: 260 }), 0.34, 0, 0.08);
+  }
 
+  // 4.20–11.00s: EXPLOSIVE 4.20s TAIKO/SHAMISEN DROP -> 6.40s Clone #1 -> 7.75s #1 Shield Parry!
+  M(4.20, I.cymbal(r, { dur: 2.1, vel: 1.0 }), 0.17, 0, 0.35);
+  M(4.20, epicBrass(r, { notes: [38, 45, 50, 57], dur: 0.65, att: 0.02, rel: 0.22, cut0: 550, cutPk: 3200, cutSus: 1400 }), 0.32, 0, 0.28);
+  M(6.40, I.cymbal(r, { dur: 1.6, vel: 0.85 }), 0.13, -0.2, 0.30); // Clone #1 burst accent!
+  M(7.75, epicBrass(r, { notes: [34, 41, 46, 53, 57], dur: 0.72, att: 0.018, rel: 0.24, cut0: 600, cutPk: 3100, cutSus: 1200 }), 0.34, 0.15, 0.32); // #1 Shield surprise parry!
+  M(7.75, I.cymbal(r, { dur: 1.8, vel: 0.92 }), 0.14, 0.15, 0.34);
+
+  const PROG1 = [
+    { root: 0,  bass: [38, 38, 41, 43, 41, 40], chord: [50, 53, 57] }, // Dm (4.20–5.91s)
+    { root: -2, bass: [34, 34, 36, 38, 36, 33], chord: [46, 50, 53] }, // B♭ (5.91–7.63s — Clone #1!)
+    { root: -1, bass: [36, 36, 38, 41, 38, 36], chord: [48, 52, 55] }, // C  (7.63–9.34s — Shield parry!)
+    { root: -3, bass: [33, 33, 36, 38, 40, 38], chord: [45, 49, 52] }, // A  (9.34–11.00s — Codex+Shield combo!)
+  ];
   const KICK1  = 'X..x..X...X.x...';
   const SNARE1 = '....X.......X..x';
-  const SHAM1  = [0, -1, 0, 3, 5, -1, 3, 2, 0, -1, 3, 5, 6, 5, 3, 2];
-  const BASS1  = [
-    [0, 38, 0.32], [3, 38, 0.20], [6, 41, 0.32], [10, 43, 0.22], [12, 41, 0.20], [14, 40, 0.20],
-  ];
-  const BASS1B = [
-    [0, 34, 0.32], [3, 34, 0.20], [6, 36, 0.32], [10, 38, 0.22], [12, 36, 0.20], [14, 33, 0.20],
-  ];
+  const SHAM1  = [0, -1, 0, 3, 5, -1, 3, 2, 0, 3, 5, 6, 7, 5, 3, 2];
+  const BASS_ST = [0, 3, 6, 10, 12, 14];
 
   for (let k = 0; ; k++) {
-    const t = 5.00 + k * T.s16;
-    if (t >= 7.98) break;
-    if (T.inHitstop(t)) continue;
+    const t = 4.20 + k * T.s16;
+    if (t >= 11.15) break;
+    if (T.inHitstop(t)) continue; // Cleanly freezes on 4.20–4.34 & 7.75–7.89 hitstops!
     const st = k % 16;
     const barIdx = Math.floor(k / 16);
-    const rootOff = barIdx === 0 ? 0 : -2; // D -> A/B♭ shift
-    const isEndFill = t >= 7.56;
+    const ch = PROG1[barIdx % 4];
+    const inCloneEsc = (t >= 6.40 && t < 7.75);
+    const inShieldClash = (t >= 7.89 && t < 10.65);
+    const isEndFill = (t >= 10.65);
 
     if (isEndFill) {
-      const u = clamp((t - 7.56) / 0.42, 0, 1);
-      M(t, I.taiko(r, { f0: 88 + 40 * u, vel: lerp(0.65, 1, u), decay: 0.14, slap: 0.9 }), 0.40, st % 2 ? 0.25 : -0.25, 0.2);
-      if (st % 2 === 0) M(t, crackSnare(r, { vel: lerp(0.6, 1, u), decay: 0.10 }), 0.34, 0, 0.18);
-    } else {
-      if (KICK1[st] !== '.') {
-        const v = KICK1[st] === 'X' ? 1.0 : 0.72;
-        M(t, punchKick(r, { vel: v, f0: 47 }), 0.62, 0, 0.05);
-        M(t, I.taiko(r, { f0: 56, vel: v * 0.85, decay: 0.28, slap: 0.55 }), 0.40, r.range(-0.1, 0.1), 0.22);
-      }
-      if (SNARE1[st] !== '.') {
-        const v = SNARE1[st] === 'X' ? 1.0 : 0.55;
-        M(t, crackSnare(r, { vel: v, decay: 0.14 }), 0.50, 0, 0.22);
-        if (SNARE1[st] === 'X') M(t, I.taiko(r, { f0: 122, vel: 0.85, decay: 0.16, slap: 0.9 }), 0.26, 0.18, 0.2);
-      }
-      M(t, hihat(r, { vel: st % 2 === 0 ? 0.85 : 0.48, open: st === 14 }), 0.15, st % 2 ? 0.22 : -0.18, 0.1);
+      const u = clamp((t - 10.65) / 0.50, 0, 1);
+      M(t, I.taiko(r, { f0: 82 + 48 * u, vel: lerp(0.65, 1.0, u), decay: 0.14, slap: 0.92 }), 0.44, st % 2 ? 0.25 : -0.25, 0.22);
+      M(t, crackSnare(r, { vel: lerp(0.55, 1.0, u), decay: 0.09 }), 0.38, st % 2 ? -0.2 : 0.2, 0.2);
+      continue;
     }
 
-    // Slashing Tsugaru-shamisen combat riff
+    if (KICK1[st] !== '.') {
+      const v = KICK1[st] === 'X' ? 1.0 : 0.72;
+      M(t, punchKick(r, { vel: v, f0: inShieldClash ? 45 : 47 }), 0.62, 0, 0.05);
+      M(t, I.taiko(r, { f0: inShieldClash ? 52 : 56, vel: v * 0.88, decay: 0.28, slap: 0.55 }), 0.40, r.range(-0.1, 0.1), 0.22);
+    }
+    if (SNARE1[st] !== '.') {
+      const v = SNARE1[st] === 'X' ? 1.0 : 0.55;
+      M(t, crackSnare(r, { vel: v, decay: 0.135 }), 0.50, 0, 0.22);
+      if (SNARE1[st] === 'X') M(t, I.taiko(r, { f0: 122, vel: 0.86, decay: 0.15, slap: 0.92 }), 0.26, 0.18, 0.2);
+    }
+    M(t, hihat(r, { vel: st % 2 === 0 ? 0.88 : 0.50, open: st === 14 || (inCloneEsc && st === 6) }), 0.15, st % 2 ? 0.22 : -0.18, 0.1);
+    if (inCloneEsc && st % 2 === 0) {
+      // Escalating double-time 32nd hat burst when Clone #1 enters at 6.40s!
+      M(t + T.s32, hihat(r, { vel: 0.48, dur: 0.032 }), 0.12, -0.24, 0.06);
+    }
+
+    // Slashing Tsugaru-shamisen combat riff (leaps +5 scale deg during Clone #1 blitz!)
     if (SHAM1[st] >= 0) {
-      const m = deg(SHAM1[st] + rootOff, 62);
-      M(t, shamisen(r, { freq: mtof(m), dur: 0.38, t60: 0.55, vel: st === 0 || st === 6 || st === 12 ? 1.0 : 0.76 }), 0.26, st % 2 ? 0.34 : -0.34, 0.22);
+      const lift = inCloneEsc ? 5 : 0;
+      const m = deg(SHAM1[st] + ch.root + lift, 62);
+      M(t, shamisen(r, { freq: mtof(m), dur: 0.34, t60: 0.52, vel: (st % 4 === 0 || st === 6) ? 1.0 : 0.76, bachi: 0.94 }), 0.26, st % 2 ? 0.35 : -0.35, 0.22);
     }
 
     // Syncopated combat bassline
-    const bPat = barIdx === 0 ? BASS1 : BASS1B;
-    const bh = bPat.find((x) => x[0] === st);
-    if (bh) {
-      M(t, combatBass(r, { note: bh[1], dur: bh[2], vel: 0.96, cut0: 2100, cut1: 290, grit: 2.35 }), 0.42, 0, 0.08);
-    }
-  }
-}
-
-// ============================================================================
-//  ACT II (8.00 – 20.00s): 140 BPM Martial Groove + Debris Chase + Tension Drop
-// ============================================================================
-function act2(T, M, r) {
-  const PROG = [
-    { root: 0,  bass: [38, 38, 41, 43, 41, 40], chord: [50, 53, 57] }, // Dm
-    { root: -2, bass: [34, 34, 38, 41, 38, 36], chord: [46, 50, 53] }, // B♭
-    { root: -1, bass: [36, 36, 38, 43, 41, 38], chord: [48, 52, 55] }, // C
-    { root: -3, bass: [33, 33, 36, 38, 40, 36], chord: [45, 49, 52] }, // A
-  ];
-  const KICK   = 'X..x..X...X.x...';
-  const KICK_B = 'X..x..X.x.X...x.'; // extra bounce during debris hop!
-  const SNARE  = '....X.......X...';
-  const RIFF_A = [0, 3, 5, -1, 6, 5, 3, 2, 0, 3, 5, 6, 7, 6, 5, 3];
-  const RIFF_B = [5, 7, 10, 7, 8, 7, 5, 3, 5, 7, 10, 12, 10, 8, 7, 5]; // high chase energy!
-  const BASS_STEPS = [0, 3, 6, 10, 12, 14];
-
-  // Downbeat crash at 8.00s and 12.50s (debris chase launch!)
-  M(8.00, I.cymbal(r, { dur: 2.1, vel: 0.95 }), 0.15, 0, 0.35);
-  M(12.50, I.cymbal(r, { dur: 2.0, vel: 0.90 }), 0.14, 0, 0.35);
-
-  for (let k = 0; ; k++) {
-    const t = 8.00 + k * T.s16;
-    if (t >= 19.95) break;
-
-    // 17.10 – 17.60s: BRIEF TENSION DROP before Codex's point-blank spatial blast!
-    if (t >= 17.08 && t < 17.60) continue;
-    // Hitstop freezes (11.20–11.33s crater slam, 17.60–17.76s spatial blast)
-    if (T.inHitstop(t)) continue;
-
-    const st = k % 16;
-    const barIdx = Math.floor(k / 16);
-    const ch = PROG[barIdx % 4];
-    const inDebrisSlow = (t >= 11.33 && t < 12.10);
-    const inDebrisChase = (t >= 12.50 && t < 16.50);
-    const inAfterBlast = (t >= 17.76);
-
-    if (inDebrisSlow) {
-      // Slow-mo debris lifting: half-time thunderous taiko + dark filtered sub pulse
-      if (st === 0 || st === 8) {
-        M(t, I.taiko(r, { f0: 48, vel: 0.95, decay: 0.55, slap: 0.4 }), 0.48, 0, 0.35);
-        M(t, combatBass(r, { note: ch.bass[0], dur: 0.55, vel: 0.85, cut0: 520, cut1: 180, grit: 1.8 }), 0.34, 0, 0.14);
-      }
-      continue;
-    }
-
-    if (inAfterBlast) {
-      // 17.76 – 20.00s: Heavy recovery & coiled tension into Act III starburst
-      if (st === 0 || st === 6 || st === 12) {
-        M(t, I.taiko(r, { f0: 52, vel: 0.85, decay: 0.36, slap: 0.55 }), 0.40, 0, 0.28);
-        M(t, combatBass(r, { note: 38, dur: 0.34, vel: 0.80, cut0: 900, cut1: 220 }), 0.30, 0, 0.1);
-      }
-      if (t >= 19.15) {
-        // Coiled shamisen low ostinato leading cleanly to 20.00s
-        M(t, shamisen(r, { freq: mtof(deg(st % 4, 50)), dur: 0.28, vel: lerp(0.55, 0.95, (t - 19.15) / 0.85) }), 0.20, st % 2 ? 0.25 : -0.25, 0.2);
-      }
-      continue;
-    }
-
-    // Main driving 140 BPM martial groove (8.00–11.20, 12.10–17.08)
-    const isPreChaseFill = (t >= 12.10 && t < 12.50);
-    if (isPreChaseFill) {
-      const u = clamp((t - 12.10) / 0.40, 0, 1);
-      M(t, crackSnare(r, { vel: lerp(0.55, 1.0, u), decay: 0.10 }), 0.42, st % 2 ? 0.24 : -0.24, 0.2);
-      M(t, I.taiko(r, { f0: 95 + 45 * u, vel: lerp(0.6, 1.0, u), decay: 0.14, slap: 0.9 }), 0.34, st % 2 ? -0.2 : 0.2, 0.2);
-      continue;
-    }
-
-    const kPat = inDebrisChase ? KICK_B : KICK;
-    if (kPat[st] !== '.') {
-      const v = kPat[st] === 'X' ? 1.0 : 0.72;
-      M(t, punchKick(r, { vel: v, f0: 47 }), 0.62, 0, 0.05);
-      M(t, I.taiko(r, { f0: 56, vel: v * 0.85, decay: 0.28, slap: 0.5 }), 0.40, r.range(-0.1, 0.1), 0.22);
-    }
-    if (SNARE[st] === 'X') {
-      M(t, crackSnare(r, { vel: 1.0, decay: 0.14 }), 0.52, 0, 0.22);
-      M(t, I.taiko(r, { f0: 124, vel: 0.88, decay: 0.15, slap: 0.92 }), 0.26, 0.16, 0.2);
-    } else if (st === 7 || st === 15) {
-      // Crisp breakbeat ghost snare
-      M(t, crackSnare(r, { vel: 0.44, decay: 0.075, tone: 220 }), 0.26, -0.15, 0.16);
-    }
-
-    // Crisp hi-hats + offbeat shime-daiko during chase
-    M(t, hihat(r, { vel: st % 2 === 0 ? 0.88 : 0.50, open: st === 14 || (inDebrisChase && st === 6) }), 0.155, st % 2 ? 0.24 : -0.2, 0.1);
-    if (inDebrisChase && st % 2 === 1) {
-      M(t, I.taiko(r, { f0: 375, vel: 0.68, decay: 0.04, slap: 1.0 }), 0.12, -0.32, 0.14);
-    }
-
-    // Syncopated combat bassline
-    const bIdx = BASS_STEPS.indexOf(st);
+    const bIdx = BASS_ST.indexOf(st);
     if (bIdx >= 0) {
       M(t, combatBass(r, {
         note: ch.bass[bIdx], dur: bIdx === 0 || bIdx === 2 ? 0.30 : 0.20,
-        vel: 0.95, cut0: inDebrisChase ? 2450 : 1950, cut1: 280, grit: 2.4,
-      }), 0.42, 0, 0.08);
+        vel: 0.96, cut0: inShieldClash ? 1900 : 2150, cut1: 280, grit: 2.38,
+      }), 0.41, 0, 0.08);
     }
 
-    // Sharp shamisen riff + brass/synth chord stabs on beat 1 & syncopated beat 2.5
-    const riff = inDebrisChase ? RIFF_B : RIFF_A;
-    if (riff[st] >= 0) {
-      const m = deg(ch.root + riff[st], 62);
-      M(t, shamisen(r, {
-        freq: mtof(m), dur: 0.32, t60: 0.52,
-        vel: (st % 4 === 0 || st === 6) ? 1.0 : 0.72, bachi: 0.92,
-      }), inDebrisChase ? 0.27 : 0.24, st % 2 ? 0.36 : -0.36, 0.22);
-    }
-    if (st === 0 || st === 6) {
-      M(t, epicBrass(r, {
-        notes: ch.chord, dur: 0.24, att: 0.018, rel: 0.14,
-        cut0: 600, cutPk: 2600, cutSus: 1100, voices: 3,
-      }), st === 0 ? 0.28 : 0.22, st === 0 ? -0.18 : 0.18, 0.22);
+    // Codex heavy brass guard accents after #1 Shield arrives (7.9–10.65s)
+    if (inShieldClash && (st === 0 || st === 6)) {
+      M(t, epicBrass(r, { notes: ch.chord, dur: 0.24, att: 0.018, rel: 0.14, cut0: 550, cutPk: 2500, cutSus: 1050, voices: 3 }), 0.24, 0.2, 0.22);
     }
   }
-
-  // Fiery melodic action-lead hook soaring over the Act II Debris-Hop Chase (12.60–16.40s)
-  const chaseLead = [
-    [0.0, 0.5, 74, 72], [0.5, 0.5, 77], [1.0, 1.0, 79], [2.0, 0.5, 81], [2.5, 0.5, 79],
-    [3.0, 1.0, 77], [4.0, 0.5, 74], [4.5, 0.5, 77], [5.0, 1.0, 81], [6.0, 0.5, 84],
-    [6.5, 0.5, 81], [7.0, 1.5, 79],
-  ].map(([b, len, m, grace]) => ({ t: b * T.beat, dur: len * T.beat, m, grace }));
-  M(12.50, actionLead(r, { notes: chaseLead, vel: 0.94 }), 0.24, -0.1, 0.3);
-
-  // 17.10 – 17.58s: Tense rising string tremolo + synth whistle during Tension Drop!
-  M(17.10, I.strings(r, {
-    notes: [57, 64, 69], dur: 0.46, att: 0.38, rel: 0.02,
-    trem: 15, tremEnd: 22, tremDepth: 0.7, cutoff: 1100, cutoffEnd: 5200, hpf: 180,
-    glide: (t) => 3 * (t / 0.46),
-  }), 0.26, 0, 0.25);
-
-  // 17.60s: Spatial Blast musical crash!
-  M(17.60, epicBrass(r, { notes: [38, 45, 50, 56], dur: 1.1, att: 0.02, rel: 0.35, cut0: 700, cutPk: 3200, cutSus: 950 }), 0.34, 0, 0.35);
-  M(17.60, I.cymbal(r, { dur: 2.2, vel: 0.9 }), 0.14, 0, 0.4);
 }
 
 // ============================================================================
-//  ACT III (20.00 – 33.00s): Claude's Shadow Clone Blitz!
-//  Faster double-time hi-hats + fiery high-energy arpeggiated shamisen & lead!
+//  ACT II (11.00 – 23.00s): 11.20s Crater Slam + Slow-Mo Sub-Swell →
+//  High-Flying Aerial Shamisen/Synth Drive (13.3–20.4s) → 20.40s Impact Drop!
 // ============================================================================
-function act3(T, M, r) {
-  // 20.00 – 21.95s (S07_star_seal): Starburst chime + surging shamisen tremolo + build!
-  M(20.00, I.strings(r, {
-    notes: [50, 57, 62, 69], dur: 1.92, att: 1.4, rel: 0.03,
-    trem: 14, tremEnd: 22, tremDepth: 0.65, cutoff: 1100, cutoffEnd: 5400, hpf: 150,
-  }), 0.28, 0, 0.3);
-  M(20.15, shamisen(r, { freq: mtof(69), dur: 1.78, t60: 1.0, hits: tremHits(r, 1.74, 0.4, 1.0, 16, 24), mute: 1.75 }), 0.28, -0.25, 0.24);
-  M(20.80, shamisen(r, { freq: mtof(74), dur: 1.14, t60: 1.0, hits: tremHits(r, 1.10, 0.45, 1.0, 18, 26), mute: 1.11 }), 0.28, 0.25, 0.24);
-  // Accelerating hi-hat + snare buildup into 22.00s clone blitz!
-  let bt = 20.80, biv = 0.12, bk = 0;
-  while (bt < 21.93) {
-    const u = (bt - 20.80) / 1.13;
-    M(bt, crackSnare(r, { vel: lerp(0.35, 1.0, u * u), decay: 0.08 }), 0.40, bk % 2 ? 0.22 : -0.22, 0.18);
-    M(bt, hihat(r, { vel: lerp(0.45, 0.95, u) }), 0.14, bk % 2 ? -0.25 : 0.25, 0.08);
-    biv = Math.max(0.042, biv * 0.91);
-    bt += biv; bk++;
+function act2(T, M, r) {
+  // 11.20s Crater Slam Drop + 11.33–12.05s Slow-Mo Sub-Swell!
+  M(11.20, epicBrass(r, { notes: [38, 45, 50, 56], dur: 0.95, att: 0.018, rel: 0.35, cut0: 650, cutPk: 3200, cutSus: 950 }), 0.34, 0, 0.34);
+  M(11.20, I.cymbal(r, { dur: 2.1, vel: 0.95 }), 0.16, 0, 0.38);
+  // Slow-mo floating-boulder sub-swell & echoing war taiko (11.33–12.15s)
+  M(11.35, reeseBass(r, { note: 38, dur: 0.85, att: 0.22, rel: 0.22, vel: 0.92, cut0: 260, cut1: 680 }), 0.32, 0, 0.14);
+  M(11.35, I.strings(r, { notes: [50, 57, 65], dur: 0.95, att: 0.35, rel: 0.2, cutoff: 950, cutoffEnd: 2600, hpf: 160 }), 0.16, 0, 0.42);
+  M(11.65, I.taiko(r, { f0: 46, vel: 0.90, decay: 0.58, slap: 0.35 }), 0.46, 0, 0.36);
+
+  // 12.15–13.28s: Rapid rock-hop snare/taiko/shamisen launch into aerial squad fight!
+  for (let k = 0; k < 10; k++) {
+    const t = 12.15 + k * T.s16;
+    if (t >= 13.26) break;
+    const u = k / 9;
+    M(t, crackSnare(r, { vel: lerp(0.45, 1.0, u), decay: 0.09 }), 0.38, k % 2 ? 0.24 : -0.24, 0.18);
+    M(t, I.taiko(r, { f0: 88 + 46 * u, vel: lerp(0.55, 1.0, u), decay: 0.14, slap: 0.9 }), 0.36, k % 2 ? -0.22 : 0.22, 0.2);
+    M(t, shamisen(r, { freq: mtof(deg(k % 6, 62)), dur: 0.22, vel: lerp(0.65, 1.0, u) }), 0.24, k % 2 ? 0.32 : -0.32, 0.2);
   }
 
-  // 22.00 – 30.20s (S08_clone_blitz + S09_real_drop): BLISTERING DOUBLE-TIME CLONE BLITZ!
-  M(22.00, I.cymbal(r, { dur: 2.2, vel: 1.0 }), 0.17, 0, 0.35);
-  M(25.43, I.cymbal(r, { dur: 1.8, vel: 0.85 }), 0.13, 0, 0.32);
-  M(28.86, I.cymbal(r, { dur: 1.5, vel: 0.90 }), 0.15, 0, 0.32);
+  // 13.30–20.40s (S06_aerial_squad): High-Flying Aerial Rhythmic Shamisen/Synth Drive!
+  M(13.30, I.cymbal(r, { dur: 2.0, vel: 0.95 }), 0.16, 0, 0.35);
+  M(16.73, I.cymbal(r, { dur: 1.8, vel: 0.85 }), 0.13, 0, 0.32);
 
-  // Fiery 4-bar minor anime progression: Dm -> C -> B♭ -> A7 (high octane!)
-  const PROG3 = [
-    { root: 0,  bass: 38, arp: [0, 2, 3, 5, 7, 5, 3, 2, 5, 7, 8, 10, 8, 7, 5, 3] },
-    { root: -1, bass: 36, arp: [0, 2, 4, 5, 7, 5, 4, 2, 4, 5, 7, 9,  7, 5, 4, 2] },
-    { root: -2, bass: 34, arp: [0, 3, 5, 7, 8, 7, 5, 3, 5, 7, 8, 10, 8, 7, 5, 3] },
-    { root: -3, bass: 33, arp: [0, 2, 5, 7, 8, 7, 5, 4, 5, 7, 8, 10, 12, 10, 8, 7] },
+  const PROG2 = [
+    { root: 0,  bass: [38, 38, 41, 43, 41, 40], chord: [50, 53, 57] }, // Dm
+    { root: -1, bass: [36, 36, 38, 43, 41, 38], chord: [48, 52, 55] }, // C
+    { root: -2, bass: [34, 34, 38, 41, 38, 36], chord: [46, 50, 53] }, // B♭
+    { root: -3, bass: [33, 33, 36, 38, 40, 38], chord: [45, 49, 52] }, // A7
   ];
-  // Blistering breakbeat / DnB-infused 140 BPM pattern
+  const KICK_AIR  = 'X..x..X.x.X...x.'; // Agile aerial rock-hop bounce!
+  const SNARE_AIR = '....X.......X...';
+  const RIFF_AIR  = [5, 7, 10, 7, 8, 7, 5, 3, 5, 7, 10, 12, 10, 8, 7, 5];
+  const BASS_ST   = [0, 3, 6, 10, 12, 14];
+
+  for (let k = 0; ; k++) {
+    const t = 13.30 + k * T.s16;
+    if (t >= 20.38) break;
+    if (T.inHitstop(t)) continue;
+    const st = k % 16;
+    const barIdx = Math.floor(k / 16);
+    const ch = PROG2[barIdx % 4];
+    const inFinalRush = (t >= 19.55); // Build into 20.40s overhead cleave!
+
+    if (inFinalRush) {
+      const u = clamp((t - 19.55) / 0.82, 0, 1);
+      M(t, I.taiko(r, { f0: 76 + 56 * u, vel: lerp(0.7, 1.0, u), decay: 0.14, slap: 0.94 }), 0.44, st % 2 ? 0.26 : -0.26, 0.22);
+      M(t, crackSnare(r, { vel: lerp(0.65, 1.0, u), decay: 0.095 }), 0.42, st % 2 ? -0.22 : 0.22, 0.2);
+      M(t, shamisen(r, { freq: mtof(deg(5 + (k % 8), 62)), dur: 0.22, vel: 1.0 }), 0.28, st % 2 ? 0.4 : -0.4, 0.22);
+      continue;
+    }
+
+    if (KICK_AIR[st] !== '.') {
+      const v = KICK_AIR[st] === 'X' ? 1.0 : 0.72;
+      M(t, punchKick(r, { vel: v, f0: 48, dur: 0.21 }), 0.62, 0, 0.05);
+      M(t, I.taiko(r, { f0: 57, vel: v * 0.84, decay: 0.26, slap: 0.55 }), 0.38, r.range(-0.1, 0.1), 0.22);
+    }
+    if (SNARE_AIR[st] === 'X') {
+      M(t, crackSnare(r, { vel: 1.0, decay: 0.135 }), 0.52, 0, 0.22);
+      M(t, I.taiko(r, { f0: 126, vel: 0.88, decay: 0.14, slap: 0.92 }), 0.25, 0.16, 0.2);
+    } else if (st === 7 || st === 15) {
+      M(t, crackSnare(r, { vel: 0.45, decay: 0.075, tone: 220 }), 0.26, -0.16, 0.16);
+    }
+
+    // Agile hi-hats + offbeat shime-daiko + sparkling 32nd aerial accents
+    M(t, hihat(r, { vel: st % 2 === 0 ? 0.88 : 0.52, open: st === 6 || st === 14 }), 0.155, st % 2 ? 0.24 : -0.22, 0.1);
+    if (st % 2 === 1) M(t, I.taiko(r, { f0: 380, vel: 0.68, decay: 0.04, slap: 1.0 }), 0.12, -0.32, 0.14);
+    if (t >= 16.0 && st % 4 === 0) M(t + T.s32, hihat(r, { vel: 0.46, dur: 0.03 }), 0.11, 0.26, 0.06);
+
+    // Syncopated agile aerial bassline
+    const bIdx = BASS_ST.indexOf(st);
+    if (bIdx >= 0) {
+      M(t, combatBass(r, {
+        note: ch.bass[bIdx] + (bIdx === 3 ? 12 : 0),
+        dur: bIdx === 0 || bIdx === 2 ? 0.28 : 0.19,
+        vel: 0.95, cut0: 2450, cut1: 290, grit: 2.38,
+      }), 0.41, 0, 0.08);
+    }
+
+    // High-flying rhythmic Tsugaru-shamisen arpeggio + brass stabs
+    const m = deg(ch.root + RIFF_AIR[st], 62);
+    M(t, shamisen(r, { freq: mtof(m), dur: 0.28, t60: 0.48, vel: st % 4 === 0 ? 1.0 : 0.74, bachi: 0.94 }), 0.27, st % 2 ? 0.38 : -0.38, 0.22);
+    if (st === 0 || st === 6) {
+      M(t, epicBrass(r, { notes: ch.chord, dur: 0.22, att: 0.016, rel: 0.13, cut0: 650, cutPk: 2650, cutSus: 1100, voices: 3 }), st === 0 ? 0.26 : 0.20, st === 0 ? -0.18 : 0.18, 0.22);
+    }
+  }
+
+  // Soaring high-flying anime synth/erhu lead across S06_aerial_squad (13.30–20.30s)
+  const aerialLead = [
+    [0.0, 0.5, 74, 72], [0.5, 0.5, 77], [1.0, 1.0, 79], [2.0, 0.5, 81], [2.5, 0.5, 79],
+    [3.0, 1.0, 77], [4.0, 0.5, 76], [4.5, 0.5, 79], [5.0, 1.0, 81], [6.0, 0.5, 84],
+    [6.5, 0.5, 81], [7.0, 1.0, 79],
+    [8.0, 0.5, 81, 79], [8.5, 0.5, 84], [9.0, 1.0, 86], [10.0, 0.5, 88], [10.5, 0.5, 86],
+    [11.0, 0.5, 84], [11.5, 0.5, 81], [12.0, 1.0, 86], [13.0, 0.5, 88], [13.5, 0.5, 89],
+    [14.0, 2.3, 93],
+  ].map(([b, len, m, grace]) => ({ t: b * T.beat, dur: len * T.beat, m, grace }));
+  M(13.30, actionLead(r, { notes: aerialLead, vel: 0.95 }), 0.25, -0.08, 0.30);
+
+  // 20.40–23.00s: 20.40s HEAVY IMPACT DROP -> plateau crash -> coiled build into Act III!
+  M(20.40, epicBrass(r, { notes: [38, 45, 50, 57, 62], dur: 1.35, att: 0.018, rel: 0.45, cut0: 850, cutPk: 3400, cutSus: 1050 }), 0.34, 0, 0.36);
+  M(20.40, I.cymbal(r, { dur: 2.3, vel: 1.0 }), 0.17, 0, 0.38);
+  M(20.40, I.taiko(r, { f0: 46, vel: 1.0, decay: 0.65, slap: 0.65 }), 0.52, 0, 0.36);
+  M(20.58, reeseBass(r, { note: 38, dur: 1.45, att: 0.05, rel: 0.35, vel: 0.90, cut0: 900, cut1: 240 }), 0.28, 0, 0.12);
+  M(21.40, I.taiko(r, { f0: 48, vel: 0.92, decay: 0.52, slap: 0.55 }), 0.48, 0, 0.34); // Boulders slam plateau!
+  // Coiled rising shamisen pulse (22.25–22.98s) leading straight into Act III starburst!
+  for (let k = 0; k < 7; k++) {
+    const t = 22.25 + k * T.s16;
+    if (t >= 22.98) break;
+    const u = k / 6;
+    M(t, shamisen(r, { freq: mtof(deg(k % 4, 50)), dur: 0.26, vel: lerp(0.55, 1.0, u), bachi: 0.95 }), 0.24, k % 2 ? 0.28 : -0.28, 0.22);
+    if (k % 2 === 0) M(t, I.taiko(r, { f0: 95 + 30 * u, vel: lerp(0.5, 0.95, u), decay: 0.14, slap: 0.85 }), 0.32, 0, 0.2);
+  }
+}
+
+// ============================================================================
+//  ACT III (23.00 – 35.00s): Double-Time War Drums & Shamisen Clone Wave Blitz
+//  (23.15s Starburst!) × 26.85s Breaker Dual-Cleave × 29.75s Lancer Rail-Shot
+//  × Frantic 3v4 Full-Squad Team Brawl (30.5–34.8s)!
+// ============================================================================
+function act3(T, M, r) {
+  // 23.00–23.58s: Radiant 8-point starburst flash -> shamisen tremolo snap into 23.60s blitz!
+  M(23.05, I.strings(r, { notes: [50, 57, 62, 69], dur: 0.56, att: 0.32, rel: 0.04, trem: 16, tremEnd: 22, tremDepth: 0.65, cutoff: 1600, cutoffEnd: 5600, hpf: 160 }), 0.26, 0, 0.30);
+  M(23.15, shamisen(r, { freq: mtof(74), dur: 0.45, t60: 0.8, hits: tremHits(r, 0.42, 0.6, 1.0, 19, 27), mute: 0.43 }), 0.28, -0.2, 0.24);
+  M(23.38, crackSnare(r, { vel: 0.82, decay: 0.08 }), 0.38, -0.2, 0.18);
+  M(23.49, crackSnare(r, { vel: 0.96, decay: 0.08 }), 0.42, 0.2, 0.18);
+
+  // Downbeat crashes marking key Act III phase escalations!
+  M(23.60, I.cymbal(r, { dur: 2.1, vel: 1.0 }), 0.17, 0, 0.35);  // Wave 1 blitz launch
+  M(26.85, epicBrass(r, { notes: [34, 41, 46, 53], dur: 0.85, att: 0.016, rel: 0.28, cut0: 750, cutPk: 3400, cutSus: 1050 }), 0.34, 0.15, 0.36); // #3 Breaker dual-cleave!
+  M(26.85, I.cymbal(r, { dur: 1.9, vel: 0.95 }), 0.16, 0.15, 0.36);
+  M(29.75, epicBrass(r, { notes: [33, 40, 45, 52, 57], dur: 0.68, att: 0.014, rel: 0.22, cut0: 900, cutPk: 3800, cutSus: 1200 }), 0.34, 0, 0.34); // #4 Lancer rail-shot stinger!
+  M(30.55, I.cymbal(r, { dur: 2.2, vel: 1.0 }), 0.17, 0, 0.36);  // 3v4 FULL TEAM BRAWL!
+  M(33.40, epicBrass(r, { notes: [38, 45, 50, 56], dur: 0.82, att: 0.018, rel: 0.25, cut0: 700, cutPk: 3100, cutSus: 1000 }), 0.30, 0, 0.34); // Breaker+Codex clash_big!
+
+  const PROG3 = [
+    { root: 0,  bass: 38, arp: [0, 2, 3, 5, 7, 5, 3, 2, 5, 7, 8, 10, 8, 7, 5, 3], chord: [50, 53, 57] },
+    { root: -1, bass: 36, arp: [0, 2, 4, 5, 7, 5, 4, 2, 4, 5, 7, 9,  7, 5, 4, 2], chord: [48, 52, 55] },
+    { root: -2, bass: 34, arp: [0, 3, 5, 7, 8, 7, 5, 3, 5, 7, 8, 10, 8, 7, 5, 3], chord: [46, 50, 53] },
+    { root: -3, bass: 33, arp: [0, 2, 5, 7, 8, 7, 5, 4, 5, 7, 8, 10, 12, 10, 8, 7], chord: [45, 49, 52] },
+  ];
   const KICK3  = 'X..x..X...X.x.x.';
   const SNARE3 = '....X.......X..x';
 
   for (let k = 0; ; k++) {
-    const t = 22.00 + k * T.s16;
-    if (t >= 30.18) break;
-    if (T.inHitstop(t)) continue;
+    const t = 23.60 + k * T.s16;
+    if (t >= 34.82) break;
+    if (T.inHitstop(t)) continue; // Respects 26.85–27.00 Breaker hitstop!
     const st = k % 16;
     const barIdx = Math.floor(k / 16);
     const p = PROG3[barIdx % 4];
-    const inDiveBuild = (t >= 29.20); // 29.20–30.18s soaring dive buildup into real Claude finisher!
 
-    if (inDiveBuild) {
-      const u = clamp((t - 29.20) / 0.98, 0, 1);
-      M(t, I.taiko(r, { f0: 62 + 65 * u, vel: lerp(0.7, 1.0, u), decay: 0.14, slap: 0.95 }), 0.44, st % 2 ? 0.25 : -0.25, 0.22);
-      M(t, crackSnare(r, { vel: lerp(0.6, 1.0, u), decay: 0.09 }), 0.40, st % 2 ? -0.22 : 0.22, 0.2);
-    } else {
-      if (KICK3[st] !== '.') {
-        const v = KICK3[st] === 'X' ? 1.0 : 0.72;
-        M(t, punchKick(r, { vel: v, f0: 49, dur: 0.20 }), 0.62, 0, 0.05);
-        M(t, I.taiko(r, { f0: 58, vel: v * 0.82, decay: 0.24, slap: 0.6 }), 0.36, r.range(-0.1, 0.1), 0.2);
+    // 27.00–27.60s: Breaker dual-clone shatter slow-mo breath!
+    if (t >= 27.00 && t < 27.60) {
+      if (st % 4 === 0) {
+        M(t, I.taiko(r, { f0: 46, vel: 0.90, decay: 0.55, slap: 0.4 }), 0.44, 0, 0.36);
+        M(t, combatBass(r, { note: 34, dur: 0.42, vel: 0.85, cut0: 580, cut1: 200, grit: 1.9 }), 0.32, 0, 0.14);
       }
-      if (SNARE3[st] !== '.') {
-        const v = SNARE3[st] === 'X' ? 1.0 : 0.54;
-        M(t, crackSnare(r, { vel: v, decay: 0.125, tone: 215 }), 0.52, 0, 0.2);
-      }
+      continue;
     }
 
-    // DOUBLE-TIME HI-HATS (16th + 32nd-note subdivisions!) driving frantic clone blitz!
+    const inLancerFill = (t >= 30.10 && t < 30.52);
+    const inTeamBrawl  = (t >= 30.52 && t < 34.45);
+    const inOutroBrake = (t >= 34.45);
+
+    if (inOutroBrake) {
+      // Quick tension cut into Act IV's 35.10s midnight-indigo drop
+      if (st % 4 === 0) M(t, I.taiko(r, { f0: 54, vel: 0.72, decay: 0.25, slap: 0.5 }), 0.36, 0, 0.28);
+      continue;
+    }
+
+    if (inLancerFill) {
+      const u = clamp((t - 30.10) / 0.42, 0, 1);
+      M(t, crackSnare(r, { vel: lerp(0.6, 1.0, u), decay: 0.085 }), 0.42, st % 2 ? 0.24 : -0.24, 0.2);
+      M(t, I.taiko(r, { f0: 96 + 44 * u, vel: lerp(0.65, 1.0, u), decay: 0.13, slap: 0.95 }), 0.40, st % 2 ? -0.22 : 0.22, 0.2);
+      continue;
+    }
+
+    // Blistering double-time war drums!
+    if (KICK3[st] !== '.') {
+      const v = KICK3[st] === 'X' ? 1.0 : 0.75;
+      M(t, punchKick(r, { vel: v, f0: 49, dur: 0.19 }), 0.62, 0, 0.05);
+      M(t, I.taiko(r, { f0: 56, vel: v * 0.88, decay: 0.24, slap: 0.65 }), 0.40, r.range(-0.12, 0.12), 0.22);
+    }
+    if (SNARE3[st] !== '.') {
+      const v = SNARE3[st] === 'X' ? 1.0 : 0.56;
+      M(t, crackSnare(r, { vel: v, decay: 0.125, tone: 215 }), 0.52, 0, 0.2);
+      if (inTeamBrawl && SNARE3[st] === 'X') M(t, I.taiko(r, { f0: 128, vel: 0.9, decay: 0.14, slap: 0.95 }), 0.28, -0.18, 0.2);
+    }
+
+    // Relentless 16th + 32nd double-time hi-hats!
     M(t, hihat(r, { vel: st % 2 === 0 ? 0.92 : 0.58, open: st === 6 || st === 14 }), 0.16, st % 2 ? 0.28 : -0.24, 0.08);
-    if (st % 2 === 0 || t >= 25.0) {
-      // Blistering 32nd-note double-time off-hat!
+    if (st % 2 === 0 || inTeamBrawl) {
       M(t + T.s32, hihat(r, { vel: 0.48, dur: 0.032 }), 0.125, st % 2 ? -0.26 : 0.28, 0.06);
     }
 
-    // Driving octave-pumping 8th-note bassline!
+    // Octave-pumping 8th-note aggressive bassline!
     if (st % 2 === 0) {
       const oct = (st % 4 === 2) ? 12 : 0;
       M(t, combatBass(r, {
-        note: p.bass + oct, dur: T.s16 * 1.75, vel: oct ? 0.82 : 0.96,
-        cut0: 2500, cut1: 320, grit: 2.35, fDecay: 0.065,
+        note: p.bass + oct, dur: T.s16 * 1.75, vel: oct ? 0.84 : 0.96,
+        cut0: inTeamBrawl ? 2650 : 2450, cut1: 310, grit: 2.4, fDecay: 0.065,
       }), 0.40, 0, 0.08);
     }
 
     // Fiery virtuosic 16th-note arpeggiated Tsugaru-shamisen!
     const noteMidi = deg(p.root + p.arp[st], 62);
     M(t, shamisen(r, {
-      freq: mtof(noteMidi), dur: 0.26, t60: 0.45,
-      vel: (st % 4 === 0) ? 1.0 : 0.78, bachi: 0.95, sawari: 0.3,
-    }), 0.28, lerp(-0.45, 0.45, (st % 8) / 7), 0.22);
-  }
+      freq: mtof(noteMidi), dur: 0.25, t60: 0.44,
+      vel: (st % 4 === 0) ? 1.0 : 0.78, bachi: 0.96, sawari: 0.32,
+    }), 0.28, lerp(-0.46, 0.46, (st % 8) / 7), 0.22);
 
-  // Soaring high-octane anime lead melody flying over the shadow clones (22.00 – 29.80s)
-  const blitzLead = [
-    // Phrase 1 (22.00 – 25.43s)
-    [0.0, 0.5, 81, 79], [0.5, 0.5, 84], [1.0, 1.0, 86], [2.0, 0.5, 88], [2.5, 0.5, 86],
-    [3.0, 0.5, 84], [3.5, 0.5, 81], [4.0, 1.0, 79], [5.0, 0.5, 81], [5.5, 0.5, 84],
-    [6.0, 1.5, 86], [7.5, 0.5, 84],
-    // Phrase 2 (25.43 – 28.86s, climbing higher!)
-    [8.0, 0.5, 86, 84], [8.5, 0.5, 89], [9.0, 1.0, 91], [10.0, 0.5, 89], [10.5, 0.5, 86],
-    [11.0, 0.5, 84], [11.5, 0.5, 86], [12.0, 1.0, 88], [13.0, 0.5, 89], [13.5, 0.5, 91],
-    [14.0, 2.0, 93],
-    // Real Claude dive scream (28.86 – 30.15s)
-    [16.0, 0.5, 91], [16.5, 0.5, 93], [17.0, 1.9, 98],
-  ].map(([b, len, m, grace]) => ({ t: b * T.beat, dur: len * T.beat, m, grace }));
-  M(22.00, actionLead(r, { notes: blitzLead, vel: 0.96 }), 0.26, 0.08, 0.30);
-
-  // 30.20 – 33.00s: Colossal Vermilion Finisher hit + slow-mo aftermath decay!
-  M(30.20, epicBrass(r, { notes: [38, 45, 50, 57, 62], dur: 1.6, att: 0.025, rel: 0.7, cut0: 800, cutPk: 3400, cutSus: 1000 }), 0.30, 0, 0.38);
-  M(30.20, I.cymbal(r, { dur: 2.5, vel: 1.0 }), 0.16, 0, 0.40);
-  // Slow-mo booming taiko echoes + lingering shamisen decay into cold Act IV drop
-  M(30.80, I.taiko(r, { f0: 46, vel: 0.95, decay: 0.65, slap: 0.45 }), 0.46, 0, 0.38);
-  M(31.65, I.taiko(r, { f0: 44, vel: 0.65, decay: 0.6, slap: 0.25 }), 0.34, -0.2, 0.42);
-  M(30.50, I.strings(r, { notes: [50, 57, 62], dur: 2.2, att: 0.25, rel: 0.55, cutoff: 1800, cutoffEnd: 480, hpf: 120 }), 0.18, 0, 0.45);
-}
-
-// ============================================================================
-//  ACT IV (33.00 – 46.00s): Codex's Indigo Spatial Domain & 4 Spirit Warriors!
-//  Heavy darker half-time cinematic Reese bass + ominous low brass & choir!
-// ============================================================================
-function act4(T, M, r) {
-  // 33.00 – 34.10s: Eerie cold dark drop as Codex plants halberd upright
-  M(33.00, I.drone(r, { notes: [38, 44], dur: 1.25, att: 0.3, rel: 0.3, cutoff: 300, hpf: 50, sub: 0.5 }), 0.20, 0, 0.35);
-
-  // 34.10 – 46.00s: INDIGO SPATIAL DOMAIN — Crushing dark half-timePhrygian score!
-  // Chord progression: Dm(♭9) -> E♭(dark) -> B♭m -> A7sus4/A7 (menacing imperial dread)
-  const DOMAIN_SEGS = [
-    { t0: 34.10, t1: 37.53, bass: 38, brass: [38, 45, 50, 53], choir: [50, 53, 57, 63] }, // Dm(♭9)
-    { t0: 37.53, t1: 40.96, bass: 39, brass: [39, 46, 51, 55], choir: [51, 55, 58, 62] }, // E♭maj7
-    { t0: 40.96, t1: 43.53, bass: 34, brass: [34, 41, 46, 49], choir: [46, 49, 53, 58] }, // B♭m
-    { t0: 43.53, t1: 46.05, bass: 33, brass: [33, 40, 45, 49], choir: [45, 52, 57, 61] }, // A7 (dominant build into Act V!)
-  ];
-
-  // Heavy grinding Reese cinematic bass + ominous low brass + dark choir pads
-  for (const s of DOMAIN_SEGS) {
-    const dur = s.t1 - s.t0;
-    M(s.t0, reeseBass(r, { note: s.bass, dur, att: 0.08, rel: 0.18, vel: 0.96, cut0: 340, cut1: 700 }), 0.28, 0, 0.12);
-    M(s.t0, epicBrass(r, {
-      notes: s.brass, dur, att: 0.12, rel: 0.22, vel: 0.94,
-      cut0: 320, cutPk: 1800, cutSus: 1050, voices: 4, detune: 12,
-    }), 0.24, 0, 0.36);
-    M(s.t0 + 0.06, I.choir(r, {
-      notes: s.choir, dur: dur - 0.06, att: 0.45, rel: 0.35,
-      vowel: s.bass === 33 ? 'ah' : 'oh', voices: 5, detune: 16, vel: 0.92,
-    }), 0.17, 0, 0.50);
-  }
-
-  // Heavy half-time cinematic war percussion (70 BPM feel inside 140 BPM grid!)
-  // Kick on 0 & 6 & 10, colossal cavern snare+taiko slam on 8 (beat 3 half-time!)
-  const HT_KICK  = 'X.....x...X.....';
-  const HT_SLAM  = '........X.......';
-  const HT_MARCH = 'X...x...X...x.x.'; // 41.5–46.0 persistent war-march stomp!
-
-  for (let k = 0; ; k++) {
-    const t = 34.10 + k * T.s16;
-    if (t >= 45.98) break;
-    if (T.inHitstop(t)) continue;
-    const st = k % 16;
-    const inRush = (t >= 36.80 && t < 41.50);
-    const inFormation = (t >= 41.50);
-
-    if (inFormation) {
-      // Towering steady menacing war march as 4 spirits lock formation & raise weapons!
-      if (HT_MARCH[st] !== '.') {
-        const heavy = HT_MARCH[st] === 'X';
-        M(t, I.taiko(r, { f0: heavy ? 46 : 56, vel: heavy ? 1.0 : 0.7, decay: 0.45, slap: 0.5 }), heavy ? 0.50 : 0.34, st % 4 === 0 ? -0.15 : 0.15, 0.36);
-        if (heavy) M(t, punchKick(r, { vel: 0.92, f0: 44, dur: 0.28 }), 0.44, 0, 0.08);
-      }
-      if (st === 8) M(t, crackSnare(r, { vel: 0.88, decay: 0.22, tone: 170 }), 0.38, 0, 0.38);
-      // Rising aggressive snare/taiko anticipation on final bar (44.8–46.0s)
-      if (t >= 44.80) {
-        const u = clamp((t - 44.80) / 1.20, 0, 1);
-        M(t, I.taiko(r, { f0: 95 + 40 * u, vel: lerp(0.5, 1.0, u), decay: 0.15, slap: 0.9 }), 0.34, st % 2 ? 0.28 : -0.28, 0.28);
-      }
-    } else {
-      // 34.10 – 41.50s: Heavy dark half-time stomp + spirit rush hits
-      if (HT_KICK[st] !== '.') {
-        const v = HT_KICK[st] === 'X' ? 1.0 : 0.76;
-        M(t, punchKick(r, { vel: v, f0: 43, dur: 0.30 }), 0.54, 0, 0.08);
-        M(t, I.taiko(r, { f0: 48, vel: v * 0.95, decay: 0.48, slap: 0.45 }), 0.44, 0, 0.34);
-      }
-      if (HT_SLAM[st] === 'X') {
-        M(t, crackSnare(r, { vel: 1.0, decay: 0.24, tone: 165 }), 0.46, 0, 0.40);
-        M(t, I.taiko(r, { f0: 92, vel: 1.0, decay: 0.26, slap: 0.9 }), 0.38, 0, 0.35);
-      }
-      if (inRush && st % 2 === 0) {
-        // Dark metallic industrial pulse + aggressive low brass punches during 4-way pincer!
-        M(t, hihat(r, { vel: st % 4 === 0 ? 0.72 : 0.40, open: st === 14 }), 0.11, st % 4 ? 0.32 : -0.32, 0.18);
-      }
+    // During 3v4 Full-Squad Brawl (30.5–34.4s), Codex's dark brass stabs collide with Claude's shamisen!
+    if (inTeamBrawl && (st === 0 || st === 6 || st === 12)) {
+      M(t, epicBrass(r, { notes: p.chord, dur: 0.20, att: 0.015, rel: 0.12, cut0: 700, cutPk: 2800, cutSus: 1150, voices: 3 }), 0.24, st === 6 ? 0.25 : -0.25, 0.22);
     }
   }
 
-  // Punctuating ominous low brass war-horn stabs aligned to Spirit Warriors' rush (37.65–39.95s)
-  for (const [ts, notes] of [
-    [36.80, [38, 45, 50]], [37.65, [39, 46, 51]], [38.75, [38, 44, 50]], [39.95, [34, 41, 46, 53]], [43.90, [33, 40, 45, 52]],
-  ]) {
-    M(ts, epicBrass(r, { notes, dur: 0.42, att: 0.02, rel: 0.22, cut0: 550, cutPk: 2800, cutSus: 1100 }), 0.29, 0.15, 0.32);
+  // Fiery anime lead melody riding Wave 1/2 (23.60–26.80s) & the frantic 3v4 Brawl (30.55–34.35s)
+  const waveLead = [
+    [0.0, 0.5, 81, 79], [0.5, 0.5, 84], [1.0, 1.0, 86], [2.0, 0.5, 88], [2.5, 0.5, 86],
+    [3.0, 0.5, 84], [3.5, 0.5, 81], [4.0, 1.0, 79], [5.0, 0.5, 81], [5.5, 0.5, 84],
+    [6.0, 1.4, 86],
+  ].map(([b, len, m, grace]) => ({ t: b * T.beat, dur: len * T.beat, m, grace }));
+  M(23.60, actionLead(r, { notes: waveLead, vel: 0.95 }), 0.25, 0.08, 0.30);
+
+  const brawlLead = [
+    [0.0, 0.5, 86, 84], [0.5, 0.5, 89], [1.0, 1.0, 91], [2.0, 0.5, 89], [2.5, 0.5, 86],
+    [3.0, 0.5, 84], [3.5, 0.5, 86], [4.0, 1.0, 88], [5.0, 0.5, 89], [5.5, 0.5, 91],
+    [6.0, 1.5, 93], [7.5, 1.2, 91],
+  ].map(([b, len, m, grace]) => ({ t: b * T.beat, dur: len * T.beat, m, grace }));
+  M(30.55, actionLead(r, { notes: brawlLead, vel: 0.98 }), 0.26, -0.06, 0.30);
+}
+
+// ============================================================================
+//  ACT IV (35.00 – 46.00s): 35.10s Midnight-Indigo Brass/Choir & Deep Taiko
+//  Squad Relay (35.4–39.9s) → Dramatic Persistence Drop-Out Tension (40.8–43.4s)
+//  → Triumphant Dark-Epic Swell at 43.50s Second Command Tether!
+// ============================================================================
+function act4(T, M, r) {
+  // -------------------------------------------------------------------------
+  //  35.10 – 40.80s (S09_squad_relay): Midnight-Indigo 4-Role Squad Relay Combo!
+  // -------------------------------------------------------------------------
+  const RELAY_SEGS = [
+    { t0: 35.10, t1: 37.85, bass: 38, brass: [38, 45, 50, 53], choir: [50, 53, 57, 63] }, // Dm(♭9)
+    { t0: 37.85, t1: 40.75, bass: 39, brass: [39, 46, 51, 55], choir: [51, 55, 58, 62] }, // E♭maj7 dark
+  ];
+  for (const s of RELAY_SEGS) {
+    const dur = s.t1 - s.t0;
+    M(s.t0, reeseBass(r, { note: s.bass, dur, att: 0.06, rel: 0.16, vel: 0.96, cut0: 360, cut1: 740 }), 0.29, 0, 0.12);
+    M(s.t0, epicBrass(r, {
+      notes: s.brass, dur, att: 0.10, rel: 0.20, vel: 0.94,
+      cut0: 340, cutPk: 1950, cutSus: 1100, voices: 4, detune: 12,
+    }), 0.25, 0, 0.36);
+    M(s.t0 + 0.05, I.choir(r, {
+      notes: s.choir, dur: dur - 0.05, att: 0.38, rel: 0.28,
+      vowel: 'oh', voices: 5, detune: 16, vel: 0.92,
+    }), 0.18, 0, 0.50);
   }
 
+  // Heavy dark half-time war taiko ostinato driving the 4-role relay (35.10–40.40s)
+  const HT_KICK = 'X.....x...X.....';
+  const HT_SLAM = '........X.......';
+  for (let k = 0; ; k++) {
+    const t = 35.10 + k * T.s16;
+    if (t >= 40.40) break;
+    if (T.inHitstop(t)) continue; // Respects 38.80–38.94 Breaker decoy slam hitstop!
+    const st = k % 16;
+    if (t >= 39.20) {
+      // Decelerating recoil into 39.90s blade_brake & 40.80s dramatic drop-out!
+      if (st === 0 || st === 8) M(t, I.taiko(r, { f0: 46, vel: 0.78, decay: 0.52, slap: 0.4 }), 0.40, 0, 0.36);
+      continue;
+    }
+    if (HT_KICK[st] !== '.') {
+      const v = HT_KICK[st] === 'X' ? 1.0 : 0.78;
+      M(t, punchKick(r, { vel: v, f0: 43, dur: 0.28 }), 0.56, 0, 0.08);
+      M(t, I.taiko(r, { f0: 48, vel: v * 0.95, decay: 0.46, slap: 0.48 }), 0.46, 0, 0.34);
+    }
+    if (HT_SLAM[st] === 'X') {
+      M(t, crackSnare(r, { vel: 1.0, decay: 0.24, tone: 165 }), 0.46, 0, 0.40);
+      M(t, I.taiko(r, { f0: 92, vel: 1.0, decay: 0.26, slap: 0.9 }), 0.40, 0, 0.35);
+    }
+    if (st % 2 === 0) M(t, hihat(r, { vel: st % 4 === 0 ? 0.70 : 0.38, open: st === 14 }), 0.11, st % 4 ? 0.32 : -0.32, 0.16);
+  }
+
+  // Precision dark brass war-horn stabs punctuating EVERY step of the 4-role relay!
+  for (const [ts, notes] of [
+    [35.40, [38, 45, 50]],          // Command Tether #1
+    [36.15, [39, 46, 51]],          // Relay 1: #4 Lancer rail-pin!
+    [37.00, [38, 44, 50]],          // Relay 2: #2 Twin-Blade uppercut!
+    [37.85, [34, 41, 46, 53]],      // Relay 3: #1 Shield buckler slam!
+    [38.80, [33, 40, 45, 52, 57]],  // Relay 4: #3 Breaker greatsword smash!
+  ]) {
+    M(ts, epicBrass(r, { notes, dur: 0.38, att: 0.018, rel: 0.20, cut0: 550, cutPk: 2900, cutSus: 1100 }), 0.30, 0.15, 0.32);
+  }
+
+  // -------------------------------------------------------------------------
+  //  40.80 – 43.45s (S10_persistence Part 1): DRAMATIC DROP-OUT TENSION!
+  //  Stripped back so the audience feels the chill: all 4 Codex spirits
+  //  survived intact & lock into diamond formation (41.90 & 42.15 armor_lock)!
+  // -------------------------------------------------------------------------
+  M(40.80, I.drone(r, { notes: [38, 45], dur: 2.65, att: 0.25, rel: 0.18, cutoff: 260, hpf: 42, sub: 0.55 }), 0.20, 0, 0.35);
+  M(40.90, I.strings(r, { notes: [62, 63, 69], dur: 2.55, att: 0.65, rel: 0.15, cutoff: 1450, cutoffEnd: 2400, vib: 0.05, hpf: 240 }), 0.095, 0, 0.58);
+  // Slow cold ominous heartbeat taikos + icy spatial void glints
+  M(41.10, I.taiko(r, { f0: 44, vel: 0.72, decay: 0.62, slap: 0.22 }), 0.36, 0, 0.42);
+  M(42.15, I.taiko(r, { f0: 44, vel: 0.78, decay: 0.62, slap: 0.26 }), 0.38, 0, 0.42);
+  M(43.00, I.taiko(r, { f0: 46, vel: 0.85, decay: 0.45, slap: 0.42 }), 0.40, 0, 0.38);
+
   // Cold glassy spatial-void chime glints drifting stereo across Act IV
-  for (let t = 34.60; t < 45.40; t += r.range(0.32, 0.62)) {
+  for (let t = 35.60; t < 45.40; t += r.range(0.38, 0.68)) {
     const note = r.pick([74, 75, 79, 81, 86, 87]); // D Phrygian eerie chimes
-    M(t, I.bell(r, { freq: mtof(note), vel: r.range(0.35, 0.8), t60: 2.0, bright: 0.85 }), 0.045, r.bi() * 0.85, 0.68);
+    M(t, I.bell(r, { freq: mtof(note), vel: r.range(0.35, 0.78), t60: 2.0, bright: 0.85 }), 0.045, r.bi() * 0.85, 0.68);
+  }
+
+  // -------------------------------------------------------------------------
+  //  43.50 – 46.00s (S10_persistence Part 2): TRIUMPHANT DARK-EPIC SWELL!
+  //  43.50s Second Command Tether re-tasking the persistent 4-unit squad!
+  // -------------------------------------------------------------------------
+  const swellDur = 2.52;
+  M(43.50, reeseBass(r, { note: 33, dur: swellDur, att: 0.08, rel: 0.12, vel: 0.98, cut0: 420, cut1: 1150 }), 0.30, 0, 0.12);
+  M(43.50, epicBrass(r, {
+    notes: [33, 40, 45, 52, 57, 61], dur: swellDur, att: 0.14, rel: 0.12, vel: 1.0,
+    cut0: 480, cutPk: 2900, cutSus: 1950, voices: 4, detune: 13,
+  }), 0.30, 0, 0.38);
+  M(43.55, I.choir(r, {
+    notes: [45, 52, 57, 61, 64], dur: swellDur - 0.05, att: 0.35, rel: 0.12,
+    vowel: 'ah', voices: 5, detune: 15, vel: 1.0,
+  }), 0.22, 0, 0.48);
+  M(43.50, I.cymbal(r, { dur: 2.0, vel: 0.9 }), 0.14, 0, 0.40);
+
+  // Thundering dark-epic war march building straight into Act V skyward launch!
+  const SWELL_MARCH = 'X...x...X...x.x.';
+  for (let k = 0; ; k++) {
+    const t = 43.50 + k * T.s16;
+    if (t >= 45.96) break;
+    const st = k % 16;
+    const u = clamp((t - 43.50) / 2.46, 0, 1);
+    if (t >= 44.90) {
+      // Accelerating snare + taiko crescendo into 46.00s Act V!
+      const ru = clamp((t - 44.90) / 1.06, 0, 1);
+      M(t, I.taiko(r, { f0: 84 + 48 * ru, vel: lerp(0.65, 1.0, ru), decay: 0.15, slap: 0.92 }), 0.42, st % 2 ? 0.28 : -0.28, 0.28);
+      M(t, crackSnare(r, { vel: lerp(0.55, 1.0, ru), decay: 0.10 }), 0.38, st % 2 ? -0.22 : 0.22, 0.22);
+    } else {
+      if (SWELL_MARCH[st] !== '.') {
+        const heavy = SWELL_MARCH[st] === 'X';
+        M(t, I.taiko(r, { f0: heavy ? 46 : 56, vel: lerp(0.8, 1.0, u) * (heavy ? 1 : 0.72), decay: 0.46, slap: 0.55 }), heavy ? 0.50 : 0.36, st % 4 === 0 ? -0.15 : 0.15, 0.36);
+        if (heavy) M(t, punchKick(r, { vel: 0.94, f0: 44, dur: 0.28 }), 0.46, 0, 0.08);
+      }
+      if (st === 8) M(t, crackSnare(r, { vel: 0.92, decay: 0.22, tone: 170 }), 0.40, 0, 0.36);
+    }
   }
 }
 
@@ -977,21 +1031,26 @@ function act5(T, M, r) {
   M(52.40, I.harmonic(r, { freq: mtof(86), t60: 2.2 }), 0.09, 0.35, 0.65);
 
   // -------------------------------------------------------------------------
-  //  54.50 – 57.80s (S15_recall): Quiet, haunting SINGLE-INSTRUMENT motif!
-  //  Intimate solo guqin / shamisen breathing in stillness as Codex recalls!
+  //  54.50 – 57.80s (S13_recall): Serene ambient + delicate koto & strings!
+  //  Calm sequential 4-spirit recall (55.60, 55.95, 56.30, 56.65 -> 57.15 shut)
   // -------------------------------------------------------------------------
-  // Whisper-soft ghostly sub-air pad so the transition feels cinematic, never dry
+  // Whisper-soft ghostly pad & silky high strings
   M(54.55, I.drone(r, { notes: [50, 57], dur: 2.95, att: 0.6, rel: 0.35, cutoff: 260, hpf: 90, sub: 0 }), 0.075, 0, 0.5);
+  M(54.70, I.strings(r, { notes: [62, 69, 74], dur: 2.55, att: 0.85, rel: 0.45, cutoff: 1450, cutoffEnd: 900, vib: 0.05, hpf: 240 }), 0.070, 0, 0.62);
 
-  // Expressive haunting solo guqin/shamisen recall phrase (D4 -> A3 -> F4 -> E4 -> D4 -> A4 harmonic)
+  // Delicate haunting koto (zheng) + guqin recall motif synced to the 4 spirits returning!
+  const kNote = (t, m, vel, pan, opts = {}) =>
+    M(t, I.pluck(r, Object.assign({ body: 'zheng', freq: mtof(m), dur: 2.2, t60: 2.8, vel }, opts)), 0.34, pan, 0.54);
   const qNote = (t, m, vel, pan, opts = {}) =>
-    M(t, I.pluck(r, Object.assign({ body: 'qin', freq: mtof(m), dur: 2.2, t60: 3.0, vel }, opts)), 0.42, pan, 0.52);
+    M(t, I.pluck(r, Object.assign({ body: 'qin', freq: mtof(m), dur: 2.2, t60: 3.0, vel }, opts)), 0.36, pan, 0.52);
 
-  qNote(54.68, 62, 0.90, -0.12, { bend: yin(0.32, 0.16) });           // D4 (Claude standing alone)
-  qNote(55.32, 57, 0.72,  0.10, {});                                   // A3
-  qNote(55.82, 65, 0.85, -0.08, { bend: slide(0.10, 0.22, -1) });      // F4 ↘ E4 (poignant)
-  qNote(56.45, 62, 0.80,  0.08, { bend: yin(0.25, 0.12) });            // D4 (final spirit recalled)
-  M(56.95, I.harmonic(r, { freq: mtof(81), t60: 1.8 }), 0.14, 0.18, 0.62); // A5 glassy 泛音 as portal snaps shut!
+  qNote(54.68, 62, 0.90, -0.18, { bend: yin(0.32, 0.16) });           // D4 (Claude sheathing blade)
+  kNote(55.25, 69, 0.76,  0.14, {});                                   // A4 (Codex recall hand seal)
+  kNote(55.62, 74, 0.80, -0.22, {});                                   // D5 (#1 Shield recalled)
+  kNote(55.97, 77, 0.82,  0.22, { bend: slide(0.08, 0.20, -1) });      // F5 ↘ E5 (#2 Twin-Blade recalled)
+  kNote(56.32, 74, 0.78, -0.14, {});                                   // D5 (#3 Breaker recalled)
+  qNote(56.67, 62, 0.84,  0.10, { bend: yin(0.22, 0.12) });            // D4 (#4 Lancer recalled)
+  M(57.15, I.harmonic(r, { freq: mtof(81), t60: 1.8 }), 0.14, 0.22, 0.62); // A5 glassy 泛音 on portal_shut!
 
   // Clean reverse cymbal swell pulling straight into 57.85s title slash!
   const revCym = D.reverse(I.cymbal(r, { dur: 0.62, vel: 0.85 }));

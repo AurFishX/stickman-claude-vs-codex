@@ -14,10 +14,10 @@
   // PERSISTENT BATTLEFIELD CRATERS (Accumulate Permanently Across All 60s!)
   // --------------------------------------------------------------------------
   const ALL_CRATERS = [
-    { x: 1.2, z: 0.4, r: 3.4, t0: 11.20, seed: 101 }, // Act II: Codex halberd slam
-    { x: 4.2, z: 0.0, r: 4.5, t0: 30.20, seed: 202 }, // Act III: Real Claude vermilion finisher
-    { x: 5.0, z: 0.0, r: 3.2, t0: 34.10, seed: 303 }, // Act IV: Codex palm-slam spatial fracture
-    { x: 0.0, z: 0.0, r: 8.2, t0: 51.80, seed: 505 }, // Act V: Nuclear climax mega-crater!
+    { x:  1.2, z: 0.4, r: 3.4, t0: 11.20, seed: 101 }, // Act II: Codex + #1 Shield slam
+    { x:  1.6, z: 0.0, r: 3.8, t0: 21.40, seed: 202 }, // Act II: Aerial plunge crash
+    { x: -3.2, z: 0.2, r: 3.4, t0: 38.80, seed: 303 }, // Act IV: #3 Breaker 4-role relay slam
+    { x:  0.0, z: 0.0, r: 8.2, t0: 51.80, seed: 505 }, // Act V: Nuclear climax mega-crater!
   ];
 
   function activeCraters(t) {
@@ -29,13 +29,14 @@
   }
 
   // --------------------------------------------------------------------------
-  // PEAK RAPID-STRIKE WINDOWS FOR SUBTLE 15FPS ANIME "ON-TWOS" STEPPING
+  // PEAK RAPID-STRIKE WINDOWS FOR SUBTLE 15FPS ANIME "ON-TWOS" STEPPING (v2)
   // --------------------------------------------------------------------------
   const ON_TWOS_WINDOWS = [
-    [ 6.02,  7.46], // S03 270° Orbit Flurry
-    [ 8.22, 10.65], // S04 Combat Gods CQC Juggle
-    [22.40, 27.85], // S08 Ephemeral Shadow Clone Blitz
-    [37.25, 39.88], // S11 4-Way Spirit Warrior Encirclement
+    [ 4.36,  6.18], // S03 270° Orbit Flurry
+    [ 8.20, 10.10], // S04 First Sub-Agent Exchange (#1 Shield & Codex CQC)
+    [23.50, 26.80], // S07 Clone Wave Blitz (#3 Breaker debut)
+    [30.80, 34.20], // S08 3v4 Multi-Agent Team Brawl
+    [36.00, 38.70], // S09 4-Role Squad Relay Combo
   ];
 
   function inOnTwosWindow(t) {
@@ -106,7 +107,7 @@
       }
     }
 
-    // 3. Standalone Hitstop micro-catchup (for hitstops without slow-mo: 5.80, 17.60, 24.55, 39.95)
+    // 3. Standalone Hitstop micro-catchup (for hitstops without paired slow-mo)
     for (let i = 0; i < hs.length; i++) {
       const h = hs[i];
       const hEnd = h.t + h.dur;
@@ -154,6 +155,9 @@
     clone_poof:      { mag: 0.28, decay: 0.22 },
     blade_brake:     { mag: 0.35, decay: 0.45 },
     beam_charge:     { mag: 0.38, decay: 2.60 },
+    slit_open:       { mag: 0.42, decay: 0.26 },
+    shield_clang:    { mag: 0.78, decay: 0.36 },
+    rail_shot:       { mag: 0.82, decay: 0.38 },
   };
 
   function evalTrauma(t) {
@@ -178,7 +182,7 @@
     for (let i = 0; i < shots.length; i++) {
       if (t >= shots[i].t0 && t < shots[i].t1) return shots[i];
     }
-    return shots.length ? shots[shots.length - 1] : { id: 'S16_title', act: 5, t0: 57.8, t1: 60.0 };
+    return shots.length ? shots[shots.length - 1] : { id: 'S14_title', act: 5, t0: 57.8, t1: 60.0 };
   }
 
   // --------------------------------------------------------------------------
@@ -228,7 +232,7 @@
       fx.sat = 1.15;
       fx.glowGain = 1.28;
     } else if (shot.act === 4) {
-      const dm = M3.smooth(34.10, 35.85, clampedT);
+      const dm = M3.smooth(35.00, 36.20, clampedT);
       fx.tint = [M3.lerp(1.01, 0.93, dm), M3.lerp(1.00, 0.97, dm), M3.lerp(0.99, 1.08, dm)];
       fx.contrast = 1.12;
       fx.sat = 1.14;
@@ -265,13 +269,13 @@
       M3.clamp(1.0 - fPt.y / 1080, 0.15, 0.85), // Flip Y for WebGL UV space!
     ];
 
-    // Add subtle radial blur punch on big impacts (respecting S05 & S13 clarity caps!)
-    if (shot.id === 'S05_debris_hop') {
+    // Add subtle radial blur punch on big impacts (respecting S06 & S11 clarity caps!)
+    if (shot.id === 'S06_aerial_squad') {
       if (trauma > 0.55) {
-        fx.rblur = Math.max(fx.rblur, M3.clamp((trauma - 0.50) * 0.04, 0, 0.018));
+        fx.rblur = Math.max(fx.rblur, M3.clamp((trauma - 0.50) * 0.05, 0, 0.025));
       }
-      fx.rblur = Math.min(fx.rblur, 0.018);
-    } else if (shot.id === 'S13_star_dive') {
+      fx.rblur = Math.min(fx.rblur, 0.025);
+    } else if (shot.id === 'S11_star_dive') {
       if (trauma > 0.55) {
         fx.rblur = Math.max(fx.rblur, M3.clamp((trauma - 0.50) * 0.08, 0, 0.055));
       }

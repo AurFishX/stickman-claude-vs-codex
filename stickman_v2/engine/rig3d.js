@@ -69,23 +69,77 @@
       auraGain: 0.36,
     },
     spirit: {
-      heightScale: 2.95 / 2.20,    // ~2.95u towering heavy gunmetal-black armored sentinel
-      bulk: 1.44,
-      hipHalf: 0.180,
-      shHalf: 0.365,
-      headR: 0.134,
-      defaultWpnLen: 3.10,
+      heightScale: 2.04 / 2.20,    // Base ~2.04u (per-role 0.84x–0.92x Codex; NEVER towering!)
+      bulk: 1.0,
+      hipHalf: 0.140,
+      shHalf: 0.275,
+      headR: 0.140,
+      defaultWpnLen: 2.10,
       isPolearm: true,
-      bodyFill: '#0b0e16',         // Unmistakable dark gunmetal-black silhouette
+      bodyFill: '#0b0e16',         // Shared Codex dark gunmetal-indigo obsidian core
       bodyMid: '#1f293d',
       outline: '#03050a',
       rimCol: '#26e0ff',
       eyeCol: '#28e8ff',
       eyeCore: '#f4ffff',
       accentCol: '#26e0ff',
-      auraGain: 0.30,
+      auraGain: 0.24,
     },
   };
+
+  // 4 Distinct Compact Codex Sub-Agent Specialist Specs (strictly 0.84x–0.92x Codex 2.30u!)
+  const SPIRIT_ROLE_SPECS = {
+    shield: {
+      heightScale: 2.07 / 2.20,    // ~2.07u (0.90x Codex) — #1 Vanguard
+      bulk: 1.05,
+      hipHalf: 0.146,
+      shHalf: 0.305,               // Broader crisp angular shoulder pauldrons
+      headR: 0.140,
+      defaultWpnLen: 1.85,         // Compact right-hand tactical spear
+      isPolearm: true,
+      backFrac: 0.28,
+    },
+    twinblade: {
+      heightScale: 1.93 / 2.20,    // ~1.93u (0.84x Codex) — #2 Striker
+      bulk: 0.88,                  // Lean agile assassin silhouette
+      hipHalf: 0.128,
+      shHalf: 0.245,
+      headR: 0.142,
+      defaultWpnLen: 1.05,         // Dual curved reverse-grip daggers (R + L!)
+      isPolearm: false,
+      backFrac: 0.16,
+    },
+    breaker: {
+      heightScale: 2.12 / 2.20,    // ~2.12u (0.92x Codex) — #3 Breaker
+      bulk: 1.04,
+      hipHalf: 0.146,
+      shHalf: 0.300,               // Crisp angular collar/shoulder armor
+      headR: 0.140,
+      defaultWpnLen: 2.35,         // Heavy segmented obsidian-cyan greatsword/cleaver
+      isPolearm: false,
+      backFrac: 0.18,
+    },
+    lancer: {
+      heightScale: 2.02 / 2.20,    // ~2.02u (0.88x Codex) — #4 Lancer
+      bulk: 0.92,                  // Sleek narrow aerodynamic build
+      hipHalf: 0.130,
+      shHalf: 0.252,
+      headR: 0.139,
+      defaultWpnLen: 2.85,         // Ultra-long slim piercing cyan rail-lance
+      isPolearm: true,
+      backFrac: 0.30,
+    },
+  };
+
+  function inferSpiritRole(st) {
+    const raw = (st && (st.spiritRole || st.weaponType)) || 'breaker';
+    const r = String(raw).toLowerCase();
+    if (r === 'shield' || r === 'twinblade' || r === 'breaker' || r === 'lancer') return r;
+    if (r === 'poleaxe') return 'shield';
+    if (r === 'spear') return 'lancer';
+    if (r === 'halberd' || r === 'greatsword') return 'breaker';
+    return 'breaker';
+  }
 
   // Default neutral combat-ready pose
   const DEFAULT_POSE = {
@@ -160,6 +214,7 @@
   function actor(base, keys) {
     const b = Object.assign({
       kind: 'claude',
+      spiritRole: null,
       pos: [0, 0, 0],
       pose: DEFAULT_POSE,
       alpha: 1,
@@ -186,6 +241,7 @@
       }
       return {
         kind: (k && k.kind) || b.kind,
+        spiritRole: (k && k.spiritRole) || b.spiritRole,
         pos,
         pose,
         alpha: k && k.alpha != null ? k.alpha : b.alpha,
@@ -214,10 +270,16 @@
     const s = st || {};
     const kind = s.kind || 'claude';
     const arch = getArch(kind);
+    const spiritRole = kind === 'spirit' ? inferSpiritRole(s) : null;
+    const roleSpec = spiritRole ? SPIRIT_ROLE_SPECS[spiritRole] : null;
     const pose = mergePose(null, s.pose);
     const pos = M3.toV3(s.pos, [0, 0, 0]);
     const userScale = Number.isFinite(s.scale) ? Math.max(0.05, s.scale) : 1;
-    const S = arch.heightScale * userScale;
+    const S = (roleSpec ? roleSpec.heightScale : arch.heightScale) * userScale;
+    const specHipHalf = roleSpec ? roleSpec.hipHalf : arch.hipHalf;
+    const specShHalf = roleSpec ? roleSpec.shHalf : arch.shHalf;
+    const specHeadR = roleSpec ? roleSpec.headR : arch.headR;
+    const specBulk = roleSpec ? roleSpec.bulk : arch.bulk;
 
     // Squash & stretch preserving visual mass
     const sq = M3.clamp(pose.squash != null ? pose.squash : 1.0, 0.65, 1.45);
@@ -260,11 +322,11 @@
       pose.headPitch || 0,
       pose.headRoll || 0
     );
-    const headR = arch.headR * S;
+    const headR = specHeadR * S;
     const head = M3.mad(neck, headB.up, 0.168 * S * sqY);
 
     // Hips & Analytical 2-Bone 3D IK Legs
-    const hipHalf = arch.hipHalf * S * sqXZ;
+    const hipHalf = specHipHalf * S * sqXZ;
     const lHip = M3.mad(pelvis, pelvB.right, -hipHalf);
     const rHip = M3.mad(pelvis, pelvB.right, hipHalf);
 
@@ -300,7 +362,7 @@
     const rLeg = M3.solveIK2(rHip, rFootTgt, thighL, shinL, rKneePole);
 
     // Shoulders & Analytical 2-Bone 3D IK Arms
-    const shHalf = arch.shHalf * S * sqXZ;
+    const shHalf = specShHalf * S * sqXZ;
     const lSh = M3.mad(chest, chestB.right, -shHalf);
     const rSh = M3.mad(chest, chestB.right, shHalf);
 
@@ -337,14 +399,28 @@
 
     // --- 3D Weapon Transform ------------------------------------------------
     const wpn = pose.wpn || {};
-    const wpnHand = wpn.hand || 'R';
-    const wType = s.weaponType || (kind === 'claude' || kind === 'clone' ? 'tangdao' : 'halberd');
-    const isPole = kind === 'codex' || (kind === 'spirit' && wType !== 'greatsword');
-    const baseLen = wpn.len != null
-      ? wpn.len
-      : (kind === 'spirit'
-        ? (wType === 'spear' ? 3.35 : (wType === 'greatsword' ? 2.60 : (wType === 'poleaxe' ? 2.95 : 3.10)))
-        : arch.defaultWpnLen);
+    let wpnHand = wpn.hand || 'R';
+    // #1 Shield mounts buckler on left hand, so always anchor right-hand tactical spear cleanly to 'R'
+    if (spiritRole === 'shield' && wpnHand === 'BOTH') wpnHand = 'R';
+    const isPole = kind === 'codex' || (roleSpec ? roleSpec.isPolearm : arch.isPolearm);
+
+    let baseLen;
+    if (roleSpec) {
+      const defL = roleSpec.defaultWpnLen;
+      if (spiritRole === 'twinblade') {
+        baseLen = (wpn.len != null && wpn.len <= 1.35) ? wpn.len : defL;
+      } else if (spiritRole === 'shield') {
+        baseLen = (wpn.len != null && wpn.len >= 1.35 && wpn.len <= 2.15) ? wpn.len : defL;
+      } else if (spiritRole === 'breaker') {
+        baseLen = (wpn.len != null && wpn.len >= 1.95 && wpn.len <= 2.50) ? wpn.len : defL;
+      } else if (spiritRole === 'lancer') {
+        baseLen = (wpn.len != null && wpn.len >= 2.70) ? wpn.len : defL;
+      } else {
+        baseLen = wpn.len != null ? wpn.len : defL;
+      }
+    } else {
+      baseLen = wpn.len != null ? wpn.len : arch.defaultWpnLen;
+    }
     const wpnLen = Math.max(0.2, baseLen * userScale);
 
     // Local weapon axes: dir starts along +fwd, blade-plane up along +up, flat normal along +right
@@ -370,8 +446,11 @@
     wUp = M3.norm(M3.cross(wSide, wDir), up);
 
     let wpnBase, wpnMid, wpnTip;
-    const backFrac = isPole ? 0.34 : 0.17;
+    const backFrac = roleSpec ? roleSpec.backFrac : (isPole ? 0.34 : 0.17);
     const fwdFrac = 1 - backFrac;
+
+    // Optional secondary left-hand reverse-grip dagger for #2 Twin-Blade Striker
+    let lWpnBase = null, lWpnMid = null, lWpnTip = null, lWpnDir = null, lWpnUp = null, lWpnLen = 0;
 
     if (wpnHand === 'SHEATHED') {
       const hilt = M3.mad(M3.mad(pelvis, chestB.right, -0.18 * S), chestB.fwd, -0.06 * S);
@@ -402,6 +481,43 @@
         wpnTip = M3.mad(wpnBase, wDir, wpnLen);
       }
       wpnMid = M3.lerp3(wpnBase, wpnTip, 0.5);
+    } else if (spiritRole === 'twinblade' && wpnHand !== 'NONE') {
+      // #2 Twin-Blade Striker: DUAL reverse-grip curved daggers in BOTH R & L hands!
+      const rFore = M3.norm(M3.sub(rArm.end, rArm.mid), fwd);
+      const lFore = M3.norm(M3.sub(lArm.end, lArm.mid), fwd);
+      const skyRaise = wDir[1] > 0.78;
+      if (skyRaise) {
+        wDir = M3.norm(M3.add(wDir, M3.mul(chestB.right, 0.24)), wDir);
+        lWpnDir = M3.norm(M3.add(wDir, M3.mul(chestB.right, -0.48)), wDir);
+      } else {
+        wDir = M3.norm([
+          -rFore[0] * 0.80 - chestB.up[0] * 0.34 + chestB.right[0] * 0.28,
+          -rFore[1] * 0.80 - chestB.up[1] * 0.34 + chestB.right[1] * 0.28,
+          -rFore[2] * 0.80 - chestB.up[2] * 0.34 + chestB.right[2] * 0.28,
+        ], M3.neg(fwd));
+        lWpnDir = M3.norm([
+          -lFore[0] * 0.80 - chestB.up[0] * 0.34 - chestB.right[0] * 0.28,
+          -lFore[1] * 0.80 - chestB.up[1] * 0.34 - chestB.right[1] * 0.28,
+          -lFore[2] * 0.80 - chestB.up[2] * 0.34 - chestB.right[2] * 0.28,
+        ], M3.neg(fwd));
+        if (wpn.spin) {
+          wDir = M3.rotAxis(wDir, chestB.right, wpn.spin);
+          lWpnDir = M3.rotAxis(lWpnDir, chestB.right, -wpn.spin);
+        }
+      }
+      wSide = M3.norm(M3.cross(wDir, chestB.up), chestB.right);
+      wUp = M3.norm(M3.cross(wSide, wDir), chestB.up);
+      const lSide = M3.norm(M3.cross(lWpnDir, chestB.up), chestB.right);
+      lWpnUp = M3.norm(M3.cross(lSide, lWpnDir), chestB.up);
+
+      wpnBase = M3.mad(rArm.end, wDir, -wpnLen * backFrac);
+      wpnTip = M3.mad(rArm.end, wDir, wpnLen * fwdFrac);
+      wpnMid = M3.lerp3(wpnBase, wpnTip, 0.5);
+
+      lWpnLen = wpnLen;
+      lWpnBase = M3.mad(lArm.end, lWpnDir, -lWpnLen * backFrac);
+      lWpnTip = M3.mad(lArm.end, lWpnDir, lWpnLen * fwdFrac);
+      lWpnMid = M3.lerp3(lWpnBase, lWpnTip, 0.5);
     } else {
       let grip;
       if (wpnHand === 'L') {
@@ -465,9 +581,16 @@
       wpnLen,
       wpnHand,
       wpnHidden: wpnHand === 'NONE',
+      lWpnBase,
+      lWpnMid,
+      lWpnTip,
+      lWpnDir,
+      lWpnUp,
+      lWpnLen,
       headR,
       kind,
-      bulk: arch.bulk * userScale,
+      spiritRole,
+      bulk: specBulk * userScale,
     };
   }
 
@@ -734,83 +857,169 @@
       ctx.restore();
     }
 
-    // SPIRIT WARRIOR: Clean geometric dark gunmetal-black cuirass + razor-thin cyan chevron sigil
+    // SPIRIT SUB-AGENTS: Distinct per-role chest silhouette sharing Codex's dark gunmetal-indigo + icy-cyan motif
     if (J.kind === 'spirit' && pLSh.visible && pRSh.visible && pLHip.visible && pRHip.visible) {
+      const role = J.spiritRole || 'breaker';
       const shMidX = (pLSh.x + pRSh.x) * 0.5;
       const shMidY = (pLSh.y + pRSh.y) * 0.5;
 
-      // Crisp faceted dark gunmetal armored V-breastplate
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(pLSh.x, pLSh.y - 0.055 * sc * B);
-      ctx.lineTo(pRSh.x, pRSh.y - 0.055 * sc * B);
-      ctx.lineTo(M3.lerp(pRSh.x, pSp.x, 0.72), M3.lerp(pRSh.y, pSp.y, 0.72));
-      ctx.lineTo(pSp.x, pSp.y + 0.05 * sc * B);
-      ctx.lineTo(M3.lerp(pLSh.x, pSp.x, 0.72), M3.lerp(pLSh.y, pSp.y, 0.72));
-      ctx.closePath();
-      const sGrad = ctx.createLinearGradient(pLSh.x, pLSh.y, pRSh.x, pSp.y);
-      sGrad.addColorStop(0, '#222d44');
-      sGrad.addColorStop(0.45, '#121826');
-      sGrad.addColorStop(1, '#090c14');
-      ctx.fillStyle = sGrad;
-      ctx.fill();
-      ctx.strokeStyle = style.outline;
-      ctx.lineWidth = M3.clamp(sc * 0.018, 1.4, 4.0);
-      ctx.lineJoin = 'miter';
-      ctx.stroke();
+      if (role === 'twinblade') {
+        // #2 Twin-Blade Striker: lean agile ninja vest + razor-thin cyan X-harness (zero bulky armor!)
+        const xL0 = M3.lerp(pLSh.x, shMidX, 0.25), yL0 = M3.lerp(pLSh.y, shMidY, 0.25);
+        const xR0 = M3.lerp(pRSh.x, shMidX, 0.25), yR0 = M3.lerp(pRSh.y, shMidY, 0.25);
+        const xL1 = M3.lerp(pLHip.x, pPelv.x, 0.30), yL1 = M3.lerp(pLHip.y, pPelv.y, 0.30);
+        const xR1 = M3.lerp(pRHip.x, pPelv.x, 0.30), yR1 = M3.lerp(pRHip.y, pPelv.y, 0.30);
+        ctx.strokeStyle = style.rimCol;
+        ctx.lineWidth = M3.clamp(sc * 0.011, 0.9, 2.4);
+        ctx.beginPath();
+        ctx.moveTo(xL0, yL0); ctx.lineTo(xR1, yR1);
+        ctx.moveTo(xR0, yR0); ctx.lineTo(xL1, yL1);
+        ctx.stroke();
+      } else if (role === 'lancer') {
+        // #4 Lancer: sleek narrow aerodynamic chest plate + crisp vertical cyan rail spine
+        ctx.beginPath();
+        ctx.moveTo(M3.lerp(pLSh.x, shMidX, 0.32), pLSh.y - 0.02 * sc * B);
+        ctx.lineTo(M3.lerp(pRSh.x, shMidX, 0.32), pRSh.y - 0.02 * sc * B);
+        ctx.lineTo(pSp.x, pSp.y + 0.05 * sc * B);
+        ctx.closePath();
+        ctx.fillStyle = '#141c2e';
+        ctx.fill();
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = M3.clamp(sc * 0.014, 1.2, 3.2);
+        ctx.stroke();
 
-      // Subtle center armor ridge bevel
-      ctx.beginPath();
-      ctx.moveTo(shMidX, shMidY - 0.04 * sc * B);
-      ctx.lineTo(pSp.x, pSp.y + 0.03 * sc * B);
-      ctx.strokeStyle = 'rgba(130, 175, 225, 0.28)';
-      ctx.lineWidth = M3.clamp(sc * 0.010, 0.9, 2.4);
-      ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(shMidX, shMidY - 0.02 * sc);
+        ctx.lineTo(pSp.x, pSp.y + 0.03 * sc);
+        ctx.strokeStyle = style.rimCol;
+        ctx.lineWidth = M3.clamp(sc * 0.012, 1.0, 2.6);
+        ctx.stroke();
+      } else {
+        // #1 Shield Vanguard & #3 Breaker: crisp geometric faceted dark gunmetal V-cuirass + cyan chevron
+        const plateInset = role === 'shield' ? 0.04 : 0.06;
+        ctx.beginPath();
+        ctx.moveTo(pLSh.x, pLSh.y - 0.045 * sc * B);
+        ctx.lineTo(pRSh.x, pRSh.y - 0.045 * sc * B);
+        ctx.lineTo(M3.lerp(pRSh.x, pSp.x, 0.72), M3.lerp(pRSh.y, pSp.y, 0.72));
+        ctx.lineTo(pSp.x, pSp.y + plateInset * sc * B);
+        ctx.lineTo(M3.lerp(pLSh.x, pSp.x, 0.72), M3.lerp(pLSh.y, pSp.y, 0.72));
+        ctx.closePath();
+        const sGrad = ctx.createLinearGradient(pLSh.x, pLSh.y, pRSh.x, pSp.y);
+        sGrad.addColorStop(0, '#222d44');
+        sGrad.addColorStop(0.45, '#121826');
+        sGrad.addColorStop(1, '#090c14');
+        ctx.fillStyle = sGrad;
+        ctx.fill();
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = M3.clamp(sc * 0.016, 1.3, 3.6);
+        ctx.lineJoin = 'miter';
+        ctx.stroke();
 
-      // Crisp razor-thin cyan chest chevron sigil
-      ctx.beginPath();
-      ctx.moveTo(M3.lerp(pLSh.x, shMidX, 0.42), M3.lerp(pLSh.y, shMidY, 0.42) + 0.03 * sc);
-      ctx.lineTo(shMidX, pSp.y - 0.015 * sc);
-      ctx.lineTo(M3.lerp(pRSh.x, shMidX, 0.42), M3.lerp(pRSh.y, shMidY, 0.42) + 0.03 * sc);
-      ctx.strokeStyle = style.rimCol;
-      ctx.lineWidth = M3.clamp(sc * 0.013, 1.0, 2.8);
-      ctx.stroke();
-      ctx.restore();
+        // Crisp razor-thin cyan chest chevron sigil
+        ctx.beginPath();
+        ctx.moveTo(M3.lerp(pLSh.x, shMidX, 0.42), M3.lerp(pLSh.y, shMidY, 0.42) + 0.025 * sc);
+        ctx.lineTo(shMidX, pSp.y - 0.015 * sc);
+        ctx.lineTo(M3.lerp(pRSh.x, shMidX, 0.42), M3.lerp(pRSh.y, shMidY, 0.42) + 0.025 * sc);
+        ctx.strokeStyle = style.rimCol;
+        ctx.lineWidth = M3.clamp(sc * 0.012, 1.0, 2.6);
+        ctx.stroke();
 
-      if (glowCtx) {
-        glowCtx.save();
-        glowCtx.globalCompositeOperation = 'lighter';
-        glowCtx.globalAlpha = M3.clamp((style.alpha || 1) * 0.45, 0, 0.55);
-        glowCtx.strokeStyle = style.rimCol;
-        glowCtx.lineWidth = M3.clamp(sc * 0.012, 1.0, 3.0);
-        glowCtx.beginPath();
-        glowCtx.moveTo(M3.lerp(pLSh.x, shMidX, 0.42), M3.lerp(pLSh.y, shMidY, 0.42) + 0.03 * sc);
-        glowCtx.lineTo(shMidX, pSp.y - 0.015 * sc);
-        glowCtx.lineTo(M3.lerp(pRSh.x, shMidX, 0.42), M3.lerp(pRSh.y, shMidY, 0.42) + 0.03 * sc);
-        glowCtx.stroke();
-        glowCtx.restore();
+        if (glowCtx) {
+          glowCtx.save();
+          glowCtx.globalCompositeOperation = 'lighter';
+          glowCtx.globalAlpha = M3.clamp((style.alpha || 1) * 0.36, 0, 0.42);
+          glowCtx.strokeStyle = style.rimCol;
+          glowCtx.lineWidth = M3.clamp(sc * 0.011, 0.9, 2.6);
+          glowCtx.beginPath();
+          glowCtx.moveTo(M3.lerp(pLSh.x, shMidX, 0.42), M3.lerp(pLSh.y, shMidY, 0.42) + 0.025 * sc);
+          glowCtx.lineTo(shMidX, pSp.y - 0.015 * sc);
+          glowCtx.lineTo(M3.lerp(pRSh.x, shMidX, 0.42), M3.lerp(pRSh.y, shMidY, 0.42) + 0.025 * sc);
+          glowCtx.stroke();
+          glowCtx.restore();
+        }
       }
+      ctx.restore();
     }
   }
 
-  // Spirit Warrior clean 2-tier geometric dark gunmetal shoulder plates
-  function drawPauldron(ctx, glowCtx, cam, sh3, chestRight, chestUp, sideSign, scale, style) {
-    // Upper angular hexagonal shoulder plate
-    const u0 = CAM3D.project(cam, M3.mad(sh3, chestUp, 0.11 * scale));
-    const u1 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.18 * scale), chestUp, 0.16 * scale));
-    const u2 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.30 * scale), chestUp, 0.07 * scale));
-    const u3 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.25 * scale), chestUp, -0.05 * scale));
-    const u4 = CAM3D.project(cam, M3.mad(sh3, chestUp, -0.04 * scale));
-    // Lower overlapping lamellar guard plate
-    const l1 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.26 * scale), chestUp, -0.04 * scale));
-    const l2 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.22 * scale), chestUp, -0.15 * scale));
+  // Spirit Sub-Agent Role-Specific Shoulder / Collar Plates ('shield' | 'breaker' | 'lancer')
+  function drawPauldron(ctx, glowCtx, cam, sh3, chestRight, chestUp, sideSign, scale, style, role) {
+    const r = role || 'shield';
+    if (r === 'twinblade') return;
+
+    if (r === 'lancer') {
+      // #4 Lancer: sleek narrow swept aerodynamic shoulder trim vane (compact, agile)
+      const a0 = CAM3D.project(cam, M3.mad(sh3, chestUp, 0.07 * scale));
+      const a1 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.19 * scale), chestUp, 0.14 * scale));
+      const a2 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.15 * scale), chestUp, -0.02 * scale));
+      const a3 = CAM3D.project(cam, M3.mad(sh3, chestUp, -0.04 * scale));
+      if (!a0.visible || !a1.visible || !a2.visible || !a3.visible) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.lineTo(a3.x, a3.y);
+      ctx.closePath();
+      ctx.fillStyle = '#151e33';
+      ctx.fill();
+      ctx.strokeStyle = style.outline;
+      ctx.lineWidth = M3.clamp(a0.scale * 0.014, 1.2, 3.0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y);
+      ctx.strokeStyle = style.rimCol;
+      ctx.lineWidth = M3.clamp(a0.scale * 0.010, 0.9, 2.2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if (r === 'breaker') {
+      // #3 Breaker: crisp angular collar-fin + sharp faceted heavy shoulder armor
+      const c0 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, -sideSign * 0.04 * scale), chestUp, 0.16 * scale));
+      const c1 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.14 * scale), chestUp, 0.19 * scale));
+      const c2 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.28 * scale), chestUp, 0.04 * scale));
+      const c3 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.21 * scale), chestUp, -0.10 * scale));
+      const c4 = CAM3D.project(cam, M3.mad(sh3, chestUp, -0.06 * scale));
+      if (!c0.visible || !c1.visible || !c2.visible || !c3.visible || !c4.visible) return;
+      const lineW = M3.clamp(c0.scale * 0.015, 1.3, 3.4);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(c0.x, c0.y); ctx.lineTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.lineTo(c3.x, c3.y); ctx.lineTo(c4.x, c4.y);
+      ctx.closePath();
+      const bGrad = ctx.createLinearGradient(c1.x, c1.y, c3.x, c3.y);
+      bGrad.addColorStop(0, '#25334d');
+      bGrad.addColorStop(0.55, '#121928');
+      bGrad.addColorStop(1, '#090c14');
+      ctx.fillStyle = bGrad;
+      ctx.fill();
+      ctx.strokeStyle = style.outline;
+      ctx.lineWidth = lineW;
+      ctx.lineJoin = 'miter';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(c0.x, c0.y); ctx.lineTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y);
+      ctx.strokeStyle = style.rimCol;
+      ctx.lineWidth = M3.clamp(c0.scale * 0.010, 0.9, 2.3);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // #1 Shield Vanguard: broader crisp 2-tier geometric dark gunmetal shoulder plates
+    const u0 = CAM3D.project(cam, M3.mad(sh3, chestUp, 0.10 * scale));
+    const u1 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.19 * scale), chestUp, 0.14 * scale));
+    const u2 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.30 * scale), chestUp, 0.05 * scale));
+    const u3 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.25 * scale), chestUp, -0.06 * scale));
+    const u4 = CAM3D.project(cam, M3.mad(sh3, chestUp, -0.05 * scale));
+    const l1 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.25 * scale), chestUp, -0.05 * scale));
+    const l2 = CAM3D.project(cam, M3.mad(M3.mad(sh3, chestRight, sideSign * 0.21 * scale), chestUp, -0.15 * scale));
     const l3 = CAM3D.project(cam, M3.mad(sh3, chestUp, -0.13 * scale));
     if (!u0.visible || !u1.visible || !u2.visible || !u3.visible || !u4.visible) return;
 
-    const lineW = M3.clamp(u0.scale * 0.016, 1.35, 3.8);
+    const lineW = M3.clamp(u0.scale * 0.015, 1.3, 3.4);
 
     ctx.save();
-    // Lower lamellar plate first
     if (l1.visible && l2.visible && l3.visible) {
       ctx.beginPath();
       ctx.moveTo(u4.x, u4.y);
@@ -826,7 +1035,6 @@
       ctx.stroke();
     }
 
-    // Primary faceted upper shoulder plate
     ctx.beginPath();
     ctx.moveTo(u0.x, u0.y);
     ctx.lineTo(u1.x, u1.y);
@@ -845,22 +1053,21 @@
     ctx.lineJoin = 'miter';
     ctx.stroke();
 
-    // Razor-sharp cyan geometric pauldron top edge
     ctx.beginPath();
     ctx.moveTo(u0.x, u0.y);
     ctx.lineTo(u1.x, u1.y);
     ctx.lineTo(u2.x, u2.y);
     ctx.strokeStyle = style.rimCol;
-    ctx.lineWidth = M3.clamp(u0.scale * 0.011, 0.95, 2.5);
+    ctx.lineWidth = M3.clamp(u0.scale * 0.010, 0.9, 2.3);
     ctx.stroke();
     ctx.restore();
 
     if (glowCtx) {
       glowCtx.save();
       glowCtx.globalCompositeOperation = 'lighter';
-      glowCtx.globalAlpha = M3.clamp((style.alpha || 1) * 0.38, 0, 0.45);
+      glowCtx.globalAlpha = M3.clamp((style.alpha || 1) * 0.30, 0, 0.36);
       glowCtx.strokeStyle = style.rimCol;
-      glowCtx.lineWidth = M3.clamp(u0.scale * 0.011, 1.0, 2.8);
+      glowCtx.lineWidth = M3.clamp(u0.scale * 0.010, 0.9, 2.4);
       glowCtx.beginPath();
       glowCtx.moveTo(u0.x, u0.y);
       glowCtx.lineTo(u1.x, u1.y);
@@ -1035,82 +1242,154 @@
       ctx.stroke();
     }
 
-    // 5) Spirit Warrior sharp geometric dark gunmetal horned helmet crest & sunken visor!
+    // 5) Spirit Sub-Agent Role-Specific Helmet Silhouettes & Visor Styling!
     if (J.kind === 'spirit') {
+      const role = J.spiritRole || 'breaker';
       ctx.globalAlpha = M3.clamp(style.alpha || 1, 0, 1);
-      const hLineW = M3.clamp(rPx * 0.10, 1.1, 2.8);
+      const hLineW = M3.clamp(rPx * 0.10, 1.1, 2.6);
 
-      // Deep dark armored visor recess across eye line so 2 piercing cyan slits pop!
+      // Deep dark armored visor recess across eye line so cyan slit/bar pops cleanly!
       ctx.beginPath();
-      ctx.moveTo(-rx * 0.88, -ry * 0.18);
-      ctx.lineTo(rx * 0.88, -ry * 0.18);
-      ctx.lineTo(rx * 0.76, ry * 0.22);
-      ctx.lineTo(0, ry * 0.32);
-      ctx.lineTo(-rx * 0.76, ry * 0.22);
+      ctx.moveTo(-rx * 0.88, -ry * 0.20);
+      ctx.lineTo(rx * 0.88, -ry * 0.20);
+      ctx.lineTo(rx * 0.76, ry * 0.20);
+      ctx.lineTo(0, ry * 0.28);
+      ctx.lineTo(-rx * 0.76, ry * 0.20);
       ctx.closePath();
       ctx.fillStyle = '#04060c';
       ctx.fill();
 
-      // Crisp geometric cheek/brow guard plates
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.96, -ry * 0.26);
-      ctx.lineTo(0, -ry * 0.08);
-      ctx.lineTo(rx * 0.96, -ry * 0.26);
-      ctx.lineTo(rx * 0.92, -ry * 0.56);
-      ctx.lineTo(0, -ry * 0.42);
-      ctx.lineTo(-rx * 0.92, -ry * 0.56);
-      ctx.closePath();
-      ctx.fillStyle = '#192235';
-      ctx.fill();
-      ctx.strokeStyle = style.outline;
-      ctx.lineWidth = hLineW;
-      ctx.lineJoin = 'miter';
-      ctx.stroke();
-
-      // Razor-sharp sweeping angular geometric helmet horns
-      for (const sgn of [-1, 1]) {
+      if (role === 'shield') {
+        // #1 Shield Vanguard: sturdy angular flat-topped helm + flat horizontal cyan visor-brow!
         ctx.beginPath();
-        ctx.moveTo(sgn * rx * 0.52, -ry * 0.56);
-        ctx.lineTo(sgn * rx * 1.24, -ry * 1.02);
-        ctx.lineTo(sgn * rx * 1.40, -ry * 1.98);
-        ctx.lineTo(sgn * rx * 0.92, -ry * 1.26);
-        ctx.lineTo(sgn * rx * 0.28, -ry * 0.88);
+        ctx.moveTo(-rx * 0.98, -ry * 0.28);
+        ctx.lineTo(-rx * 0.82, -ry * 0.98);
+        ctx.lineTo(rx * 0.82, -ry * 0.98);
+        ctx.lineTo(rx * 0.98, -ry * 0.28);
+        ctx.lineTo(rx * 0.88, -ry * 0.16);
+        ctx.lineTo(-rx * 0.88, -ry * 0.16);
         ctx.closePath();
-        ctx.fillStyle = '#0d121d';
+        ctx.fillStyle = '#182236';
+        ctx.fill();
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = hLineW;
+        ctx.lineJoin = 'miter';
+        ctx.stroke();
+
+        // Crisp flat horizontal cyan tactical visor-brow accent
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.84, -ry * 0.22);
+        ctx.lineTo(rx * 0.84, -ry * 0.22);
+        ctx.strokeStyle = style.rimCol;
+        ctx.lineWidth = M3.clamp(rPx * 0.11, 1.2, 3.0);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      } else if (role === 'twinblade') {
+        // #2 Twin-Blade Striker: sleek aerodynamic assassin cowl with small swept cheek-wings (zero bulky horns!)
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.92, -ry * 0.24);
+        ctx.lineTo(0, -ry * 0.12);
+        ctx.lineTo(rx * 0.92, -ry * 0.24);
+        ctx.lineTo(rx * 0.86, -ry * 0.50);
+        ctx.lineTo(0, -ry * 0.36);
+        ctx.lineTo(-rx * 0.86, -ry * 0.50);
+        ctx.closePath();
+        ctx.fillStyle = '#151e30';
+        ctx.fill();
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = hLineW * 0.85;
+        ctx.stroke();
+
+        // Compact sleek swept rear ninja cowl tab
+        ctx.beginPath();
+        ctx.moveTo(backSign * rx * 0.40, -ry * 0.84);
+        ctx.lineTo(backSign * rx * 1.18, -ry * 0.72);
+        ctx.lineTo(backSign * rx * 0.82, -ry * 0.28);
+        ctx.closePath();
+        ctx.fillStyle = '#121a2b';
+        ctx.fill();
+        ctx.strokeStyle = style.rimCol;
+        ctx.lineWidth = M3.clamp(rPx * 0.055, 0.75, 1.7);
+        ctx.stroke();
+      } else if (role === 'lancer') {
+        // #4 Lancer: sleek narrow aerodynamic helm + tall sleek narrow vertical rear head fin-crest!
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.92, -ry * 0.24);
+        ctx.lineTo(0, -ry * 0.10);
+        ctx.lineTo(rx * 0.92, -ry * 0.24);
+        ctx.lineTo(rx * 0.84, -ry * 0.56);
+        ctx.lineTo(0, -ry * 0.44);
+        ctx.lineTo(-rx * 0.84, -ry * 0.56);
+        ctx.closePath();
+        ctx.fillStyle = '#162033';
         ctx.fill();
         ctx.strokeStyle = style.outline;
         ctx.lineWidth = hLineW;
         ctx.stroke();
 
-        // Crisp electric-cyan outer horn cutting rim
+        // Tall sleek narrow vertical rear head fin-crest (sweeps sharply up & back!)
         ctx.beginPath();
-        ctx.moveTo(sgn * rx * 0.56, -ry * 0.58);
-        ctx.lineTo(sgn * rx * 1.24, -ry * 1.02);
-        ctx.lineTo(sgn * rx * 1.40, -ry * 1.98);
+        ctx.moveTo(backSign * rx * 0.04, -ry * 0.92);
+        ctx.lineTo(backSign * rx * 0.96, -ry * 2.28);
+        ctx.lineTo(backSign * rx * 0.68, -ry * 0.88);
+        ctx.lineTo(backSign * rx * 0.92, -ry * 0.34);
+        ctx.lineTo(backSign * rx * 0.32, -ry * 0.62);
+        ctx.closePath();
+        ctx.fillStyle = '#131d32';
+        ctx.fill();
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = hLineW;
+        ctx.lineJoin = 'miter';
+        ctx.stroke();
+
+        // Razor electric-cyan leading edge on vertical sniper fin
+        ctx.beginPath();
+        ctx.moveTo(backSign * rx * 0.06, -ry * 0.90);
+        ctx.lineTo(backSign * rx * 0.96, -ry * 2.26);
         ctx.strokeStyle = style.rimCol;
         ctx.lineWidth = M3.clamp(rPx * 0.065, 0.85, 2.0);
         ctx.stroke();
+      } else {
+        // #3 Breaker: angular visor brow + swept twin sharp V-horn head fins!
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.96, -ry * 0.26);
+        ctx.lineTo(0, -ry * 0.08);
+        ctx.lineTo(rx * 0.96, -ry * 0.26);
+        ctx.lineTo(rx * 0.92, -ry * 0.56);
+        ctx.lineTo(0, -ry * 0.42);
+        ctx.lineTo(-rx * 0.92, -ry * 0.56);
+        ctx.closePath();
+        ctx.fillStyle = '#192235';
+        ctx.fill();
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = hLineW;
+        ctx.lineJoin = 'miter';
+        ctx.stroke();
+
+        // Swept twin sharp V-horn head fins
+        for (const sgn of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(sgn * rx * 0.44, -ry * 0.60);
+          ctx.lineTo(sgn * rx * 1.14, -ry * 1.04);
+          ctx.lineTo(sgn * rx * 1.38, -ry * 1.94);
+          ctx.lineTo(sgn * rx * 0.84, -ry * 1.24);
+          ctx.lineTo(sgn * rx * 0.22, -ry * 0.88);
+          ctx.closePath();
+          ctx.fillStyle = '#0d121d';
+          ctx.fill();
+          ctx.strokeStyle = style.outline;
+          ctx.lineWidth = hLineW;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(sgn * rx * 0.48, -ry * 0.62);
+          ctx.lineTo(sgn * rx * 1.14, -ry * 1.04);
+          ctx.lineTo(sgn * rx * 1.38, -ry * 1.94);
+          ctx.strokeStyle = style.rimCol;
+          ctx.lineWidth = M3.clamp(rPx * 0.065, 0.85, 2.0);
+          ctx.stroke();
+        }
       }
-
-      // Razor-sharp central helmet crest spire
-      ctx.beginPath();
-      ctx.moveTo(-rx * 0.20, -ry * 0.86);
-      ctx.lineTo(0, -ry * 1.88);
-      ctx.lineTo(rx * 0.20, -ry * 0.86);
-      ctx.lineTo(0, -ry * 0.62);
-      ctx.closePath();
-      ctx.fillStyle = '#1f2b42';
-      ctx.fill();
-      ctx.strokeStyle = style.outline;
-      ctx.lineWidth = hLineW;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, -ry * 0.68);
-      ctx.lineTo(0, -ry * 1.86);
-      ctx.strokeStyle = style.rimCol;
-      ctx.lineWidth = M3.clamp(rPx * 0.055, 0.8, 1.8);
-      ctx.stroke();
     }
 
     ctx.restore();
@@ -1163,7 +1442,9 @@
         if (useBrowAxis) {
           // Predatory inward-downward V-brow angle (outer corner higher, bridge corner lower)
           const side = off >= 0 ? 1 : -1;
-          const slant = J.kind === 'spirit' ? 0.26 : 0.16;
+          const slant = J.kind === 'spirit'
+            ? (J.spiritRole === 'shield' ? 0.0 : (J.spiritRole === 'lancer' ? 0.05 : 0.26))
+            : 0.16;
           exDirX = rAxisX * side - uAxisX * slant;
           exDirY = rAxisY * side - uAxisY * slant;
           const el = Math.hypot(exDirX, exDirY) || 1;
@@ -1291,16 +1572,213 @@
     return pts2;
   }
 
+  // --- #1 Shield Vanguard: 3D Beveled Hex/Kite Obsidian-Cyan Energy Buckler -
+  function drawEnergyShield3D(ctx, glowCtx, cam, J, style) {
+    const S = J.scale;
+    const alpha = style.alpha != null ? style.alpha : 1;
+    const lFore = M3.norm(M3.sub(J.lHand, J.lElb), J.fwd);
+    // Face forward along attack line with slight outward cant so kite face reads cleanly in profile & 3/4!
+    const sNormRaw = [
+      J.fwd[0] * 0.72 + lFore[0] * 0.28 - J.right[0] * 0.26,
+      J.fwd[1] * 0.72 + lFore[1] * 0.28 - J.right[1] * 0.26,
+      J.fwd[2] * 0.72 + lFore[2] * 0.28 - J.right[2] * 0.26,
+    ];
+    const sNorm = M3.norm(sNormRaw, J.fwd);
+    const sRight = M3.norm(M3.cross(J.up, sNorm), J.right);
+    const sUp = M3.norm(M3.cross(sNorm, sRight), J.up);
+
+    const c0 = M3.mad(J.lHand, sNorm, 0.09 * S);
+    const sPt = (u, v, n) => [
+      c0[0] + sRight[0] * (u * S) + sUp[0] * (v * S) + sNorm[0] * (n * S),
+      c0[1] + sRight[1] * (u * S) + sUp[1] * (v * S) + sNorm[1] * (n * S),
+      c0[2] + sRight[2] * (u * S) + sUp[2] * (v * S) + sNorm[2] * (n * S),
+    ];
+
+    // Sculpted 3D V-beveled hexagonal/kite buckler vertices (protruding center spine gives volume even edge-on!)
+    const topC = sPt(0.00,  0.46, 0.055);
+    const upL  = sPt(-0.30, 0.24, 0.00);
+    const loL  = sPt(-0.24,-0.18, 0.00);
+    const botC = sPt(0.00, -0.52, 0.045);
+    const loR  = sPt( 0.24,-0.18, 0.00);
+    const upR  = sPt( 0.30, 0.24, 0.00);
+    const midC = sPt(0.00,  0.02, 0.095);
+
+    const pC = CAM3D.project(cam, midC);
+    if (!pC.visible) return;
+    const sc = pC.scale;
+
+    ctx.save();
+    ctx.globalAlpha = M3.clamp(alpha, 0, 1);
+
+    // Left & right sculpted dark obsidian bevel halves
+    const outlineW = M3.clamp(sc * 0.015, 1.3, 3.6);
+    const leftPts = drawPoly3D(ctx, cam, [topC, upL, loL, botC, midC], '#0a0f1d', '#03050a', outlineW);
+    const rightPts = drawPoly3D(ctx, cam, [topC, midC, botC, loR, upR], '#142038', '#03050a', outlineW);
+    if (!leftPts || !rightPts) { ctx.restore(); return; }
+
+    // Faint inner geometric cyan energy cross-lines & hex lattice
+    const pTop = leftPts[0], pUL = leftPts[1], pLL = leftPts[2], pBot = leftPts[3], pMid = leftPts[4];
+    const pLR = rightPts[3], pUR = rightPts[4];
+    const inUL = [M3.lerp(pMid.x, pUL.x, 0.72), M3.lerp(pMid.y, pUL.y, 0.72)];
+    const inUR = [M3.lerp(pMid.x, pUR.x, 0.72), M3.lerp(pMid.y, pUR.y, 0.72)];
+    const inLL = [M3.lerp(pMid.x, pLL.x, 0.72), M3.lerp(pMid.y, pLL.y, 0.72)];
+    const inLR = [M3.lerp(pMid.x, pLR.x, 0.72), M3.lerp(pMid.y, pLR.y, 0.72)];
+
+    ctx.strokeStyle = 'rgba(38, 224, 255, 0.55)';
+    ctx.lineWidth = M3.clamp(sc * 0.008, 0.85, 2.0);
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pMid.x, pMid.y); ctx.lineTo(pBot.x, pBot.y);
+    ctx.moveTo(inUL[0], inUL[1]); ctx.lineTo(pMid.x, pMid.y); ctx.lineTo(inUR[0], inUR[1]);
+    ctx.moveTo(inLL[0], inLL[1]); ctx.lineTo(pMid.x, pMid.y); ctx.lineTo(inLR[0], inLR[1]);
+    ctx.moveTo(inUL[0], inUL[1]); ctx.lineTo(inLL[0], inLL[1]);
+    ctx.moveTo(inUR[0], inUR[1]); ctx.lineTo(inLR[0], inLR[1]);
+    ctx.stroke();
+
+    // Crisp luminous electric-cyan outer kite border on C.fg
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y);
+    ctx.lineTo(pUL.x, pUL.y);
+    ctx.lineTo(pLL.x, pLL.y);
+    ctx.lineTo(pBot.x, pBot.y);
+    ctx.lineTo(pLR.x, pLR.y);
+    ctx.lineTo(pUR.x, pUR.y);
+    ctx.closePath();
+    ctx.strokeStyle = '#26e0ff';
+    ctx.lineWidth = M3.clamp(sc * 0.012, 1.1, 2.8);
+    ctx.lineJoin = 'miter';
+    ctx.stroke();
+    ctx.restore();
+
+    // Surgical crisp electric-cyan rim glow on C.glowF
+    if (glowCtx) {
+      glowCtx.save();
+      glowCtx.globalCompositeOperation = 'lighter';
+      glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.50);
+      glowCtx.strokeStyle = '#26e0ff';
+      glowCtx.lineWidth = M3.clamp(sc * 0.013, 1.1, 3.0);
+      glowCtx.lineJoin = 'miter';
+      glowCtx.beginPath();
+      glowCtx.moveTo(pTop.x, pTop.y);
+      glowCtx.lineTo(pUL.x, pUL.y);
+      glowCtx.lineTo(pLL.x, pLL.y);
+      glowCtx.lineTo(pBot.x, pBot.y);
+      glowCtx.lineTo(pLR.x, pLR.y);
+      glowCtx.lineTo(pUR.x, pUR.y);
+      glowCtx.closePath();
+      glowCtx.moveTo(pTop.x, pTop.y);
+      glowCtx.lineTo(pMid.x, pMid.y);
+      glowCtx.lineTo(pBot.x, pBot.y);
+      glowCtx.stroke();
+      glowCtx.restore();
+    }
+  }
+
+  // --- #2 Twin-Blade Striker: Curved Obsidian-Cyan Reverse-Grip Dagger ------
+  function drawCurvedDagger3D(ctx, glowCtx, cam, base3, dir3, up3, len, alpha, style) {
+    if (!base3 || !dir3 || !up3) return;
+    const tip3 = M3.mad(base3, dir3, len);
+    const pB = CAM3D.project(cam, base3);
+    const pT = CAM3D.project(cam, tip3);
+    if (!pB.visible && !pT.visible) return;
+    const avgScale = pB.visible && pT.visible ? (pB.scale + pT.scale) * 0.5 : (pB.visible ? pB.scale : pT.scale);
+
+    const dPt = (f, uOff) => [
+      base3[0] + dir3[0] * (f * len) + up3[0] * (uOff * len),
+      base3[1] + dir3[1] * (f * len) + up3[1] * (uOff * len),
+      base3[2] + dir3[2] * (f * len) + up3[2] * (uOff * len),
+    ];
+
+    ctx.save();
+    ctx.globalAlpha = M3.clamp(alpha, 0, 1);
+
+    // Compact dark grip + pommel ring
+    const hiltClip = CAM3D.projectClip(cam, dPt(0.0, 0), dPt(0.24, 0));
+    if (hiltClip) {
+      ctx.strokeStyle = '#03050a';
+      ctx.lineWidth = M3.clamp(avgScale * 0.044, 2.2, 8.5);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(hiltClip.a.x, hiltClip.a.y);
+      ctx.lineTo(hiltClip.b.x, hiltClip.b.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#1b2842';
+      ctx.lineWidth = M3.clamp(avgScale * 0.024, 1.4, 5.0);
+      ctx.stroke();
+    }
+
+    // Swept curved obsidian dagger blade (menacing curved kukri/tanto profile!)
+    const bladePoly = [
+      dPt(0.23, -0.026),
+      dPt(0.55, -0.044),
+      dPt(0.84, -0.015),
+      dPt(1.00,  0.072),
+      dPt(0.80,  0.064),
+      dPt(0.52,  0.026),
+      dPt(0.23,  0.032),
+    ];
+    const bPts = drawPoly3D(ctx, cam, bladePoly, '#0b101d', '#03050a', M3.clamp(avgScale * 0.012, 1.15, 2.8));
+
+    // Crisp silver outer curved cutting edge + glowing electric-cyan spine vein!
+    if (bPts) {
+      // Bright silver-white razor cutting bevel along inner curve
+      ctx.strokeStyle = '#e0eefa';
+      ctx.lineWidth = M3.clamp(avgScale * 0.0085, 0.9, 2.1);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bPts[6].x, bPts[6].y);
+      ctx.lineTo(bPts[5].x, bPts[5].y);
+      ctx.lineTo(bPts[4].x, bPts[4].y);
+      ctx.lineTo(bPts[3].x, bPts[3].y);
+      ctx.stroke();
+
+      // Electric-cyan glowing spine edge along outer curve
+      ctx.strokeStyle = '#26e0ff';
+      ctx.lineWidth = M3.clamp(avgScale * 0.009, 0.9, 2.2);
+      ctx.beginPath();
+      ctx.moveTo(bPts[0].x, bPts[0].y);
+      ctx.lineTo(bPts[1].x, bPts[1].y);
+      ctx.lineTo(bPts[2].x, bPts[2].y);
+      ctx.lineTo(bPts[3].x, bPts[3].y);
+      ctx.stroke();
+
+      if (glowCtx) {
+        glowCtx.save();
+        glowCtx.globalCompositeOperation = 'lighter';
+        glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.48);
+        glowCtx.strokeStyle = '#26e0ff';
+        glowCtx.lineWidth = M3.clamp(avgScale * 0.011, 0.95, 2.5);
+        glowCtx.lineCap = 'round';
+        glowCtx.lineJoin = 'round';
+        glowCtx.beginPath();
+        glowCtx.moveTo(bPts[0].x, bPts[0].y);
+        glowCtx.lineTo(bPts[1].x, bPts[1].y);
+        glowCtx.lineTo(bPts[2].x, bPts[2].y);
+        glowCtx.lineTo(bPts[3].x, bPts[3].y);
+        glowCtx.stroke();
+        glowCtx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawWeapon3D(ctx, glowCtx, cam, J, st, style) {
     if (J.wpnHidden) return;
     const kind = J.kind;
-    const wType = st.weaponType || (kind === 'claude' || kind === 'clone' ? 'tangdao' : 'halberd');
+    const role = J.spiritRole;
     const B = J.wpnBase;
     const T = J.wpnTip;
     const D = J.wpnDir;
     const U = J.wpnUp;
     const L = J.wpnLen;
     const alpha = style.alpha != null ? style.alpha : 1;
+
+    // #2 Twin-Blade Striker primary right-hand curved dagger (left dagger draws via its own depth-sorted part!)
+    if (kind === 'spirit' && role === 'twinblade') {
+      drawCurvedDagger3D(ctx, glowCtx, cam, B, D, U, L, alpha, style);
+      return;
+    }
 
     const pB = CAM3D.project(cam, B);
     const pT = CAM3D.project(cam, T);
@@ -1424,73 +1902,95 @@
       return;
     }
 
-    // 2) SPIRIT GREATSWORD: Crisp Heavy Dark Gunmetal-Black Executioner Blade + Silver Bevel
-    if (kind === 'spirit' && wType === 'greatsword') {
-      const gF = 0.22;
+    // 2) #3 BREAKER: Heavy Segmented Obsidian-Cyan Greatsword / Cleaver (len: 2.35u)
+    if (kind === 'spirit' && role === 'breaker') {
+      const gF = 0.21;
       const clipShaft = CAM3D.projectClip(cam, wPt(0, 0), wPt(gF, 0));
       if (clipShaft) {
         ctx.strokeStyle = '#03050a';
-        ctx.lineWidth = M3.clamp(avgScale * 0.062, 3.2, 13.5);
+        ctx.lineWidth = M3.clamp(avgScale * 0.056, 3.0, 12.0);
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(clipShaft.a.x, clipShaft.a.y);
         ctx.lineTo(clipShaft.b.x, clipShaft.b.y);
         ctx.stroke();
 
-        ctx.strokeStyle = '#182136';
-        ctx.lineWidth = M3.clamp(avgScale * 0.038, 2.0, 8.5);
+        ctx.strokeStyle = '#182236';
+        ctx.lineWidth = M3.clamp(avgScale * 0.034, 1.8, 7.5);
         ctx.stroke();
       }
-      // Massive broad gunmetal-steel blade with crisp silver-steel bevel edges
-      const gsBladeOuter = [
-        wPt(gF, -0.062),
-        wPt(0.84, -0.052),
-        wPt(1.00, 0.0),
-        wPt(0.84, 0.052),
-        wPt(gF, 0.062),
-      ];
-      const gsPts = drawPoly3D(ctx, cam, gsBladeOuter, '#cddff5', '#040710', M3.clamp(avgScale * 0.015, 1.4, 3.8));
-      const gsCore = [
-        wPt(gF, -0.044),
-        wPt(0.83, -0.035),
-        wPt(0.96, 0.0),
-        wPt(0.83, 0.035),
-        wPt(gF, 0.044),
-      ];
-      drawPoly3D(ctx, cam, gsCore, '#101624', '#060a14', M3.clamp(avgScale * 0.010, 1.0, 2.4));
 
-      // Angular gunmetal horned crossguard
+      // Bold flat angular anime greatsword/cleaver silhouette with 2 geometric armor-step notches along spine!
+      const cleaverOuter = [
+        wPt(gF,   -0.060),
+        wPt(0.46, -0.058),
+        wPt(0.49, -0.044), // Notch 1
+        wPt(0.54, -0.056),
+        wPt(0.72, -0.054),
+        wPt(0.75, -0.040), // Notch 2
+        wPt(0.84, -0.048),
+        wPt(1.00,  0.010), // Sharp chiseled cleaver tip
+        wPt(0.88,  0.068),
+        wPt(gF,    0.066),
+      ];
+      const gsPts = drawPoly3D(ctx, cam, cleaverOuter, '#d0e2f7', '#040710', M3.clamp(avgScale * 0.015, 1.4, 3.6));
+
+      // Dark obsidian-gunmetal inner blade slab leaving crisp bright silver bevel on cutting edge
+      const cleaverCore = [
+        wPt(gF,   -0.052),
+        wPt(0.83, -0.040),
+        wPt(0.95,  0.008),
+        wPt(0.86,  0.042),
+        wPt(gF,    0.044),
+      ];
+      drawPoly3D(ctx, cam, cleaverCore, '#0d1322', '#050812', M3.clamp(avgScale * 0.010, 1.0, 2.4));
+
+      // Segmented angular collar crossguard
       const gsGuard = [
-        wPt(gF - 0.025, -0.150),
-        wPt(gF + 0.045, -0.118),
-        wPt(gF + 0.032, 0.0),
-        wPt(gF + 0.045, 0.118),
-        wPt(gF - 0.025, 0.150),
-        wPt(gF - 0.042, 0.0),
+        wPt(gF - 0.026, -0.140),
+        wPt(gF + 0.042, -0.108),
+        wPt(gF + 0.028,  0.000),
+        wPt(gF + 0.042,  0.108),
+        wPt(gF - 0.026,  0.140),
+        wPt(gF - 0.040,  0.000),
       ];
-      drawPoly3D(ctx, cam, gsGuard, '#161f33', '#040710', M3.clamp(avgScale * 0.013, 1.2, 3.2));
+      drawPoly3D(ctx, cam, gsGuard, '#162036', '#040710', M3.clamp(avgScale * 0.013, 1.2, 3.2));
 
-      // Crisp thin cyan fuller vein + surgical edge glint (no white blur blob!)
-      const fClip = CAM3D.projectClip(cam, wPt(gF + 0.04, 0), wPt(0.94, 0));
+      // Glowing electric-cyan geometric fuller line + segment vents!
+      const fClip = CAM3D.projectClip(cam, wPt(gF + 0.04, 0.004), wPt(0.93, 0.008));
       if (fClip) {
-        ctx.strokeStyle = '#38e6ff';
-        ctx.lineWidth = M3.clamp(avgScale * 0.013, 1.1, 3.2);
+        ctx.strokeStyle = '#2ee4ff';
+        ctx.lineWidth = M3.clamp(avgScale * 0.013, 1.1, 3.0);
         ctx.beginPath();
         ctx.moveTo(fClip.a.x, fClip.a.y);
         ctx.lineTo(fClip.b.x, fClip.b.y);
         ctx.stroke();
+
+        // Geometric segment seam lines across blade
+        for (const sf of [0.49, 0.75]) {
+          const seg = CAM3D.projectClip(cam, wPt(sf, -0.036), wPt(sf - 0.02, 0.038));
+          if (seg) {
+            ctx.strokeStyle = '#26e0ff';
+            ctx.lineWidth = M3.clamp(avgScale * 0.008, 0.85, 2.0);
+            ctx.beginPath();
+            ctx.moveTo(seg.a.x, seg.a.y);
+            ctx.lineTo(seg.b.x, seg.b.y);
+            ctx.stroke();
+          }
+        }
+
         if (glowCtx && gsPts) {
           glowCtx.save();
           glowCtx.globalCompositeOperation = 'lighter';
-          glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.50);
+          glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.48);
           glowCtx.strokeStyle = '#26e0ff';
-          glowCtx.lineWidth = M3.clamp(avgScale * 0.012, 1.1, 3.0);
+          glowCtx.lineWidth = M3.clamp(avgScale * 0.012, 1.0, 2.8);
           glowCtx.beginPath();
           glowCtx.moveTo(fClip.a.x, fClip.a.y);
           glowCtx.lineTo(fClip.b.x, fClip.b.y);
-          glowCtx.moveTo(gsPts[1].x, gsPts[1].y);
-          glowCtx.lineTo(gsPts[2].x, gsPts[2].y);
-          glowCtx.lineTo(gsPts[3].x, gsPts[3].y);
+          glowCtx.moveTo(gsPts[9].x, gsPts[9].y);
+          glowCtx.lineTo(gsPts[8].x, gsPts[8].y);
+          glowCtx.lineTo(gsPts[7].x, gsPts[7].y);
           glowCtx.stroke();
           glowCtx.restore();
         }
@@ -1499,11 +1999,151 @@
       return;
     }
 
-    // 3) CODEX & SPIRIT POLEARMS (Halberd / Spear / Poleaxe)
-    // Crisp solid dark-steel pole with bold dark ink silhouette edge & steel specular ridge
+    // 3) #4 LANCER: Ultra-Long Slim Piercing Cyan Rail-Lance (len: 2.85u, split twin-prong rail tip!)
+    if (kind === 'spirit' && role === 'lancer') {
+      // Sleek slim dark-steel rail shaft
+      const shaftClip = CAM3D.projectClip(cam, wPt(0.02, 0), wPt(0.68, 0));
+      if (shaftClip) {
+        const shaftW = M3.clamp(avgScale * 0.026, 2.0, 7.2);
+        ctx.strokeStyle = '#03060d';
+        ctx.lineWidth = shaftW + M3.clamp(avgScale * 0.010, 1.2, 2.6);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(shaftClip.a.x, shaftClip.a.y);
+        ctx.lineTo(shaftClip.b.x, shaftClip.b.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#152038';
+        ctx.lineWidth = shaftW;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#6c8ec2';
+        ctx.lineWidth = M3.clamp(avgScale * 0.0065, 0.75, 1.7);
+        ctx.stroke();
+      }
+
+      // Rear counterweight spike + slim vented magnetic accelerator fin collars
+      drawPoly3D(ctx, cam, [wPt(0.06, -0.012), wPt(0.0, 0), wPt(0.06, 0.012)], '#b8d0ec', '#050914', 1.1);
+      drawPoly3D(ctx, cam, [wPt(0.56, -0.010), wPt(0.63, -0.050), wPt(0.69, -0.018), wPt(0.66, -0.008)], '#131d33', '#040710', 1.2);
+      drawPoly3D(ctx, cam, [wPt(0.56,  0.010), wPt(0.63,  0.050), wPt(0.69,  0.018), wPt(0.66,  0.008)], '#131d33', '#040710', 1.2);
+
+      // Split twin-prong magnetic rail tip (two parallel razor-slim steel/silver rail blades flanking open cyan core!)
+      const railOutlineW = M3.clamp(avgScale * 0.010, 1.0, 2.4);
+      const topProng = [
+        wPt(0.66, 0.008),
+        wPt(0.69, 0.026),
+        wPt(0.95, 0.016),
+        wPt(1.00, 0.005),
+        wPt(0.66, 0.005),
+      ];
+      const botProng = [
+        wPt(0.66, -0.005),
+        wPt(1.00, -0.005),
+        wPt(0.95, -0.016),
+        wPt(0.69, -0.026),
+        wPt(0.66, -0.008),
+      ];
+      drawPoly3D(ctx, cam, topProng, '#dcebfa', '#060c1a', railOutlineW);
+      drawPoly3D(ctx, cam, botProng, '#dcebfa', '#060c1a', railOutlineW);
+
+      // Blazing icy-cyan electromagnetic plasma rail needle right between the twin prongs!
+      const coreClip = CAM3D.projectClip(cam, wPt(0.64, 0), wPt(1.02, 0));
+      if (coreClip) {
+        ctx.strokeStyle = '#26e0ff';
+        ctx.lineWidth = M3.clamp(avgScale * 0.013, 1.2, 3.2);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(coreClip.a.x, coreClip.a.y);
+        ctx.lineTo(coreClip.b.x, coreClip.b.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#f0ffff';
+        ctx.lineWidth = M3.clamp(avgScale * 0.006, 0.8, 1.6);
+        ctx.stroke();
+
+        if (glowCtx) {
+          glowCtx.save();
+          glowCtx.globalCompositeOperation = 'lighter';
+          glowCtx.globalAlpha = M3.clamp(alpha * 0.50, 0, 0.55);
+          glowCtx.strokeStyle = '#26e0ff';
+          glowCtx.lineWidth = M3.clamp(avgScale * 0.014, 1.2, 3.2);
+          glowCtx.lineCap = 'round';
+          glowCtx.beginPath();
+          glowCtx.moveTo(coreClip.a.x, coreClip.a.y);
+          glowCtx.lineTo(coreClip.b.x, coreClip.b.y);
+          glowCtx.stroke();
+          glowCtx.restore();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 4) #1 SHIELD VANGUARD: Compact Right-Hand Tactical Spear (len: 1.85u)
+    if (kind === 'spirit' && role === 'shield') {
+      const shaftClip = CAM3D.projectClip(cam, wPt(0.02, 0), wPt(0.78, 0));
+      if (shaftClip) {
+        const shaftW = M3.clamp(avgScale * 0.034, 2.2, 8.5);
+        ctx.strokeStyle = '#03060d';
+        ctx.lineWidth = shaftW + M3.clamp(avgScale * 0.011, 1.3, 2.8);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(shaftClip.a.x, shaftClip.a.y);
+        ctx.lineTo(shaftClip.b.x, shaftClip.b.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#141e33';
+        ctx.lineWidth = shaftW;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#5c7aa8';
+        ctx.lineWidth = M3.clamp(avgScale * 0.0075, 0.8, 1.9);
+        ctx.stroke();
+      }
+
+      // Tactical cross-lug collar + compact diamond silver-obsidian spearhead
+      drawPoly3D(ctx, cam, [wPt(0.72, -0.052), wPt(0.76, -0.040), wPt(0.76, 0.040), wPt(0.72, 0.052)], '#192742', '#040710', 1.2);
+      const spHead = [
+        wPt(0.75, -0.018),
+        wPt(0.82, -0.048),
+        wPt(1.00,  0.000),
+        wPt(0.82,  0.048),
+        wPt(0.75,  0.018),
+      ];
+      const sPts = drawPoly3D(ctx, cam, spHead, '#dcebfa', '#050914', M3.clamp(avgScale * 0.012, 1.2, 3.0));
+      drawPoly3D(ctx, cam, [wPt(0.76, -0.009), wPt(0.83, -0.022), wPt(0.95, 0), wPt(0.83, 0.022), wPt(0.76, 0.009)], '#111b30', null, 0);
+
+      if (sPts) {
+        ctx.strokeStyle = '#26e0ff';
+        ctx.lineWidth = M3.clamp(avgScale * 0.008, 0.9, 2.0);
+        ctx.beginPath();
+        ctx.moveTo(sPts[1].x, sPts[1].y);
+        ctx.lineTo(sPts[2].x, sPts[2].y);
+        ctx.lineTo(sPts[3].x, sPts[3].y);
+        ctx.stroke();
+
+        if (glowCtx) {
+          glowCtx.save();
+          glowCtx.globalCompositeOperation = 'lighter';
+          glowCtx.globalAlpha = M3.clamp(alpha * 0.40, 0, 0.45);
+          glowCtx.strokeStyle = '#26e0ff';
+          glowCtx.lineWidth = M3.clamp(avgScale * 0.010, 0.9, 2.4);
+          glowCtx.beginPath();
+          glowCtx.moveTo(sPts[1].x, sPts[1].y);
+          glowCtx.lineTo(sPts[2].x, sPts[2].y);
+          glowCtx.lineTo(sPts[3].x, sPts[3].y);
+          glowCtx.stroke();
+          glowCtx.restore();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 5) CODEX SIGNATURE TWIN-CRESCENT WAR HALBERD-SPEAR
     const shaftClip = CAM3D.projectClip(cam, wPt(0.02, 0), wPt(0.86, 0));
     if (shaftClip) {
-      const shaftW = M3.clamp(avgScale * (kind === 'spirit' ? 0.046 : 0.036), 2.5, 10.5);
+      const shaftW = M3.clamp(avgScale * 0.036, 2.5, 10.5);
       // Bold pure-dark ink silhouette casing
       ctx.strokeStyle = '#040710';
       ctx.lineWidth = shaftW + M3.clamp(avgScale * 0.012, 1.4, 3.2);
@@ -1514,7 +2154,7 @@
       ctx.stroke();
 
       // Solid dark-steel gunmetal core
-      ctx.strokeStyle = kind === 'spirit' ? '#131b2c' : '#18243f';
+      ctx.strokeStyle = '#18243f';
       ctx.lineWidth = shaftW;
       ctx.stroke();
 
@@ -1538,200 +2178,108 @@
       drawPoly3D(ctx, cam, collar, '#1f3359', '#26e0ff', M3.clamp(avgScale * 0.006, 0.8, 1.7));
     }
 
-    if (kind === 'spirit' && wType === 'spear') {
-      // Spirit Winged War Spear: crisp dark-steel & silver diamond lance head + twin razor wings
-      const lance = [
-        wPt(0.75, -0.020),
-        wPt(0.82, -0.058),
-        wPt(1.00, 0.0),
-        wPt(0.82, 0.058),
-        wPt(0.75, 0.020),
-      ];
-      const lPts = drawPoly3D(ctx, cam, lance, '#d6e7fa', '#050914', M3.clamp(avgScale * 0.014, 1.3, 3.4));
-      drawPoly3D(ctx, cam, [wPt(0.76, -0.010), wPt(0.83, -0.026), wPt(0.95, 0.0), wPt(0.83, 0.026), wPt(0.76, 0.010)], '#131d33', '#060a14', 1.0);
-      // Twin swept dark gunmetal side-wings
-      drawPoly3D(ctx, cam, [wPt(0.75, 0.014), wPt(0.79, 0.094), wPt(0.69, 0.066), wPt(0.72, 0.014)], '#121a2d', '#040710', 1.4);
-      drawPoly3D(ctx, cam, [wPt(0.75, -0.014), wPt(0.79, -0.094), wPt(0.69, -0.066), wPt(0.72, -0.014)], '#121a2d', '#040710', 1.4);
+    const wingScale = 1.04;
+    const bladeOutlineW = M3.clamp(avgScale * 0.0135, 1.3, 3.2);
 
-      if (lPts) {
-        ctx.strokeStyle = '#26e0ff';
-        ctx.lineWidth = M3.clamp(avgScale * 0.0085, 0.9, 2.2);
-        ctx.beginPath();
-        ctx.moveTo(lPts[1].x, lPts[1].y);
-        ctx.lineTo(lPts[2].x, lPts[2].y);
-        ctx.lineTo(lPts[3].x, lPts[3].y);
-        ctx.stroke();
+    // Towering razor-sharp silver-white central spearhead with dark-steel spine core
+    const spear = [
+      wPt(0.78, -0.020 * wingScale),
+      wPt(0.85, -0.032 * wingScale),
+      wPt(1.00, 0.0),
+      wPt(0.85, 0.032 * wingScale),
+      wPt(0.78, 0.020 * wingScale),
+    ];
+    const spPts = drawPoly3D(ctx, cam, spear, '#e6f0fc', '#080f20', bladeOutlineW);
+    drawPoly3D(ctx, cam, [
+      wPt(0.785, -0.009 * wingScale),
+      wPt(0.85, -0.014 * wingScale),
+      wPt(0.955, 0.0),
+      wPt(0.85, 0.014 * wingScale),
+      wPt(0.785, 0.009 * wingScale),
+    ], '#1b2b4c', null, 0);
 
-        if (glowCtx) {
-          glowCtx.save();
-          glowCtx.globalCompositeOperation = 'lighter';
-          glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.50);
-          glowCtx.strokeStyle = '#26e0ff';
-          glowCtx.lineWidth = M3.clamp(avgScale * 0.011, 1.0, 2.8);
-          glowCtx.beginPath();
-          glowCtx.moveTo(lPts[1].x, lPts[1].y);
-          glowCtx.lineTo(lPts[2].x, lPts[2].y);
-          glowCtx.lineTo(lPts[3].x, lPts[3].y);
-          glowCtx.stroke();
-          glowCtx.restore();
-        }
+    // Primary sweeping silver-white crescent moon-blade
+    const crescent = [
+      wPt(0.72, 0.014),
+      wPt(0.67, 0.098 * wingScale),
+      wPt(0.76, 0.154 * wingScale),
+      wPt(0.88, 0.132 * wingScale),
+      wPt(0.93, 0.068 * wingScale),
+      wPt(0.84, 0.068 * wingScale),
+      wPt(0.79, 0.014),
+    ];
+    const crPts = drawPoly3D(ctx, cam, crescent, '#e8f2fc', '#080f20', bladeOutlineW);
+    drawPoly3D(ctx, cam, [
+      wPt(0.73, 0.014),
+      wPt(0.71, 0.064 * wingScale),
+      wPt(0.78, 0.088 * wingScale),
+      wPt(0.82, 0.056 * wingScale),
+      wPt(0.79, 0.014),
+    ], '#182542', '#080f20', 1.0);
+
+    // Twin sweeping silver-white counter-crescent blade
+    const counterScale = 0.86;
+    const fluke = [
+      wPt(0.73, -0.014),
+      wPt(0.68, -0.092 * counterScale),
+      wPt(0.77, -0.144 * counterScale),
+      wPt(0.88, -0.120 * counterScale),
+      wPt(0.92, -0.064 * counterScale),
+      wPt(0.83, -0.062 * counterScale),
+      wPt(0.80, -0.014),
+    ];
+    const flPts = drawPoly3D(ctx, cam, fluke, '#dceafa', '#080f20', bladeOutlineW);
+    drawPoly3D(ctx, cam, [
+      wPt(0.74, -0.014),
+      wPt(0.72, -0.058 * counterScale),
+      wPt(0.78, -0.080 * counterScale),
+      wPt(0.82, -0.050 * counterScale),
+      wPt(0.795, -0.014),
+    ], '#182542', '#080f20', 1.0);
+
+    // Razor-thin icy-cyan outer cutting edge glint on C.fg + surgical non-bloated glow on C.glowF
+    if (crPts && spPts) {
+      ctx.strokeStyle = '#26e0ff';
+      ctx.lineWidth = M3.clamp(avgScale * 0.008, 0.9, 2.1);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(crPts[1].x, crPts[1].y);
+      ctx.lineTo(crPts[2].x, crPts[2].y);
+      ctx.lineTo(crPts[3].x, crPts[3].y);
+      ctx.lineTo(crPts[4].x, crPts[4].y);
+      if (flPts) {
+        ctx.moveTo(flPts[1].x, flPts[1].y);
+        ctx.lineTo(flPts[2].x, flPts[2].y);
+        ctx.lineTo(flPts[3].x, flPts[3].y);
+        ctx.lineTo(flPts[4].x, flPts[4].y);
       }
-    } else if (kind === 'spirit' && wType === 'poleaxe') {
-      // Spirit Brutal Armored Poleaxe: heavy gunmetal-black axe + crisp silver cutting edge + war-beak
-      const spike = [wPt(0.83, -0.020), wPt(1.00, 0.0), wPt(0.83, 0.020)];
-      drawPoly3D(ctx, cam, spike, '#d2e4f8', '#050914', 1.4);
+      ctx.stroke();
 
-      const axeHead = [
-        wPt(0.74, 0.012),
-        wPt(0.70, 0.142),
-        wPt(0.80, 0.172),
-        wPt(0.90, 0.125),
-        wPt(0.85, 0.012),
-      ];
-      const aPts = drawPoly3D(ctx, cam, axeHead, '#d2e4f8', '#050914', M3.clamp(avgScale * 0.015, 1.4, 3.6));
-      // Dark gunmetal inner axe body leaving a crisp silver cutting bevel
-      drawPoly3D(ctx, cam, [
-        wPt(0.745, 0.014),
-        wPt(0.725, 0.112),
-        wPt(0.80, 0.136),
-        wPt(0.875, 0.100),
-        wPt(0.845, 0.014),
-      ], '#121b2e', '#050914', 1.1);
-
-      // Rear armor-piercing war-beak
-      const beak = [wPt(0.77, -0.012), wPt(0.73, -0.122), wPt(0.83, -0.058), wPt(0.84, -0.012)];
-      drawPoly3D(ctx, cam, beak, '#18243d', '#040710', 1.4);
-
-      if (aPts) {
-        ctx.strokeStyle = '#26e0ff';
-        ctx.lineWidth = M3.clamp(avgScale * 0.0085, 0.9, 2.2);
-        ctx.beginPath();
-        ctx.moveTo(aPts[1].x, aPts[1].y);
-        ctx.lineTo(aPts[2].x, aPts[2].y);
-        ctx.lineTo(aPts[3].x, aPts[3].y);
-        ctx.stroke();
-
-        if (glowCtx) {
-          glowCtx.save();
-          glowCtx.globalCompositeOperation = 'lighter';
-          glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.50);
-          glowCtx.strokeStyle = '#26e0ff';
-          glowCtx.lineWidth = M3.clamp(avgScale * 0.011, 1.0, 2.8);
-          glowCtx.beginPath();
-          glowCtx.moveTo(aPts[1].x, aPts[1].y);
-          glowCtx.lineTo(aPts[2].x, aPts[2].y);
-          glowCtx.lineTo(aPts[3].x, aPts[3].y);
-          glowCtx.stroke();
-          glowCtx.restore();
-        }
-      }
-    } else {
-      // CODEX SIGNATURE TWIN-CRESCENT WAR HALBERD-SPEAR (and Spirit Heavy Halberd!)
-      const isHeavy = kind === 'spirit';
-      const wingScale = isHeavy ? 1.16 : 1.04;
-      const bladeOutlineW = M3.clamp(avgScale * 0.0135, 1.3, 3.2);
-
-      // Towering razor-sharp silver-white central spearhead with dark-steel spine core
-      const spear = [
-        wPt(0.78, -0.020 * wingScale),
-        wPt(0.85, -0.032 * wingScale),
-        wPt(1.00, 0.0),
-        wPt(0.85, 0.032 * wingScale),
-        wPt(0.78, 0.020 * wingScale),
-      ];
-      const spPts = drawPoly3D(ctx, cam, spear, '#e6f0fc', '#080f20', bladeOutlineW);
-      drawPoly3D(ctx, cam, [
-        wPt(0.785, -0.009 * wingScale),
-        wPt(0.85, -0.014 * wingScale),
-        wPt(0.955, 0.0),
-        wPt(0.85, 0.014 * wingScale),
-        wPt(0.785, 0.009 * wingScale),
-      ], '#1b2b4c', null, 0);
-
-      // Primary sweeping silver-white crescent moon-blade
-      const crescent = [
-        wPt(0.72, 0.014),
-        wPt(0.67, 0.098 * wingScale),
-        wPt(0.76, 0.154 * wingScale),
-        wPt(0.88, 0.132 * wingScale),
-        wPt(0.93, 0.068 * wingScale),
-        wPt(0.84, 0.068 * wingScale),
-        wPt(0.79, 0.014),
-      ];
-      const crPts = drawPoly3D(ctx, cam, crescent, '#e8f2fc', '#080f20', bladeOutlineW);
-      // Dark-steel inner mounting socket on primary crescent for ultra-crisp daylight silhouette
-      drawPoly3D(ctx, cam, [
-        wPt(0.73, 0.014),
-        wPt(0.71, 0.064 * wingScale),
-        wPt(0.78, 0.088 * wingScale),
-        wPt(0.82, 0.056 * wingScale),
-        wPt(0.79, 0.014),
-      ], '#182542', '#080f20', 1.0);
-
-      // Twin sweeping silver-white counter-crescent blade (iconic twin-crescent halberd-spear!)
-      const counterScale = isHeavy ? wingScale : 0.86;
-      const fluke = [
-        wPt(0.73, -0.014),
-        wPt(0.68, -0.092 * counterScale),
-        wPt(0.77, -0.144 * counterScale),
-        wPt(0.88, -0.120 * counterScale),
-        wPt(0.92, -0.064 * counterScale),
-        wPt(0.83, -0.062 * counterScale),
-        wPt(0.80, -0.014),
-      ];
-      const flPts = drawPoly3D(ctx, cam, fluke, '#dceafa', '#080f20', bladeOutlineW);
-      drawPoly3D(ctx, cam, [
-        wPt(0.74, -0.014),
-        wPt(0.72, -0.058 * counterScale),
-        wPt(0.78, -0.080 * counterScale),
-        wPt(0.82, -0.050 * counterScale),
-        wPt(0.795, -0.014),
-      ], '#182542', '#080f20', 1.0);
-
-      // Razor-thin icy-cyan outer cutting edge glint on C.fg + surgical non-bloated glow on C.glowF
-      if (crPts && spPts) {
-        ctx.strokeStyle = '#26e0ff';
-        ctx.lineWidth = M3.clamp(avgScale * 0.008, 0.9, 2.1);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(crPts[1].x, crPts[1].y);
-        ctx.lineTo(crPts[2].x, crPts[2].y);
-        ctx.lineTo(crPts[3].x, crPts[3].y);
-        ctx.lineTo(crPts[4].x, crPts[4].y);
+      if (glowCtx) {
+        glowCtx.save();
+        glowCtx.globalCompositeOperation = 'lighter';
+        glowCtx.globalAlpha = M3.clamp(alpha * 0.40, 0, 0.46);
+        glowCtx.strokeStyle = '#26e0ff';
+        glowCtx.lineWidth = M3.clamp(avgScale * 0.010, 0.9, 2.4);
+        glowCtx.lineCap = 'round';
+        glowCtx.lineJoin = 'round';
+        glowCtx.beginPath();
+        glowCtx.moveTo(crPts[1].x, crPts[1].y);
+        glowCtx.lineTo(crPts[2].x, crPts[2].y);
+        glowCtx.lineTo(crPts[3].x, crPts[3].y);
+        glowCtx.lineTo(crPts[4].x, crPts[4].y);
+        glowCtx.moveTo(spPts[1].x, spPts[1].y);
+        glowCtx.lineTo(spPts[2].x, spPts[2].y);
+        glowCtx.lineTo(spPts[3].x, spPts[3].y);
         if (flPts) {
-          ctx.moveTo(flPts[1].x, flPts[1].y);
-          ctx.lineTo(flPts[2].x, flPts[2].y);
-          ctx.lineTo(flPts[3].x, flPts[3].y);
-          ctx.lineTo(flPts[4].x, flPts[4].y);
+          glowCtx.moveTo(flPts[1].x, flPts[1].y);
+          glowCtx.lineTo(flPts[2].x, flPts[2].y);
+          glowCtx.lineTo(flPts[3].x, flPts[3].y);
+          glowCtx.lineTo(flPts[4].x, flPts[4].y);
         }
-        ctx.stroke();
-
-        if (glowCtx) {
-          glowCtx.save();
-          glowCtx.globalCompositeOperation = 'lighter';
-          glowCtx.globalAlpha = M3.clamp(alpha * 0.40, 0, 0.46);
-          glowCtx.strokeStyle = '#26e0ff';
-          glowCtx.lineWidth = M3.clamp(avgScale * 0.010, 0.9, 2.4);
-          glowCtx.lineCap = 'round';
-          glowCtx.lineJoin = 'round';
-          glowCtx.beginPath();
-          glowCtx.moveTo(crPts[1].x, crPts[1].y);
-          glowCtx.lineTo(crPts[2].x, crPts[2].y);
-          glowCtx.lineTo(crPts[3].x, crPts[3].y);
-          glowCtx.lineTo(crPts[4].x, crPts[4].y);
-          glowCtx.moveTo(spPts[1].x, spPts[1].y);
-          glowCtx.lineTo(spPts[2].x, spPts[2].y);
-          glowCtx.lineTo(spPts[3].x, spPts[3].y);
-          if (flPts) {
-            glowCtx.moveTo(flPts[1].x, flPts[1].y);
-            glowCtx.lineTo(flPts[2].x, flPts[2].y);
-            glowCtx.lineTo(flPts[3].x, flPts[3].y);
-            glowCtx.lineTo(flPts[4].x, flPts[4].y);
-          }
-          glowCtx.stroke();
-          glowCtx.restore();
-        }
+        glowCtx.stroke();
+        glowCtx.restore();
       }
     }
 
@@ -2308,23 +2856,34 @@
             rimCol: '#ff6420', outline: '#ff4414', alpha: bodyAlpha * 0.95, glowAlpha: 0.44, twistPhase: t * 6,
           }),
         });
-      } else if (J.kind === 'spirit') {
-        // Long dark-indigo to electric-cyan helmet plume streaming from helm crest!
-        const anchorPlume = (tau) => {
+      } else if (J.kind === 'spirit' && J.spiritRole === 'twinblade') {
+        // #2 Twin-Blade Striker: 2 short fluttering electric-cyan cloth neck streamers (~0.72u, narrow & crisp!)
+        const anchorNeckBack = (tau) => {
           const Jt = solveAt(tau);
           return {
-            pos: M3.mad(M3.mad(Jt.head, Jt.headUp, Jt.headR * 1.15), Jt.headFwd, -Jt.headR * 0.30),
-            dir: M3.norm(M3.mad(M3.neg(Jt.headFwd), [0, -0.35, 0], 1), [0.8, -0.3, 0]),
+            pos: M3.mad(M3.mad(Jt.neck, Jt.chestFwd, -0.07 * Jt.scale), Jt.chestUp, 0.02 * Jt.scale),
+            dir: M3.norm(M3.mad(M3.neg(Jt.chestFwd), [0, -0.22, 0], 1), [0.8, -0.2, 0]),
           };
         };
-        const plume = CLOTH3D.ribbon3D(anchorPlume, t, cuts, {
-          n: 10, seg: 0.145 * J.scale, lag: 0.022, wind, gravity: 2.0, amp: 0.13, freq: 12.8, seed: seedBase + 17.2,
+        const strm1 = CLOTH3D.ribbon3D(anchorNeckBack, t, cuts, {
+          n: 7, seg: 0.120 * J.scale, lag: 0.018, wind, gravity: 1.4, amp: 0.11, freq: 16.5, seed: seedBase + 17.2,
+        });
+        const strm2 = CLOTH3D.ribbon3D(anchorNeckBack, t, cuts, {
+          n: 6, seg: 0.115 * J.scale, lag: 0.021, wind: [wind[0] * 0.9, wind[1] + 0.25, wind[2] + 0.32],
+          gravity: 1.6, amp: 0.12, freq: 14.8, seed: seedBase + 23.9,
         });
         clothTasks.push({
-          z: M3.dot(M3.sub(plume[2], cam.pos), cam.fwd),
-          draw: () => CLOTH3D.drawRibbon3D(fg, glowF, cam, plume, {
-            w0: 0.135 * J.scale, w1: 0.018 * J.scale, col0: '#163d6e', col1: '#1d7cb8', col2: '#6cf0ff',
-            rimCol: '#26e0ff', outline: '#040814', alpha: bodyAlpha, glowAlpha: 0.42, swallowtail: true, twistPhase: t * 3.8,
+          z: M3.dot(M3.sub(strm1[2], cam.pos), cam.fwd),
+          draw: () => CLOTH3D.drawRibbon3D(fg, glowF, cam, strm1, {
+            w0: 0.064 * J.scale, w1: 0.008 * J.scale, col0: '#164572', col1: '#24c8f5', col2: '#cbfaff',
+            rimCol: '#38e8ff', outline: '#050d1e', alpha: bodyAlpha, glowAlpha: 0.36, swallowtail: true, twistPhase: t * 5.2,
+          }),
+        });
+        clothTasks.push({
+          z: M3.dot(M3.sub(strm2[2], cam.pos), cam.fwd),
+          draw: () => CLOTH3D.drawRibbon3D(fg, glowF, cam, strm2, {
+            w0: 0.052 * J.scale, w1: 0.007 * J.scale, col0: '#11345c', col1: '#1ea0d8', col2: '#9cf4ff',
+            rimCol: '#26e0ff', outline: '#050d1e', alpha: bodyAlpha * 0.92, glowAlpha: 0.28, twistPhase: t * 5.6 + 1.9,
           }),
         });
       }
@@ -2373,25 +2932,42 @@
     // Sleek lean athletic neck supporting the refined ~1:7.2 head
     addLimbPart(J.chest, J.neck, 0.060, 0.049, { bulge: 0.04, rimAlpha: 0.32 });
 
-    // Torso (pelvis -> spine -> chest + shoulders + Spirit breastplate)
+    // Torso (pelvis -> spine -> chest + shoulders + Codex/Spirit armor)
     parts.push({
       z: M3.dot(M3.sub(J.spine, cam.pos), cam.fwd),
       draw: () => drawTorsoSegment(fg, glowF, cam, J, style),
     });
 
-    // Spirit Warrior broad angular shoulder pauldrons
-    if (J.kind === 'spirit') {
+    // Spirit Sub-Agent role-specific shoulder/collar plates (skipped for lean Twin-Blade!)
+    if (J.kind === 'spirit' && J.spiritRole !== 'twinblade') {
       parts.push({
         z: M3.dot(M3.sub(J.lSh, cam.pos), cam.fwd) - 0.03,
-        draw: () => drawPauldron(fg, glowF, cam, J.lSh, J.chestRight, J.chestUp, -1, J.scale, style),
+        draw: () => drawPauldron(fg, glowF, cam, J.lSh, J.chestRight, J.chestUp, -1, J.scale, style, J.spiritRole),
       });
       parts.push({
         z: M3.dot(M3.sub(J.rSh, cam.pos), cam.fwd) - 0.03,
-        draw: () => drawPauldron(fg, glowF, cam, J.rSh, J.chestRight, J.chestUp, 1, J.scale, style),
+        draw: () => drawPauldron(fg, glowF, cam, J.rSh, J.chestRight, J.chestUp, 1, J.scale, style, J.spiritRole),
       });
     }
 
-    // Weapon (depth-sorted cleanly by its grip/center depth relative to torso & arms!)
+    // #1 Shield Vanguard: left-hand mounted 3D obsidian-cyan energy buckler shield!
+    if (J.kind === 'spirit' && J.spiritRole === 'shield' && !J.wpnHidden) {
+      const shCenter = M3.mad(J.lHand, J.fwd, 0.09 * J.scale);
+      parts.push({
+        z: M3.dot(M3.sub(shCenter, cam.pos), cam.fwd) - 0.04,
+        draw: () => drawEnergyShield3D(fg, glowF, cam, J, style),
+      });
+    }
+
+    // #2 Twin-Blade Striker: left-hand curved reverse-grip dagger!
+    if (J.kind === 'spirit' && J.spiritRole === 'twinblade' && !J.wpnHidden && J.lWpnBase) {
+      parts.push({
+        z: M3.dot(M3.sub(J.lWpnMid, cam.pos), cam.fwd),
+        draw: () => drawCurvedDagger3D(fg, glowF, cam, J.lWpnBase, J.lWpnDir, J.lWpnUp, J.lWpnLen, bodyAlpha, style),
+      });
+    }
+
+    // Primary weapon (depth-sorted cleanly by its grip/center depth relative to torso & arms!)
     if (!J.wpnHidden) {
       const wAnchor3 = M3.lerp3(J.wpnBase, J.wpnTip, 0.42);
       parts.push({
@@ -2753,6 +3329,7 @@
 
   const RIG3D = {
     ARCHETYPES,
+    SPIRIT_ROLE_SPECS,
     DEFAULT_POSE,
     actor,
     solve,

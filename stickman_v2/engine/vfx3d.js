@@ -18,6 +18,7 @@ const VFX3D = (() => {
   function lerp(a, b, t) { return a + (b - a) * t; }
   function smooth(a, b, x) { const u = clamp((x - a) / (b - a || 1e-6), 0, 1); return u * u * (3 - 2 * u); }
   function outCubic(u) { const k = 1 - clamp(u, 0, 1); return 1 - k * k * k; }
+  function inCubic(u) { const c = clamp(u, 0, 1); return c * c * c; }
   function outExpo(u) { const c = clamp(u, 0, 1); return c >= 1 ? 1 : 1 - Math.pow(2, -10 * c); }
   function outBack(u) {
     const c = clamp(u, 0, 1);
@@ -1521,6 +1522,310 @@ const VFX3D = (() => {
   }
 
   // ==========================================================================
+  //  6b. VFX3D.spatialSlit(C, cam, pos3, normal3, t, t0, opts)
+  //      Ultra-Snappy 0.28–0.45s Solo Leveling / JJK Vertical-Diagonal
+  //      Dimensional Tear Crack for Instant Mid-Combat Sub-Agent Deployment!
+  // ==========================================================================
+  function spatialSlit(C, cam, pos3, normal3, t, t0, opts) {
+    const o = opts || {};
+    const dur = Math.max(0.08, o.dur ?? 0.42);
+    const dt = t - t0;
+    if (dt < 0 || dt > dur) return;
+
+    const openDur = clamp(o.openDur ?? 0.10, 0.02, dur * 0.45);
+    const closeDur = clamp(o.closeDur ?? 0.14, 0.02, dur * 0.50);
+    const height = Math.max(0.4, o.height ?? 2.8);
+    const width = Math.max(0.12, o.width ?? 0.72);
+    const tilt = o.tilt ?? 0.18;
+    const alpha = clamp(o.alpha ?? 1.0, 0, 1);
+    if (alpha <= 0.01) return;
+
+    const center = toArr(pos3);
+    const ci = getCamInfo(cam);
+    if (camDepth(ci, center) < Z_NEAR) return;
+
+    const seed = o.seed ?? 1;
+    const cyan = parseColor(o.color || '#28e0ff', [40, 224, 255]);
+    const indigo = parseColor(o.innerColor || '#1534b8', [21, 52, 184]);
+    const coreRgb = parseColor(o.coreColor || '#eefcff', [238, 252, 255]);
+
+    // 3-phase snappy lifecycle: 0->openDur (outExpo rip), peak hold, dur-closeDur->dur (inCubic snap shut!)
+    const tCloseStart = Math.max(openDur, dur - closeDur);
+    let hFrac = 1.0;
+    let wFrac = 1.0;
+    let openFlash = 0.0;
+    let closeFlash = 0.0;
+    let holdIntensity = 0.0;
+
+    if (dt < openDur) {
+      const u = dt / openDur;
+      // Vertical tear zips across space instantaneously while horizontal void rips open via outExpo
+      hFrac = lerp(0.52, 1.0, outExpo(Math.min(1, u * 2.2)));
+      wFrac = outExpo(u);
+      openFlash = Math.pow(1 - u, 1.85);
+    } else if (dt < tCloseStart) {
+      hFrac = 1.0;
+      wFrac = 1.0 + 0.045 * Math.sin((dt - openDur) * 48 + seed);
+      holdIntensity = 1.0;
+    } else {
+      const u = clamp((dt - tCloseStart) / Math.max(1e-4, dur - tCloseStart), 0, 1);
+      // Snaps horizontally shut sharply (inCubic), leaving a brief needle flash at pinch!
+      wFrac = Math.max(0, 1 - inCubic(u));
+      hFrac = Math.max(0.15, 1 - Math.pow(u, 2.5) * 0.72);
+      closeFlash = Math.sin(u * Math.PI) * Math.pow(u, 0.55);
+    }
+
+    // Build slit local axes in plane perpendicular to normal3, tilted by `tilt` radians
+    const { U, V } = planeBasis(normal3 || [0, 0, 1]);
+    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+    const axisH = add3(mul3(U, cosT), mul3(V, -sinT)); // Horizontal mouth opening axis
+    const axisV = add3(mul3(U, sinT), mul3(V,  cosT)); // Vertical/diagonal spine axis
+
+    const halfH = height * 0.5 * hFrac;
+    const halfW = width * 0.5 * wFrac;
+    const ptSlit = (h, v) => add3(center, add3(mul3(axisH, h), mul3(axisV, v)));
+
+    const cp = projW(cam, center);
+    if (!Number.isFinite(cp.x) || !Number.isFinite(cp.y) || cp.z <= 0.5) return;
+    const sc = clamp(cp.scale / 62, 0.45, 2.8);
+
+    // Construct sleek diamond-vesica / jagged katana-cut slit mouth (10 segments along spine)
+    const SEGS = 10;
+    const leftLip = new Array(SEGS + 1);
+    const rightLip = new Array(SEGS + 1);
+    const spinePts = new Array(SEGS + 1);
+    for (let k = 0; k <= SEGS; k++) {
+      const s = (k / SEGS) * 2 - 1; // -1 (bottom tip) -> +1 (top tip)
+      const env = Math.max(0, 1 - s * s);
+      // Sharp diamond-vesica pinch toward razor top & bottom needle tips
+      const vesica = Math.pow(env, 1.32);
+      const isEnd = (k === 0 || k === SEGS);
+      const jagL = isEnd ? 1.0 : (1.0 + sHash(seed * 31.3 + k * 7.1) * 0.18);
+      const jagR = isEnd ? 1.0 : (1.0 + sHash(seed * 53.7 + k * 11.3) * 0.18);
+      // Subtle katana-fracture spine wiggle
+      const kink = isEnd ? 0.0 : sHash(seed * 19.1 + k * 5.7) * 0.038 * height * env;
+      const vPos = s * halfH;
+      spinePts[k] = ptSlit(kink, vPos);
+      leftLip[k]  = ptSlit(kink - halfW * vesica * jagL, vPos);
+      rightLip[k] = ptSlit(kink + halfW * vesica * jagR, vPos);
+    }
+
+    const bg = C.bg;
+    const glowB = C.glowB;
+    const glowF = C.glowF;
+
+    // 1. Pitch-Black Obsidian Dimensional Void Tear + Crisp Ink Serrated Edge + Interior Cyan Rune Ticks on C.bg
+    if (bg && wFrac > 0.025) {
+      // Closed diamond-vesica polygon: bottom tip -> right lip -> top tip -> left lip down
+      const voidPts3 = [];
+      for (let k = 0; k <= SEGS; k++) voidPts3.push(rightLip[k]);
+      for (let k = SEGS - 1; k >= 1; k--) voidPts3.push(leftLip[k]);
+      const voidPoly = clipPoly(cam, ci, voidPts3);
+
+      if (voidPoly) {
+        bg.save();
+        const topProj = projW(cam, spinePts[SEGS]);
+        const botProj = projW(cam, spinePts[0]);
+        const spanPx = clamp(Math.hypot(topProj.x - botProj.x, topProj.y - botProj.y) * 0.55, 16, 460);
+        const vg = bg.createRadialGradient(cp.x, cp.y, spanPx * 0.04, cp.x, cp.y, spanPx);
+        vg.addColorStop(0.00, `rgba(1, 3, 10, ${(alpha * 0.97).toFixed(4)})`);
+        vg.addColorStop(0.66, `rgba(4, 10, 28, ${(alpha * 0.96).toFixed(4)})`);
+        vg.addColorStop(0.90, `rgba(12, 32, 82, ${(alpha * 0.94).toFixed(4)})`);
+        vg.addColorStop(1.00, `rgba(26, 78, 148, ${(alpha * 0.88).toFixed(4)})`);
+
+        bg.fillStyle = vg;
+        bg.beginPath();
+        bg.moveTo(voidPoly[0].x, voidPoly[0].y);
+        for (let i = 1; i < voidPoly.length; i++) bg.lineTo(voidPoly[i].x, voidPoly[i].y);
+        bg.closePath();
+        bg.fill();
+
+        // Crisp dark obsidian serrated ink border framing the space cut
+        bg.strokeStyle = `rgba(2, 4, 12, ${(alpha * 0.95).toFixed(4)})`;
+        bg.lineWidth = Math.max(1.4, 2.5 * sc);
+        bg.lineJoin = 'miter';
+        bg.stroke();
+
+        // Delicate geometric cyan rune ticks & dimensional chevrons etched INSIDE the pitch-black void
+        bg.save();
+        bg.clip();
+        bg.strokeStyle = rgba(cyan, alpha * 0.42);
+        bg.lineWidth = Math.max(0.75, 1.05 * sc);
+        for (let r = 1; r <= 5; r++) {
+          const frac = (r / 6) * 2 - 1; // -0.67 .. +0.67
+          const vy = frac * halfH;
+          const tickW = halfW * Math.pow(Math.max(0, 1 - frac * frac), 1.2) * 0.72;
+          if (tickW < 0.03) continue;
+          const sTick = clipSeg(cam, ci, ptSlit(-tickW, vy), ptSlit(tickW, vy));
+          if (sTick) {
+            bg.beginPath();
+            bg.moveTo(sTick[0].x, sTick[0].y);
+            bg.lineTo(sTick[1].x, sTick[1].y);
+            bg.stroke();
+          }
+          // Tiny angled geometric fracture chevron
+          const sDiag = clipSeg(cam, ci, ptSlit(-tickW * 0.45, vy - 0.14), ptSlit(tickW * 0.45, vy + 0.14));
+          if (sDiag) {
+            bg.strokeStyle = rgba(indigo, alpha * 0.65);
+            bg.beginPath();
+            bg.moveTo(sDiag[0].x, sDiag[0].y);
+            bg.lineTo(sDiag[1].x, sDiag[1].y);
+            bg.stroke();
+            bg.strokeStyle = rgba(cyan, alpha * 0.42);
+          }
+        }
+        bg.restore();
+
+        // 2-3 crisp dark fractured space-glass splinters flaking right off the slit edge
+        for (let fl = 0; fl < 3; fl++) {
+          const s0 = seed * 41.7 + fl * 17.3;
+          const sideSign = fl % 2 === 0 ? 1 : -1;
+          const sv = lerp(-0.55, 0.55, hash1(s0 + 1));
+          const drift = lerp(0.08, 0.24, hash1(s0 + 2)) * (0.5 + (dt / dur) * 1.1);
+          const pBase = ptSlit(sideSign * (halfW * (1 - sv * sv) + drift), sv * halfH);
+          const pTip1 = ptSlit(sideSign * (halfW * (1 - sv * sv) + drift + 0.12), sv * halfH + 0.16);
+          const pTip2 = ptSlit(sideSign * (halfW * (1 - sv * sv) + drift + 0.04), sv * halfH - 0.12);
+          const flPoly = clipPoly(cam, ci, [pBase, pTip1, pTip2]);
+          if (flPoly) {
+            bg.fillStyle = `rgba(4, 10, 26, ${(alpha * 0.85 * (1 - dt / dur)).toFixed(4)})`;
+            bg.beginPath();
+            bg.moveTo(flPoly[0].x, flPoly[0].y);
+            for (let k = 1; k < flPoly.length; k++) bg.lineTo(flPoly[k].x, flPoly[k].y);
+            bg.closePath();
+            bg.fill();
+          }
+        }
+        bg.restore();
+      }
+    }
+
+    // 2. Tight Luminous Cyan-Indigo Slit Lip Glow on C.glowB (compact — NO giant bloom blob!)
+    if (glowB) {
+      glowB.save();
+      glowB.globalCompositeOperation = 'lighter';
+      glowB.lineCap = 'round';
+      glowB.lineJoin = 'miter';
+
+      const lipAlpha = alpha * clamp(0.45 + wFrac * 0.55, 0, 1);
+      // Outer indigo-cyan lip rim hugging both torn diamond edges
+      stroke3DPolyline(glowB, cam, ci, leftLip,  clamp(3.2 * sc, 1.4, 5.4), rgba(indigo, lipAlpha * 0.52), false);
+      stroke3DPolyline(glowB, cam, ci, rightLip, clamp(3.2 * sc, 1.4, 5.4), rgba(indigo, lipAlpha * 0.52), false);
+      stroke3DPolyline(glowB, cam, ci, leftLip,  clamp(1.6 * sc, 0.9, 2.8), rgba(cyan, lipAlpha * 0.62), false);
+      stroke3DPolyline(glowB, cam, ci, rightLip, clamp(1.6 * sc, 0.9, 2.8), rgba(cyan, lipAlpha * 0.62), false);
+
+      // Compact pinpoint glow halos strictly at top & bottom needle tips
+      for (const tip3 of [spinePts[0], spinePts[SEGS]]) {
+        if (camDepth(ci, tip3) <= Z_NEAR) continue;
+        const tp = projW(cam, tip3);
+        if (tp.z <= 0.5) continue;
+        const tr = clamp(0.32 * tp.scale, 10, 62);
+        const tg = glowB.createRadialGradient(tp.x, tp.y, 1, tp.x, tp.y, tr);
+        tg.addColorStop(0.0, rgba(coreRgb, alpha * 0.42));
+        tg.addColorStop(0.42, rgba(cyan, alpha * 0.24));
+        tg.addColorStop(1.0, rgba(cyan, 0));
+        glowB.fillStyle = tg;
+        glowB.beginPath();
+        glowB.arc(tp.x, tp.y, tr, 0, TAU);
+        glowB.fill();
+      }
+      glowB.restore();
+    }
+
+    // 3. Razor-Sharp Electric-Cyan Lightning Lips, Horizontal Needle-Tip Sparks & Tear/Snap Flash on C.glowF
+    if (glowF) {
+      const tick = Math.floor(t * 24);
+      glowF.save();
+      glowF.globalCompositeOperation = 'lighter';
+      glowF.lineCap = 'round';
+      glowF.lineJoin = 'miter';
+
+      // Quantized 24fps crackling lightning tracing both left & right lips
+      const crackL = new Array(SEGS + 1);
+      const crackR = new Array(SEGS + 1);
+      for (let k = 0; k <= SEGS; k++) {
+        const isEnd = (k === 0 || k === SEGS);
+        const jitL = isEnd ? 0 : sHash(seed * 71.3 + k * 13.7 + tick * 6.1) * 0.065 * width;
+        const jitR = isEnd ? 0 : sHash(seed * 97.1 + k * 17.9 + tick * 8.3) * 0.065 * width;
+        crackL[k] = add3(leftLip[k],  mul3(axisH, jitL));
+        crackR[k] = add3(rightLip[k], mul3(axisH, jitR));
+      }
+      const cA = alpha * clamp(0.35 + wFrac * 0.65, 0, 1);
+      stroke3DPolyline(glowF, cam, ci, crackL, clamp(1.8 * sc, 0.9, 3.0), rgba(cyan, cA * 0.56), false);
+      stroke3DPolyline(glowF, cam, ci, crackR, clamp(1.8 * sc, 0.9, 3.0), rgba(cyan, cA * 0.56), false);
+      stroke3DPolyline(glowF, cam, ci, crackL, clamp(0.85 * sc, 0.55, 1.5), rgba(coreRgb, cA * 0.78), false);
+      stroke3DPolyline(glowF, cam, ci, crackR, clamp(0.85 * sc, 0.55, 1.5), rgba(coreRgb, cA * 0.78), false);
+
+      // Tiny horizontal cyan energy tear sparks peeling sharply off top/bottom needle tips & flanks!
+      const sparkEnv = holdIntensity > 0 ? 1.0 : clamp(wFrac * 1.15, 0.25, 1.0);
+      const tipSparks = 8;
+      for (let i = 0; i < tipSparks; i++) {
+        const s0 = seed * 113.7 + i * 21.3 + tick * 3.7;
+        const isTip = i < 4;
+        const vFrac = isTip
+          ? (i < 2 ? lerp(0.72, 1.02, hash1(s0 + 1)) : lerp(-1.02, -0.72, hash1(s0 + 1)))
+          : lerp(-0.55, 0.55, hash1(s0 + 1));
+        const sideSign = (i % 2 === 0) ? 1 : -1;
+        const baseOff = halfW * Math.pow(Math.max(0, 1 - Math.min(1, vFrac * vFrac)), 1.3);
+        const sLen = lerp(0.16, 0.44, hash1(s0 + 2)) * (isTip ? 1.15 : 0.85) * sparkEnv;
+        const pStart = ptSlit(sideSign * baseOff, vFrac * halfH);
+        const pEnd = ptSlit(sideSign * (baseOff + sLen), vFrac * halfH + sHash(s0 + 3) * 0.14);
+        const seg = clipSeg(cam, ci, pStart, pEnd);
+        if (!seg) continue;
+
+        glowF.strokeStyle = rgba(cyan, alpha * 0.64 * sparkEnv);
+        glowF.lineWidth = clamp(1.6 * sc, 0.8, 2.8);
+        glowF.beginPath();
+        glowF.moveTo(seg[0].x, seg[0].y);
+        glowF.lineTo(seg[1].x, seg[1].y);
+        glowF.stroke();
+
+        glowF.strokeStyle = rgba(coreRgb, alpha * 0.82 * sparkEnv);
+        glowF.lineWidth = clamp(0.75 * sc, 0.5, 1.3);
+        glowF.beginPath();
+        glowF.moveTo(seg[0].x, seg[0].y);
+        glowF.lineTo(seg[1].x, seg[1].y);
+        glowF.stroke();
+      }
+
+      // Razor Vertical/Diagonal Katana-Tear Flash on Open (0..openDur) & Snap-Shut (closeDur)!
+      const flashMag = Math.max(openFlash, closeFlash);
+      if (flashMag > 0.03) {
+        const ext = lerp(1.05, 1.32, flashMag);
+        const cutSeg = clipSeg(cam, ci, ptSlit(0, -halfH * ext), ptSlit(0, halfH * ext));
+        if (cutSeg) {
+          glowF.strokeStyle = rgba(cyan, alpha * flashMag * 0.65);
+          glowF.lineWidth = clamp((2.4 + flashMag * 3.8) * sc, 1.5, 8.5);
+          glowF.beginPath();
+          glowF.moveTo(cutSeg[0].x, cutSeg[0].y);
+          glowF.lineTo(cutSeg[1].x, cutSeg[1].y);
+          glowF.stroke();
+
+          glowF.strokeStyle = rgba(coreRgb, alpha * flashMag * 0.95);
+          glowF.lineWidth = clamp((1.0 + flashMag * 1.6) * sc, 0.8, 3.6);
+          glowF.beginPath();
+          glowF.moveTo(cutSeg[0].x, cutSeg[0].y);
+          glowF.lineTo(cutSeg[1].x, cutSeg[1].y);
+          glowF.stroke();
+        }
+
+        // Compact crisp horizontal cross-glint right at slit center on snap open / shut
+        const hArm = clamp((0.36 + flashMag * 0.55) * cp.scale, 12, 95);
+        const hW = Math.max(1.2, hArm * 0.055);
+        glowF.fillStyle = rgba(coreRgb, alpha * flashMag * 0.84);
+        glowF.beginPath();
+        glowF.moveTo(cp.x - hArm, cp.y);
+        glowF.lineTo(cp.x, cp.y - hW);
+        glowF.lineTo(cp.x + hArm, cp.y);
+        glowF.lineTo(cp.x, cp.y + hW);
+        glowF.closePath();
+        glowF.fill();
+      }
+
+      glowF.restore();
+    }
+  }
+
+  // ==========================================================================
   //  7. VFX3D.commandTether(C, cam, from3, to3, t, t0, dur, opts)
   //     Thin, Razor-Sharp Jagged Electric Cyan Arcs (Codex stays 100% crisp!)
   // ==========================================================================
@@ -1817,6 +2122,276 @@ const VFX3D = (() => {
       glowB.ellipse(bp.x, bp.y, br, Math.max(10, br * 0.45), 0, 0, TAU);
       glowB.fill();
       glowB.restore();
+    }
+  }
+
+  // ==========================================================================
+  //  8b. VFX3D.railBeam(C, cam, from3, to3, t, t0, dur, opts)
+  //      #4 Lancer's Supersonic Mach-10 Piercing Cyan Rail-Lance Shot!
+  //      Perspective 3D Needle Beam + Dark-Ink Outer Framing Lines + Tight
+  //      Jagged Cyan Helix + 4 Expanding Tilted 3D Sonic Shock-Rings!
+  // ==========================================================================
+  function railBeam(C, cam, from3, to3, t, t0, dur, opts) {
+    const d = Math.max(0.06, dur ?? 0.45);
+    const dt = t - t0;
+    if (dt < 0 || dt > d) return;
+
+    const o = opts || {};
+    const widthMul = clamp(o.width ?? 1.0, 0.35, 3.0);
+    const alpha = clamp(o.alpha ?? 1.0, 0, 1);
+    if (alpha <= 0.01) return;
+
+    const A = toArr(from3);
+    const BFull = toArr(to3);
+    const axis = sub3(BFull, A);
+    const dist = len3(axis);
+    if (dist < 0.05) return;
+
+    const dir = mul3(axis, 1 / dist);
+    const { U, V } = planeBasis(dir);
+    const ci = getCamInfo(cam);
+
+    const cyan = parseColor(o.color || '#28e0ff', [40, 224, 255]);
+    const cobalt = parseColor(o.outerColor || '#1462ff', [20, 98, 255]);
+    const coreRgb = parseColor(o.coreColor || '#f2ffff', [242, 255, 255]);
+    const seed = o.seed ?? 1;
+
+    const u = dt / d;
+    // Dynamic Mach-10 piercing extension over the first 0.07s (~2 frames!)
+    const extU = dt < 0.07 ? clamp(0.18 + 0.82 * outExpo(dt / 0.07), 0.18, 1.0) : 1.0;
+    const B = lerp3(A, BFull, extU);
+    const curLen = dist * extU;
+
+    // Instant punch-in (0..0.05s) -> rapid shrink down to sizzling cyan filament!
+    const punchTime = Math.min(0.05, d * 0.25);
+    let thicknessEnv;
+    if (dt < punchTime) {
+      thicknessEnv = lerp(0.82, 1.18, outExpo(dt / Math.max(1e-4, punchTime)));
+    } else {
+      const shrinkU = clamp((dt - punchTime) / Math.max(1e-4, d - punchTime), 0, 1);
+      thicknessEnv = lerp(1.18, 0.06, Math.pow(shrinkU, 0.82));
+    }
+
+    // Bright piercing intensity holding past mid-life, then sizzling out cleanly
+    const beamA = alpha * Math.pow(clamp(1 - Math.max(0, (u - 0.38) / 0.62), 0, 1), 1.18);
+    if (beamA <= 0.01) return;
+
+    const R = 0.20 * widthMul * thicknessEnv;
+    const glowB = C.glowB;
+    const fg = C.fg;
+    const glowF = C.glowF;
+
+    // Precompute perspective-segmented beam strip vertices (camera-facing ribbon per segment!)
+    const SEGS = 10;
+    const centers = new Array(SEGS + 1);
+    const sides = new Array(SEGS + 1);
+    const radProfile = new Array(SEGS + 1);
+    for (let i = 0; i <= SEGS; i++) {
+      const f = i / SEGS;
+      const p = lerp3(A, B, f);
+      centers[i] = p;
+      const toCam = norm3(sub3(ci.pos, p));
+      const sRaw = cross3(dir, toCam);
+      sides[i] = len3(sRaw) < 0.12 ? ci.right : norm3(sRaw);
+      // Slight muzzle pinch + lethal spearhead needle taper at the advancing supersonic nose!
+      const muzzleTaper = 0.78 + 0.22 * smooth(0.0, 0.08, f);
+      const noseTaper = extU < 0.995 ? (1.0 - Math.pow(smooth(0.76, 1.0, f), 1.6) * 0.85) : (1.0 - Math.pow(smooth(0.88, 1.0, f), 1.8) * 0.38);
+      radProfile[i] = R * muzzleTaper * noseTaper;
+    }
+
+    function drawStrip(ctx, radMul, col, a, additive) {
+      if (!ctx || a <= 0.008) return;
+      ctx.save();
+      if (additive) ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = rgba(col, a);
+      for (let i = 0; i < SEGS; i++) {
+        const r0 = radProfile[i] * radMul;
+        const r1 = radProfile[i + 1] * radMul;
+        const poly = clipPoly(cam, ci, [
+          add3(centers[i],     mul3(sides[i],     -r0)),
+          add3(centers[i],     mul3(sides[i],      r0)),
+          add3(centers[i + 1], mul3(sides[i + 1],  r1)),
+          add3(centers[i + 1], mul3(sides[i + 1], -r1)),
+        ]);
+        if (!poly) continue;
+        ctx.beginPath();
+        ctx.moveTo(poly[0].x, poly[0].y);
+        for (let k = 1; k < poly.length; k++) ctx.lineTo(poly[k].x, poly[k].y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 1. Focused Cobalt-Cyan Outer Energy Sheath on C.glowB (clean optical glow behind ink rails!)
+    drawStrip(glowB, 2.25, cobalt, beamA * 0.30, true);
+    drawStrip(glowB, 1.32, cyan,   beamA * 0.44, true);
+
+    // 2. Sharp Combat Gods Dark-Ink Outer Framing Lines hugging the beam shaft on C.fg
+    if (fg) {
+      fg.save();
+      fg.lineCap = 'round';
+      fg.lineJoin = 'round';
+      const topRail = new Array(SEGS + 1);
+      const botRail = new Array(SEGS + 1);
+      for (let i = 0; i <= SEGS; i++) {
+        const off = Math.max(0.025 * widthMul, radProfile[i] * 1.18);
+        topRail[i] = add3(centers[i], mul3(sides[i],  off));
+        botRail[i] = add3(centers[i], mul3(sides[i], -off));
+      }
+      const midD = Math.max(1.5, camDepth(ci, lerp3(A, B, 0.5)));
+      const scMid = clamp((ci.focal / midD) / 62, 0.45, 2.4);
+      const inkW = clamp((1.2 + thicknessEnv * 2.1) * widthMul * scMid, 1.0, 5.2);
+      const inkCol = `rgba(5, 9, 18, ${(beamA * 0.92).toFixed(4)})`;
+      stroke3DPolyline(fg, cam, ci, topRail, inkW, inkCol, false);
+      stroke3DPolyline(fg, cam, ci, botRail, inkW, inkCol, false);
+
+      // Brief supersonic ink shear barbs whipping off the beam sheath on early frames (u < 0.45)
+      if (u < 0.45) {
+        const barbA = (1 - u / 0.45) * beamA * 0.78;
+        const tickB = Math.floor(t * 24);
+        fg.strokeStyle = `rgba(6, 10, 20, ${barbA.toFixed(4)})`;
+        fg.lineWidth = clamp(1.4 * widthMul * scMid, 0.9, 3.0);
+        for (let bi = 0; bi < 6; bi++) {
+          const s0 = seed * 61.3 + bi * 13.7 + tickB * 5.1;
+          const bf = lerp(0.10, 0.85, hash1(s0 + 1));
+          const sideSign = bi % 2 === 0 ? 1 : -1;
+          const p0 = add3(lerp3(A, B, bf), mul3(sides[Math.min(SEGS, Math.floor(bf * SEGS))], sideSign * R * 1.15));
+          const p1 = add3(
+            add3(p0, mul3(dir, -lerp(0.35, 0.95, hash1(s0 + 2)))),
+            mul3(sides[Math.min(SEGS, Math.floor(bf * SEGS))], sideSign * lerp(0.14, 0.36, hash1(s0 + 3)))
+          );
+          const seg = clipSeg(cam, ci, p0, p1);
+          if (!seg) continue;
+          fg.beginPath();
+          fg.moveTo(seg[0].x, seg[0].y);
+          fg.lineTo(seg[1].x, seg[1].y);
+          fg.stroke();
+        }
+      }
+      fg.restore();
+    }
+
+    // 3. Blazing Icy-White Inner Core + Tightly Coiled Jagged Cyan Lightning Helix on C.glowF
+    if (glowF) {
+      // Razor-bright icy-white piercing inner core strip
+      drawStrip(glowF, 0.56, coreRgb, beamA * 0.90, true);
+
+      glowF.save();
+      glowF.globalCompositeOperation = 'lighter';
+      glowF.lineCap = 'round';
+      glowF.lineJoin = 'miter';
+
+      const midD = Math.max(1.5, camDepth(ci, lerp3(A, B, 0.5)));
+      const scMid = clamp((ci.focal / midD) / 62, 0.45, 2.4);
+
+      // Sizzling razor centerline filament (persists crisply all the way into final fade-out!)
+      const coreSeg = clipSeg(cam, ci, A, B);
+      if (coreSeg) {
+        glowF.strokeStyle = rgba(cyan, beamA * 0.62);
+        glowF.lineWidth = clamp((1.6 + thicknessEnv * 2.8) * widthMul * scMid, 1.1, 6.2);
+        glowF.beginPath();
+        glowF.moveTo(coreSeg[0].x, coreSeg[0].y);
+        glowF.lineTo(coreSeg[1].x, coreSeg[1].y);
+        glowF.stroke();
+
+        glowF.strokeStyle = rgba(coreRgb, beamA * 0.96);
+        glowF.lineWidth = clamp((0.8 + thicknessEnv * 1.35) * widthMul * scMid, 0.7, 3.0);
+        glowF.beginPath();
+        glowF.moveTo(coreSeg[0].x, coreSeg[0].y);
+        glowF.lineTo(coreSeg[1].x, coreSeg[1].y);
+        glowF.stroke();
+      }
+
+      // Thin jagged cyan lightning helix coiling tightly around the supersonic shaft!
+      const hSteps = 26;
+      const tick = Math.floor(t * 24);
+      const helixPts = new Array(hSteps + 1);
+      const turns = clamp(curLen * 0.28, 2.2, 5.5);
+      for (let i = 0; i <= hSteps; i++) {
+        const f = i / hSteps;
+        const env = Math.sin(f * Math.PI); // Locks tightly onto muzzle & tip
+        const ang = f * TAU * turns - dt * 26.0 + seed * 3.1;
+        const jit = 1.0 + 0.34 * sHash(seed * 37.9 + i * 11.3 + tick * 7.1);
+        const hR = (0.14 + R * 1.95) * widthMul * (0.35 + 0.65 * env) * jit;
+        const baseP = lerp3(A, B, f);
+        helixPts[i] = add3(baseP, add3(mul3(U, Math.cos(ang) * hR), mul3(V, Math.sin(ang) * hR)));
+      }
+      stroke3DPolyline(glowF, cam, ci, helixPts, clamp(2.1 * widthMul * scMid, 1.0, 4.0), rgba(cyan, beamA * 0.68), false);
+      stroke3DPolyline(glowF, cam, ci, helixPts, clamp(0.95 * widthMul * scMid, 0.6, 1.8), rgba(coreRgb, beamA * 0.86), false);
+
+      // Sharp Muzzle Ignition Cross-Flare at from3 (dt < 0.14)
+      if (dt < 0.14 && camDepth(ci, A) > Z_NEAR) {
+        const ap = projW(cam, A);
+        if (ap.z > 0.5) {
+          const fu = 1 - dt / 0.14;
+          const mRad = clamp((0.55 + (1 - fu) * 0.75) * widthMul * ap.scale, 14, 130);
+          const mg = glowF.createRadialGradient(ap.x, ap.y, 1, ap.x, ap.y, mRad);
+          mg.addColorStop(0.0, rgba(coreRgb, alpha * fu * 0.86));
+          mg.addColorStop(0.35, rgba(cyan, alpha * fu * 0.52));
+          mg.addColorStop(1.0, rgba(cyan, 0));
+          glowF.fillStyle = mg;
+          glowF.beginPath();
+          glowF.arc(ap.x, ap.y, mRad, 0, TAU);
+          glowF.fill();
+
+          const arm = mRad * 1.5;
+          const cw = Math.max(1.4, mRad * 0.055);
+          glowF.fillStyle = rgba(coreRgb, alpha * fu * 0.90);
+          glowF.beginPath();
+          glowF.moveTo(ap.x - arm, ap.y); glowF.lineTo(ap.x, ap.y - cw);
+          glowF.lineTo(ap.x + arm, ap.y); glowF.lineTo(ap.x, ap.y + cw);
+          glowF.closePath();
+          glowF.fill();
+          glowF.beginPath();
+          glowF.moveTo(ap.x, ap.y - arm * 0.75); glowF.lineTo(ap.x + cw, ap.y);
+          glowF.lineTo(ap.x, ap.y + arm * 0.75); glowF.lineTo(ap.x - cw, ap.y);
+          glowF.closePath();
+          glowF.fill();
+        }
+      }
+
+      // Piercing supersonic spearhead glint at advancing tip B
+      if (camDepth(ci, B) > Z_NEAR && u < 0.55) {
+        const bp = projW(cam, B);
+        if (bp.z > 0.5) {
+          const tf = (1 - u / 0.55) * alpha;
+          const tr = clamp(0.42 * widthMul * bp.scale, 10, 90);
+          const tg = glowF.createRadialGradient(bp.x, bp.y, 1, bp.x, bp.y, tr);
+          tg.addColorStop(0.0, rgba(coreRgb, tf * 0.85));
+          tg.addColorStop(0.40, rgba(cyan, tf * 0.45));
+          tg.addColorStop(1.0, rgba(cyan, 0));
+          glowF.fillStyle = tg;
+          glowF.beginPath();
+          glowF.arc(bp.x, bp.y, tr, 0, TAU);
+          glowF.fill();
+        }
+      }
+
+      glowF.restore();
+    }
+
+    // 4. Four Expanding Tilted 3D Sonic Shock-Rings spaced along the beam axis (Muzzle + Mach Cones!)
+    const ringFracs = [0.04, 0.28, 0.56, 0.84];
+    for (let ri = 0; ri < ringFracs.length; ri++) {
+      const rf = ringFracs[ri];
+      const ringT0 = t0 + rf * 0.055; // Fires sequentially as Mach-10 bolt pierces past!
+      if (t < ringT0) continue;
+      const isMuzzle = ri === 0;
+      const rPos = lerp3(A, BFull, rf);
+      shockRing(C, cam, rPos, dir, t, ringT0, {
+        dur: Math.max(0.18, d * (isMuzzle ? 0.72 : 0.58)),
+        r0: (isMuzzle ? 0.16 : 0.12) * widthMul,
+        r1: (isMuzzle ? 1.55 : lerp(1.32, 0.96, rf)) * widthMul,
+        width: isMuzzle ? 7.5 : 5.2,
+        thickness: isMuzzle ? 0.18 * widthMul : 0.11 * widthMul,
+        color: o.color || '#28e0ff',
+        coreColor: o.coreColor || '#f2ffff',
+        ink: isMuzzle || ri === 2,
+        doubleRing: false,
+        alpha: alpha * (isMuzzle ? 0.82 : 0.64),
+        seed: seed + ri * 17,
+      });
     }
   }
 
@@ -2645,8 +3220,10 @@ const VFX3D = (() => {
     starburstSigil,
     clonePoof,
     spatialPortal,
+    spatialSlit,
     commandTether,
     skyBeam,
+    railBeam,
     recallRibbon,
     impactGraphic,
     speedLines,

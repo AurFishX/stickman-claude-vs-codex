@@ -1,8 +1,8 @@
 // ============================================================================
-//  stickman_v2/engine/choreo_act5.js — ACT V: 90° Bird's-Eye Dive Climax,
-//  Nuclear Vaporization, Explicit Spirit Recall & Clean Smash Title
-//  Shots: S13_star_dive (46–51.5s), S14_cataclysm (51.5–54.5s),
-//         S15_recall (54.5–57.8s), S16_title (57.8–60.0s)
+//  stickman_v2/engine/choreo_act5.js — ACT V (v2): 90° Bird's-Eye Dive Climax,
+//  Nuclear Vaporization, 4-Specialist Explicit Recall & Clean Smash Title
+//  Shots: S11_star_dive (46–51.5s), S12_cataclysm (51.5–54.5s),
+//         S13_recall (54.5–57.8s), S14_title (57.8–60.0s)
 // ============================================================================
 (function (root) {
   'use strict';
@@ -12,6 +12,7 @@
   const ARENA3D = root.ARENA3D;
   const VFX3D = root.VFX3D;
   const POSES3D = root.POSES3D;
+  const RIG3D = root.RIG3D;
 
   // --------------------------------------------------------------------------
   // CLAUDE (Act V: Skyward Rocket -> 90° Starburst Dive -> Solitary Landing!)
@@ -19,9 +20,9 @@
   const claudeFn = POSES3D.makeActor(POSES3D.claudeBase({
     cuts: [46.00, 51.50, 54.50],
   }), [
-    // S13 Skyward Launch -> Apex Starburst -> Vertical Meteor Dive!
-    { t: 46.00, pos: [-9.2,  0.0,  0.40], pose: 'crouch_coil',    facing: 0.0, eyeFlare: 1.00, squash: 0.76 },
-    { t: 46.22, pos: [-6.4,  6.5,  0.25], pose: 'air_leap',       facing: 0.0, eyeFlare: 1.00, e: 'outExpo' },
+    // S11 Skyward Launch (seamless 46.00s handoff from Act IV) -> Apex Starburst -> Vertical Dive!
+    { t: 46.00, pos: [-8.6,  0.0,  0.35], pose: 'crouch_coil',    facing: 0.04, eyeFlare: 1.00, squash: 0.76 },
+    { t: 46.22, pos: [-6.0,  6.5,  0.22], pose: 'air_leap',       facing: 0.0,  eyeFlare: 1.00, e: 'outExpo' },
     { t: 46.95, pos: [ 0.0, 18.8,  0.00], pose: 'star_dive_apex', facing: 0.0, eyeFlare: 1.00, arcY: 2.2, e: 'outCubic' },
     // Hovering at center of colossal 8-point vermilion starburst as 8 clones lock in!
     { t: 49.35, pos: [ 0.0, 18.6,  0.00], pose: 'star_dive_apex', facing: 0.0, eyeFlare: 1.00, e: 'inOutSine' },
@@ -49,8 +50,8 @@
   const codexFn = POSES3D.makeActor(POSES3D.codexBase({
     cuts: [46.00, 51.50, 54.50],
   }), [
-    // S13 Steps to center & thrusts halberd skyward channeling colossal cobalt beam!
-    { t: 46.00, pos: [5.1, 0.0, 0.0], pose: 'command_point',   facing: Math.PI, eyeFlare: 1.00 },
+    // S11 Steps to center & thrusts halberd skyward channeling colossal cobalt beam!
+    { t: 46.00, pos: [5.0, 0.0, 0.0], pose: 'command_point',   facing: Math.PI, eyeFlare: 1.00 },
     { t: 47.40, pos: [0.0, 0.0, 0.0], pose: 'guard_codex',     facing: Math.PI, eyeFlare: 1.00, e: 'inOutCubic' },
     { t: 48.60, pos: [0.0, 0.0, 0.0], pose: 'sky_thrust_beam', facing: Math.PI, eyeFlare: 1.00, e: 'whip' },
     { t: 51.48, pos: [0.0, 0.0, 0.0], pose: 'sky_thrust_beam', facing: Math.PI, eyeFlare: 1.00, e: 'linear' },
@@ -132,39 +133,48 @@
   }
 
   // --------------------------------------------------------------------------
-  // CODEX'S 4 PERSISTENT SPIRIT WARRIORS (Act V: Sky Beam -> Survive -> EXPLICIT RECALL!)
+  // CODEX'S 4 DISTINCT PERSISTENT SPECIALISTS (0.84–0.92x Codex height!)
+  // #1 Shield, #2 Twin-Blade, #3 Breaker, #4 Lancer:
+  // Seamless handoff from Act IV (46.00s) -> 4-Point Diamond Beam Resonance ->
+  // Survive Nuclear Blast Intact -> Sequential Manual Recall into Closing Portal!
   // --------------------------------------------------------------------------
-  const RECALL_PORTAL_POS = [5.6, 2.05, -1.85];
+  const RECALL_PORTAL_POS = [5.6, 1.95, -1.85];
 
   const SPIRIT_ACT5_SPECS = [
-    { id: 'sp1', weapon: 'halberd',    act4Pos: [3.6, 0, -2.7], beamPos: [-2.8, 0, -2.4], standPos: [3.4, 0, -2.6], tRecall: 55.60, seed: 5501 },
-    { id: 'sp2', weapon: 'spear',      act4Pos: [4.7, 0,  2.8], beamPos: [-2.8, 0,  2.4], standPos: [4.5, 0,  2.7], tRecall: 55.95, seed: 5502 },
-    { id: 'sp3', weapon: 'greatsword', act4Pos: [6.9, 0, -3.3], beamPos: [ 2.8, 0, -2.4], standPos: [6.7, 0, -3.1], tRecall: 56.30, seed: 5503 },
-    { id: 'sp4', weapon: 'poleaxe',    act4Pos: [7.7, 0,  2.0], beamPos: [ 2.8, 0,  2.4], standPos: [7.5, 0,  2.1], tRecall: 56.65, seed: 5504 },
+    { id: 'sp1', role: 'shield',    weapon: 'shield',    act4Pos: [3.4, 0, -1.7], beamPos: [-2.6, 0, -2.2], standPos: [3.1, 0, -2.2],
+      act4Pose: 'shield_block',        beamPose: 'shield_block',    standPose: 'shield_block', tRecall: 55.60, seed: 5501 },
+    { id: 'sp2', role: 'twinblade', weapon: 'twinblade', act4Pos: [3.6, 0,  1.8], beamPos: [-2.6, 0,  2.2], standPos: [3.8, 0,  2.4],
+      act4Pose: 'twin_flurry',         beamPose: 'sky_thrust_beam', standPose: 'twin_flurry',  tRecall: 55.95, seed: 5502 },
+    { id: 'sp3', role: 'breaker',   weapon: 'breaker',   act4Pos: [5.8, 0, -3.5], beamPos: [ 2.6, 0, -2.2], standPos: [6.4, 0, -2.6],
+      act4Pose: 'spirit_ready_unison', beamPose: 'sky_thrust_beam', standPose: 'spirit_guard', tRecall: 56.30, seed: 5503 },
+    { id: 'sp4', role: 'lancer',    weapon: 'lancer',    act4Pos: [6.4, 0,  3.6], beamPos: [ 2.6, 0,  2.2], standPos: [7.1, 0,  2.0],
+      act4Pose: 'lancer_snipe',        beamPose: 'sky_thrust_beam', standPose: 'lancer_snipe', tRecall: 56.65, seed: 5504 },
   ];
 
   const SPIRIT_ACT5_ACTORS = SPIRIT_ACT5_SPECS.map((sp, idx) => {
     const faceBeam = POSES3D.facingBetween(sp.beamPos, [0, 0, 0]);
+    // Deliberately omit `scale` on keys so POSES3D.makeActor preserves exact 0.84–0.92x Codex scaling!
     const fn = POSES3D.makeActor(POSES3D.spiritBase(idx, sp.weapon, { cuts: [46.00, 51.50, 54.50] }), [
-      // S13 Move cleanly into diamond formation around Codex & thrust weapons skyward!
-      { t: 46.00, pos: sp.act4Pos,  pose: 'spirit_ready_unison', facing: Math.PI, alpha: 1.0, scale: 1.0 },
-      { t: 47.45, pos: sp.beamPos,  pose: 'spirit_guard',        facing: faceBeam, alpha: 1.0, scale: 1.0, e: 'inOutCubic' },
-      { t: 48.60, pos: sp.beamPos,  pose: 'sky_thrust_beam',     facing: faceBeam, alpha: 1.0, scale: 1.0, e: 'whip' },
-      { t: 51.48, pos: sp.beamPos,  pose: 'sky_thrust_beam',     facing: faceBeam, alpha: 1.0, scale: 1.0, e: 'linear' },
+      // S11 Seamless handoff from Act IV -> 4-Point Diamond Resonance around Codex!
+      // (#1 Shield holds forward barrier stance; #2/#3/#4 channel skyward beam resonance!)
+      { t: 46.00, pos: sp.act4Pos,  pose: sp.act4Pose,  facing: Math.PI,  alpha: 1.0 },
+      { t: 47.45, pos: sp.beamPos,  pose: sp.standPose, facing: faceBeam, alpha: 1.0, e: 'inOutCubic' },
+      { t: 48.60, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, eyeFlare: 1.0, e: 'whip' },
+      { t: 51.48, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, eyeFlare: 1.0, e: 'linear' },
 
-      // S14 Survive nuclear shockwave intact -> reform around Codex right-of-center!
-      { t: 51.50, pos: sp.beamPos,  pose: 'sky_thrust_beam',     facing: faceBeam, alpha: 1.0, scale: 1.0, cut: true },
-      { t: 51.80, pos: sp.beamPos,  pose: 'sky_thrust_beam',     facing: faceBeam, alpha: 1.0, scale: 1.0, squash: 0.85, e: 'snap' },
-      { t: 53.05, pos: sp.standPos, pose: 'spirit_guard',        facing: Math.PI,  alpha: 1.0, scale: 1.0, e: 'outExpo' },
-      { t: 54.48, pos: sp.standPos, pose: 'spirit_guard',        facing: Math.PI,  alpha: 1.0, scale: 1.0, e: 'linear' },
+      // S12 Survive nuclear shockwave completely intact -> reform cleanly around taller Codex!
+      { t: 51.50, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, cut: true },
+      { t: 51.80, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, squash: 0.85, e: 'snap' },
+      { t: 53.05, pos: sp.standPos, pose: sp.standPose, facing: Math.PI,  alpha: 1.0, e: 'outExpo' },
+      { t: 54.48, pos: sp.standPos, pose: sp.standPose, facing: Math.PI,  alpha: 1.0, e: 'linear' },
 
-      // S15 Standing solidly STILL ALIVE until Codex explicitly recalls each one via helical cyan ribbon!
-      { t: 54.50, pos: sp.standPos, pose: 'spirit_guard',         facing: Math.PI, alpha: 1.0, recallFade: 0.0, scale: 1.0 },
-      { t: sp.tRecall - 0.15, pos: sp.standPos, pose: 'spirit_guard', facing: Math.PI, alpha: 1.0, recallFade: 0.0, scale: 1.0 },
-      { t: sp.tRecall,        pos: sp.standPos, pose: 'spirit_salute_recall', facing: Math.PI, alpha: 1.0, recallFade: 0.0, scale: 1.0, e: 'outCubic' },
-      // Smoothly dematerializes into cyan-ink helical ribbon pulled straight into Codex's closing portal!
+      // S13 Standing solidly STILL ALIVE until Codex explicitly recalls #1 -> #2 -> #3 -> #4!
+      { t: 54.50, pos: sp.standPos, pose: sp.standPose, facing: Math.PI, alpha: 1.0, recallFade: 0.0 },
+      { t: sp.tRecall - 0.15, pos: sp.standPos, pose: sp.standPose, facing: Math.PI, alpha: 1.0, recallFade: 0.0 },
+      { t: sp.tRecall,        pos: sp.standPos, pose: 'spirit_salute_recall', facing: Math.PI, alpha: 1.0, recallFade: 0.0, e: 'outCubic' },
+      // Smoothly dematerializes into 3D helical cyan-ink ribbon pulled straight into Codex's closing portal!
       { t: sp.tRecall + 0.58, pos: M3.lerp3(sp.standPos, RECALL_PORTAL_POS, 0.25),
-        pose: 'spirit_salute_recall', facing: Math.PI, alpha: 0.0, recallFade: 1.0, scale: 0.90, e: 'inCubic' },
+        pose: 'spirit_salute_recall', facing: Math.PI, alpha: 0.0, recallFade: 1.0, e: 'inCubic' },
     ]);
     return { id: sp.id, spec: sp, fn };
   });
@@ -322,6 +332,18 @@
       VFX3D.shockRing(C, cam, [0.0, ringY, 0.0], [0, 1, 0], t, ringT0, {
         color: '#38e8ff', r0: 2.2, r1: 6.4, dur: 0.42, width: 10,
       });
+      // 4-Point Diamond Resonance Links from #1 Shield/#2 Twin-Blade/#3 Breaker/#4 Lancer into Codex's central beam!
+      if (t <= 51.55 && VFX3D && VFX3D.commandTether) {
+        const beamHub = [0.0, 1.85, 0.0];
+        for (let i = 0; i < SPIRIT_ACT5_ACTORS.length; i++) {
+          const spSt = SPIRIT_ACT5_ACTORS[i].fn(at);
+          const spJ = RIG3D && RIG3D.solve ? RIG3D.solve(spSt) : null;
+          const spFrom = spJ && spJ.chest ? spJ.chest : [spSt.pos[0], 1.45, spSt.pos[2]];
+          VFX3D.commandTether(C, cam, spFrom, beamHub, t, 48.60, 2.95, {
+            color: '#28e0ff', coreColor: '#ffffff', width: 1.05, jitter: 0.24, alpha: 0.85, seed: 4860 + i * 13,
+          });
+        }
+      }
       fx.glowGain += 0.16 * M3.win(t, 48.60, 52.05, 0.30, 0.20);
     }
 
@@ -411,11 +433,13 @@
         });
       }
 
-      // 4 Sequential Helical Cyan-Ink Recall Ribbons (55.60, 55.95, 56.30, 56.65)!
+      // 4 Sequential Helical Cyan-Ink Recall Ribbons (#1 Shield -> #2 Twin-Blade -> #3 Breaker -> #4 Lancer)!
       for (let i = 0; i < SPIRIT_ACT5_SPECS.length; i++) {
         const sp = SPIRIT_ACT5_SPECS[i];
         if (t >= sp.tRecall && t < sp.tRecall + 0.92) {
-          const fromPos = [sp.standPos[0], 1.85, sp.standPos[2]];
+          const spSt = SPIRIT_ACT5_ACTORS[i].fn(at);
+          const spJ = RIG3D && RIG3D.solve ? RIG3D.solve(spSt) : null;
+          const fromPos = spJ && spJ.chest ? spJ.chest : [sp.standPos[0], 1.48, sp.standPos[2]];
           VFX3D.recallRibbon(C, cam, fromPos, RECALL_PORTAL_POS, t, sp.tRecall, 0.85, {
             turns: 2.5,
             amp: 1.25,

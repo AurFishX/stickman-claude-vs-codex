@@ -184,7 +184,7 @@ function razorClang(rng, strength, big) {
 }
 
 const IMPACT_TYPES = [
-  'clash', 'clash_big', 'kick_hit', 'punch_crunch', 'crater_slam',
+  'clash', 'clash_big', 'shield_clang', 'rail_shot', 'kick_hit', 'punch_crunch', 'crater_slam',
   'spatial_blast', 'impact_heavy', 'palm_slam', 'impact_nuclear',
 ];
 
@@ -993,6 +993,153 @@ const SFX = {
     const hush = bandNoise(rng, dur, { color: 'pink', f: (u) => lerp(900, 260, u), q: 0.7, env: (u) => 0.15 * Math.pow(1 - u, 2.2) });
     return stem([{ sig: hush }], null, true); // intentionally whisper-quiet, no peakNorm!
   },
+
+  // 41. v2: Ultra-snappy 0.32s razor dimensional zipper tear (Codex tactical slit!)
+  slit_open(rng, ev, ctx) {
+    const dur = 0.32;
+    const pan = [0.42, -0.35, 0.58, 0.68][ctx.occ % 4];
+    // 1. Crisp surgical sub-punch (tight space-split thump, zero mud!)
+    const sub = tone(0.14, {
+      f: (u, t) => 44 + 108 * expd(t, 0.014),
+      harm: [[1, 1.0], [2, 0.25]],
+      env: (u, t) => att(t, 0.0008) * expd(t, 0.032),
+    });
+    // 2. Rising metallic glass/plasma zipper chirp (surgical 0.24s tear!)
+    const chirp = fmTone(0.26, {
+      fc: (u) => 360 * Math.pow(12.5, Math.pow(u, 0.85)),
+      fm: (u) => lerp(145, 640, u),
+      idx: (u) => lerp(6.2, 1.6, u),
+      env: (u, t) => att(t, 0.002) * Math.pow(1 - u, 0.85) * (1 - smooth((u - 0.82) / 0.18)),
+    });
+    const zip = bandNoise(rng, dur, {
+      f: (u) => 950 + 8200 * Math.pow(u, 0.75),
+      q: 3.4,
+      env: (u, t) => att(t, 0.003) * Math.sin(Math.PI * Math.pow(u, 0.65)) * (1 - smooth((u - 0.85) / 0.15)),
+    });
+    // 3. Crackling cyan static snap + razor glassy space-ping
+    const snap = highNoise(rng, 0.028, { f: () => 5600, env: (u, t) => expd(t, 0.0032) });
+    const staticGrains = grains(rng, dur, {
+      rate: (u) => 1600 * (1 - 0.75 * u),
+      env: (u) => Math.pow(1 - u, 0.9),
+      fLo: 3600, fHi: 12000, len: [0.0005, 0.0022],
+    });
+    const glass = I.metal(rng, {
+      freqs: [2217, 3322, 4978, 7040].map((f) => f * rng.range(0.98, 1.02)),
+      amps: [0.85, 0.75, 0.55, 0.35],
+      decays: [0.09, 0.07, 0.05, 0.035],
+      dur: 0.34, twin: 0.0035, attack: 0.0003,
+    });
+    return stem([
+      { sig: sub, gain: 0.95, pan: pan * 0.65 },
+      { sig: panSweep(chirp, pan * 0.4, clamp(pan * 1.15, -0.92, 0.92)), gain: 0.92 },
+      { sig: panSweep(zip, pan * 0.5, pan), gain: 0.95 },
+      { sig: snap, gain: 0.95, pan },
+      { sig: staticGrains, gain: 0.85, pan },
+      { sig: glass, dt: 0.015, gain: 0.62, pan },
+    ]);
+  },
+
+  // 42. v2: Heavy resonant titanium/hex-energy buckler parry CLANG (#1 Shield Vanguard!)
+  shield_clang(rng, ev, ctx) {
+    const pan = [0.14, -0.18, 0.22, -0.10][ctx.occ % 4];
+    // 1. Punchy forged low-mid titanium slab impact + guard-shock sub
+    const sub = tone(0.68, {
+      f: (u, t) => 38 + 68 * expd(t, 0.042),
+      harm: [[1, 1.0], [2, 0.32]],
+      env: (u, t) => att(t, 0.001) * expd(t, 0.19),
+    });
+    const slab = tone(0.24, {
+      f: (u, t) => 195 + 150 * expd(t, 0.012),
+      harm: [[1, 1.0], [1.62, 0.65], [2.41, 0.40]],
+      env: (u, t) => att(t, 0.0006) * expd(t, 0.055),
+    });
+    for (let i = 0; i < slab.length; i++) slab[i] = Math.tanh(2.1 * slab[i]);
+
+    // 2. Heavy titanium gong-plate modal bank (broader & deeper than thin sword clash!)
+    const base = rng.range(520, 610);
+    const ratios = [1, 1.48, 2.09, 2.74, 3.41, 4.18, 5.12, 6.24];
+    const plate = I.metal(rng, {
+      freqs: ratios.map((r) => base * r * rng.range(0.985, 1.015)),
+      amps: ratios.map((_, k) => 1.0 / (1 + 0.22 * k)),
+      decays: ratios.map((_, k) => 0.44 * Math.pow(0.76, k)),
+      dur: 1.35, twin: 0.0055, attack: 0.0002,
+    });
+    // 3. Hex-energy crystalline shield shimmer + razor steel edge ring
+    const hexRing = I.metal(rng, {
+      freqs: [1760, 2637, 3520, 5274, 7040].map((f) => f * rng.range(0.99, 1.01)),
+      amps: [0.85, 0.72, 0.60, 0.38, 0.22],
+      decays: [0.34, 0.28, 0.22, 0.15, 0.10],
+      dur: 1.15, twin: 0.004, attack: 0.0004,
+    });
+    const tick = bandNoise(rng, 0.03, { f: () => 4100, q: 0.6, env: (u, t) => expd(t, 0.0028) });
+    const sparks = grains(rng, 0.36, { rate: (u) => 620 * (1 - u), env: (u) => 1 - u, fLo: 4200, fHi: 11800, len: [0.0006, 0.0024] });
+    const bodyMix = mixMono([plate, 1.0], [hexRing, 0.65], [tick, 1.5]);
+    for (let i = 0; i < bodyMix.length; i++) bodyMix[i] = Math.tanh(1.45 * bodyMix[i]);
+    return stem([
+      { sig: bodyMix, gain: 1.0, pan },
+      { sig: arenaReflections(bodyMix), gain: 0.42 },
+      { sig: slab, gain: 0.85, pan: pan * 0.6 },
+      { sig: sub, gain: 0.92, pan: pan * 0.4 },
+      { sig: I.taiko(rng, { f0: 62, vel: 0.95, decay: 0.26, slap: 0.75 }), gain: 0.52, pan: pan * 0.5 },
+      { sig: sparks, gain: 0.55, pan },
+    ]);
+  },
+
+  // 43. v2: Supersonic rail-lance electromagnetic sonic crack (#4 Lancer!)
+  rail_shot(rng, ev, ctx) {
+    const pre = 0.06; // 0.06s hyper-fast capacitor pitch-up chirp!
+    const pStart = ctx.occ % 2 === 0 ? 0.85 : 0.78;
+    const pEnd = ctx.occ % 2 === 0 ? -0.88 : -0.82;
+    // Phase 1 (0 -> 0.06s): Blistering electromagnetic capacitor chirp
+    const cap = fmTone(pre, {
+      fc: (u) => 340 * Math.pow(17.5, Math.pow(u, 1.15)),
+      fm: (u) => 180 + 950 * u,
+      idx: (u) => 1.4 + 5.6 * u * u,
+      env: (u) => Math.pow(u, 1.25),
+    });
+    const capSpark = grains(rng, pre, { rate: (u) => 1800 * u + 400, env: (u) => 0.4 + 0.6 * u, fLo: 3600, fHi: 12000, len: [0.0005, 0.0018] });
+
+    // Phase 2 (t = 0.06s): Blinding transient Mach-boom whip crack!
+    const crack = mixMono(
+      [bandNoise(rng, 0.045, { f: () => 4400, q: 0.5, env: (u, t) => expd(t, 0.0038) }), 1.8],
+      [highNoise(rng, 0.03, { f: () => 6400, env: (u, t) => expd(t, 0.0028) }), 1.4],
+    );
+    for (let i = 0; i < crack.length; i++) crack[i] = Math.tanh(2.5 * crack[i]);
+
+    const machBoom = tone(0.62, {
+      f: (u, t) => 35 + 145 * expd(t, 0.024),
+      harm: [[1, 1.0], [2, 0.34], [3, 0.12]],
+      env: (u, t) => att(t, 0.0008) * expd(t, 0.16),
+    });
+    const lanceZip = fmTone(0.36, {
+      fc: (u, t) => 420 + 5200 * expd(t, 0.022),
+      fm: (u, t) => 210 + 900 * expd(t, 0.03),
+      idx: (u, t) => 7.2 * expd(t, 0.065) + 0.9,
+      env: (u, t) => att(t, 0.0008) * expd(t, 0.09),
+    });
+    const blastL = lowNoise(rng, 0.65, { f: (u, t) => 260 + 11500 * expd(t, 0.095), q: 0.7, env: (u, t) => att(t, 0.001) * expd(t, 0.14) });
+    const blastR = lowNoise(rng, 0.65, { f: (u, t) => 290 + 11200 * expd(t, 0.095), q: 0.7, env: (u, t) => att(t, 0.001) * expd(t, 0.14) });
+
+    // Phase 3: Icy metallic rail-barrel resonance tail + ozone crackle
+    const icyTail = I.metal(rng, {
+      freqs: [1175, 1980, 3140, 4890, 7250].map((f) => f * rng.range(0.985, 1.015)),
+      amps: [0.85, 0.72, 0.58, 0.38, 0.24],
+      decays: [0.34, 0.28, 0.22, 0.15, 0.10],
+      dur: 0.95, twin: 0.0038, attack: 0.0005,
+    });
+    const ozone = grains(rng, 0.45, { rate: (u) => 950 * Math.pow(1 - u, 1.5), env: (u) => 1 - u, fLo: 4200, fHi: 12000, len: [0.0005, 0.0024] });
+
+    return stem([
+      { sig: cap, gain: 0.78, pan: pStart },
+      { sig: capSpark, gain: 0.62, pan: pStart },
+      { sig: crack, dt: pre, gain: 1.05, pan: 0 },
+      { sig: machBoom, dt: pre, gain: 1.02, pan: pStart * 0.25 },
+      { sig: panSweep(lanceZip, pStart, pEnd), dt: pre, gain: 0.96 },
+      { sig: { L: blastL, R: blastR }, dt: pre, gain: 0.86 },
+      { sig: panSweep(icyTail, pStart * 0.6, pEnd * 0.6), dt: pre + 0.006, gain: 0.54 },
+      { sig: panSweep(ozone, pStart * 0.5, pEnd * 0.7), dt: pre + 0.01, gain: 0.58 },
+    ]);
+  },
 };
 
 // ============================================================================
@@ -1001,7 +1148,8 @@ const SFX = {
 const LEVEL = {
   wind_amb: 0.36, sub_swell: 0.58, cut_snap: 0.65, sword_draw: 0.78, eye_flare: 0.60,
   electric_seal: 0.66, drum_fill: 0.58, sonic_dash: 0.78, whoosh: 0.60, whoosh_heavy: 0.72,
-  clash: 0.84, clash_big: 0.98, skid: 0.42, kick_hit: 0.92, punch_crunch: 0.96,
+  clash: 0.84, clash_big: 0.98, shield_clang: 1.02, slit_open: 0.92, rail_shot: 1.06,
+  skid: 0.42, kick_hit: 0.92, punch_crunch: 0.96,
   crater_slam: 1.00, debris_rise: 0.56, rock_kick: 0.66, electric_charge: 0.72, spatial_blast: 1.00,
   blade_brake: 0.68, star_chime: 0.70, riser: 0.62, clone_pop: 0.68, clone_poof: 0.72,
   impact_heavy: 1.00, palm_slam: 0.96, portal_tear: 0.78, summon_step: 0.74, command_zap: 0.82,
@@ -1012,7 +1160,8 @@ const LEVEL = {
 const SEND = {
   wind_amb: 0.18, sub_swell: 0.10, cut_snap: 0.12, sword_draw: 0.34, eye_flare: 0.45,
   electric_seal: 0.35, drum_fill: 0.22, sonic_dash: 0.24, whoosh: 0.18, whoosh_heavy: 0.22,
-  clash: 0.32, clash_big: 0.42, skid: 0.16, kick_hit: 0.22, punch_crunch: 0.24,
+  clash: 0.32, clash_big: 0.42, shield_clang: 0.44, slit_open: 0.28, rail_shot: 0.42,
+  skid: 0.16, kick_hit: 0.22, punch_crunch: 0.24,
   crater_slam: 0.42, debris_rise: 0.28, rock_kick: 0.20, electric_charge: 0.25, spatial_blast: 0.45,
   blade_brake: 0.24, star_chime: 0.52, riser: 0.25, clone_pop: 0.26, clone_poof: 0.42,
   impact_heavy: 0.44, palm_slam: 0.38, portal_tear: 0.48, summon_step: 0.38, command_zap: 0.38,
@@ -1024,6 +1173,7 @@ const SEND = {
 // High-mid presence polish (+dB @ 3.5 kHz) so metal, zaps, cracks & poofs slice above the 140 BPM drums
 const PRESENCE = {
   sword_draw: 3.5, eye_flare: 2.5, electric_seal: 3.0, clash: 4.0, clash_big: 3.5,
+  shield_clang: 3.5, slit_open: 4.0, rail_shot: 4.2,
   kick_hit: 2.5, punch_crunch: 3.5, blade_brake: 3.0, star_chime: 2.5, clone_pop: 3.0,
   clone_poof: 4.5, command_zap: 4.0, armor_lock: 3.5, recall_swoosh: 4.0, portal_shut: 3.5, title_slash: 4.0,
 };
