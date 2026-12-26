@@ -14,9 +14,21 @@ const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 const flag = (k) => argv.includes(k);
 
+function resolveSafeMp4Path(p) {
+  if (flag('--overwrite') || !fs.existsSync(p)) return p;
+  const dir = path.dirname(p);
+  const ext = path.extname(p) || '.mp4';
+  const base = path.basename(p, ext).replace(/_v\d+$/, '');
+  let n = 1;
+  while (fs.existsSync(path.join(dir, `${base}_v${n}${ext}`))) n++;
+  const next = path.join(dir, `${base}_v${n}${ext}`);
+  console.log(`  [no-overwrite] ${path.basename(p)} exists -> writing to ${path.basename(next)}`);
+  return next;
+}
+
 const OUT = path.resolve(arg('--out', path.join(ROOT, 'out_stickman/frames')));
 const AUDIO = path.resolve(arg('--audio', path.join(ROOT, 'out_stickman/audio.wav')));
-const DST = path.resolve(arg('--mp4', path.join(ROOT, 'Claude_Code_vs_Codex_stickman.mp4')));
+const DST = resolveSafeMp4Path(path.resolve(arg('--mp4', path.join(ROOT, 'Claude_Code_vs_Codex_stickman.mp4'))));
 const WORKERS = +arg('--workers', 6);
 const TOTAL = Math.round(CUES.DURATION * CUES.FPS);
 
