@@ -816,6 +816,12 @@
           drift: [0.06, 0.10, 0.0], anchor3: [6.25, 2.20, 1.65], seed: 2923,
         });
       }
+      if (t >= 30.52 && t <= 31.24) {
+        VFX3D.skillCallout(C, cam, [-4.15, 2.75, 0.35], t, 30.52, {
+          label: 'Agent', suffix: '()', style: 'claude', dur: 0.68, outDur: 0.18, size: 29,
+          drift: [0.20, 0.18, 0.0], seed: 3052,
+        });
+      }
     }
 
     const focusScreenPt = CAM3D.project(cam, focusWorld);

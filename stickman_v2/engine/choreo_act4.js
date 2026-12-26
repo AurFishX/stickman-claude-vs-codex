@@ -731,6 +731,14 @@
       });
     }
 
+    // Diegetic 3D Skill Callout: Lightweight Claude emergency decoy Agent() flash escaping 4-role pincer!
+    if (VFX3D.skillCallout && t >= 38.36 && t <= 39.02) {
+      VFX3D.skillCallout(C, cam, [-6.65, 3.75, 0.15], t, 38.36, {
+        label: 'Agent', suffix: '()', style: 'claude', dur: 0.62, outDur: 0.18, size: 29,
+        drift: [-0.24, 0.20, 0.0], seed: 3836,
+      });
+    }
+
     const focusScreenPt = CAM3D.project(cam, focusWorld);
     return { cam, env, focusScreenPt };
   }

@@ -687,12 +687,20 @@
       });
     }
 
-    // Diegetic 3D Skill Callout: Mid-air Codex spawn_agent() for #2 Twin-Blade!
-    if (VFX3D.skillCallout && t >= 13.43 && t <= 14.35) {
-      VFX3D.skillCallout(C, cam, [4.85, 8.65, 0.25], t, 13.43, {
-        label: 'spawn_agent', suffix: '()', style: 'codex', dur: 0.90, size: 30,
-        drift: [0.10, 0.14, 0.0], anchor3: [2.85, 6.65, 0.25], seed: 1343,
-      });
+    // Diegetic 3D Skill Callouts: Mid-air Codex spawn_agent() (#2 Twin-Blade) + lightweight Claude aerial wave Agent()!
+    if (VFX3D.skillCallout) {
+      if (t >= 13.43 && t <= 14.35) {
+        VFX3D.skillCallout(C, cam, [4.85, 8.65, 0.25], t, 13.43, {
+          label: 'spawn_agent', suffix: '()', style: 'codex', dur: 0.90, size: 30,
+          drift: [0.10, 0.14, 0.0], anchor3: [2.85, 6.65, 0.25], seed: 1343,
+        });
+      }
+      if (t >= 16.02 && t <= 16.70) {
+        VFX3D.skillCallout(C, cam, [-4.15, 11.55, -0.60], t, 16.02, {
+          label: 'Agent', suffix: '()', style: 'claude', dur: 0.66, outDur: 0.18, size: 29,
+          drift: [0.18, 0.25, 0.0], seed: 1602,
+        });
+      }
     }
 
     const focusScreenPt = CAM3D.project(cam, focusWorld);
