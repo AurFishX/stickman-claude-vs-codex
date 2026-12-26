@@ -79,8 +79,9 @@
   ]);
 
   // --------------------------------------------------------------------------
-  // 8 RADIAL STARBURST VERMILION SHADOW CLONES (S13 Meteor Dive -> S14 Vaporization!)
-  // Staggered 3D plunging V-cone / meteor dome (NEVER a flat horizontal row!)
+  // 8 RADIAL STARBURST PHANTOM-ASSASSIN CLONES (S11 Meteor Dive -> S12 Vaporization!)
+  // Living poised predators with per-clone phase stagger, mid-plunge blade torsion,
+  // and staggered 3D plunging V-cone / meteor dome (NEVER copy-pasted statues!)
   // --------------------------------------------------------------------------
   const CLIMAX_CLONES = [];
   const CONE_Y_PRE  = [4.1, 6.6, 4.9, 7.4, 4.4, 6.9, 5.3, 7.8];
@@ -91,34 +92,50 @@
   for (let k = 0; k < 8; k++) {
     const ang = (k / 8) * Math.PI * 2 + Math.PI / 8;
     const tPop = k < 4 ? 47.20 + k * 0.05 : 47.45 + (k - 4) * 0.05;
+    const stagger = (k % 4) * 0.075; // Organic predator lock-on phase stagger across the 8 clones
     const isOuterTier = k % 2 === 1;
+    const rPop  = isOuterTier ? 4.4 : 3.4;
     const rApex = isOuterTier ? 5.6 : 4.4;
     const yApex = isOuterTier ? 19.6 : 17.8;
     const rMid  = isOuterTier ? 4.8 : 3.4;
     const yMid  = isOuterTier ? 11.4 : 8.8;
+    const rTors = M3.lerp(rMid, CONE_R_PRE[k], 0.55);
+    const yTors = M3.lerp(yMid, CONE_Y_PRE[k], 0.52);
     const rPre  = CONE_R_PRE[k];
     const yPre  = CONE_Y_PRE[k];
     const rHit  = CONE_R_HIT[k];
     const yHit  = CONE_Y_HIT[k];
     const rBlow = isOuterTier ? 10.2 : 8.4; // Blown radially outward during 52.08–52.75 slow-mo vaporization!
-    const apexPos = [Math.cos(ang) * rApex, yApex, Math.sin(ang) * rApex];
+    const popPos  = [Math.cos(ang) * rPop,  yApex - 0.65, Math.sin(ang) * rPop];
+    const apexPos = [Math.cos(ang) * rApex, yApex,        Math.sin(ang) * rApex];
+    const hoverPos = [Math.cos(ang + 0.06) * (rApex + 0.25), yApex + (isOuterTier ? 0.42 : -0.28), Math.sin(ang + 0.06) * (rApex + 0.25)];
     const diveMid = [Math.cos(ang) * rMid,  yMid,  Math.sin(ang) * rMid];
+    const torsPos = [Math.cos(ang) * rTors, yTors, Math.sin(ang) * rTors];
     const prePos  = [Math.cos(ang) * rPre,  yPre,  Math.sin(ang) * rPre];
     const hitPos  = [Math.cos(ang) * rHit,  yHit,  Math.sin(ang) * rHit];
     const blowPos = [Math.cos(ang) * rBlow, 5.4 + (k % 3) * 1.15, Math.sin(ang) * rBlow];
     const face = POSES3D.facingBetween(apexPos, [0, 0, 0]);
 
     const fn = POSES3D.makeActor(POSES3D.cloneBase('star_' + k, { cuts: [tPop, 51.50] }), [
-      { t: tPop - 0.02, pos: apexPos, pose: 'star_dive_apex', facing: face, alpha: 0.0, dissolve: 0 },
-      { t: tPop,        pos: apexPos, pose: 'star_dive_apex', facing: face, alpha: 0.94, dissolve: 0, cut: true },
-      { t: 49.35,       pos: apexPos, pose: 'star_dive_apex', facing: face, alpha: 0.96, dissolve: 0, e: 'inOutSine' },
-      { t: 50.60,       pos: diveMid, pose: 'air_dive_slash', facing: face, alpha: 0.98, dissolve: 0, e: 'inQuad' },
-      { t: 51.40,       pos: prePos,  pose: 'air_dive_slash', facing: face, alpha: 1.00, dissolve: 0, e: 'inExpo' },
-      // S14 Wide Cut (51.50): Plunging organic 3D meteor cone converging on real Claude -> 51.80 impact -> 0.28x slow-mo vaporization!
-      { t: 51.50,       pos: prePos,  pose: 'air_dive_slash', facing: face, alpha: 1.00, dissolve: 0, cut: true },
-      { t: 51.80,       pos: hitPos,  pose: 'slash_down',     facing: face, alpha: 1.00, dissolve: 0.0, e: 'slam' },
-      { t: 51.98,       pos: M3.lerp3(hitPos, blowPos, 0.55), pose: 'knockback_tumble', facing: face, alpha: 0.92, dissolve: 0.38, e: 'outExpo' },
-      { t: 52.22,       pos: blowPos, pose: 'knockback_tumble', facing: face, alpha: 0.00, dissolve: 1.00, e: 'outQuad' },
+      { t: tPop - 0.02,      pos: popPos,   pose: 'air_flip',       facing: face, alpha: 0.0,  dissolve: 0, squash: 0.76 },
+      // Explosive tucked phantom pop out of the vermilion starburst ring!
+      { t: tPop,             pos: popPos,   pose: 'air_flip',       facing: face, alpha: 0.94, dissolve: 0, squash: 0.76, eyeFlare: 1.0, cut: true },
+      // +0.24s Snaps cleanly into coiled hunter windup_slash!
+      { t: tPop + 0.24,      pos: apexPos,  pose: 'windup_slash',   facing: face, alpha: 0.96, dissolve: 0, squash: 0.92, eyeFlare: 1.0, e: 'outBack' },
+      // Per-clone staggered predatory hover tension (8 living hunters, NOT identical frozen statues!)
+      { t: 48.35 + stagger,  pos: hoverPos, pose: isOuterTier ? 'windup_slash' : 'crouch_coil', facing: face + (isOuterTier ? 0.14 : -0.14), alpha: 0.98, dissolve: 0, squash: 0.88, eyeFlare: 1.0, e: 'inOutSine' },
+      // Twists wide into fierce poised star_dive_apex locking blades onto Codex below!
+      { t: 48.95 + stagger,  pos: apexPos,  pose: 'star_dive_apex', facing: face, alpha: 0.98, dissolve: 0, squash: 1.10, eyeFlare: 1.0, e: 'whip' },
+      { t: 49.35,            pos: apexPos,  pose: 'star_dive_apex', facing: face, alpha: 1.00, dissolve: 0, squash: 1.14, eyeFlare: 1.0, e: 'outQuad' },
+      // 49.40 – 51.40 Dynamic plunging dive with mid-plunge windup_slash torsion at 50.95s!
+      { t: 50.40,            pos: diveMid,  pose: 'air_dive_slash', facing: face, alpha: 1.00, dissolve: 0, squash: 1.16, eyeFlare: 1.0, e: 'inQuad' },
+      { t: 50.95,            pos: torsPos,  pose: 'windup_slash',   facing: face + (k % 2 === 0 ? 0.22 : -0.22), alpha: 1.00, dissolve: 0, squash: 1.06, eyeFlare: 1.0, e: 'inOutQuad' },
+      { t: 51.40,            pos: prePos,   pose: 'air_dive_slash', facing: face, alpha: 1.00, dissolve: 0, squash: 1.18, eyeFlare: 1.0, e: 'inExpo' },
+      // S12 Wide Cut (51.50): Plunging organic 3D meteor cone converging on real Claude -> 51.80 impact -> 0.28x slow-mo vaporization!
+      { t: 51.50,            pos: prePos,   pose: 'air_dive_slash', facing: face, alpha: 1.00, dissolve: 0, squash: 1.18, eyeFlare: 1.0, cut: true },
+      { t: 51.80,            pos: hitPos,   pose: 'slash_down',     facing: face, alpha: 1.00, dissolve: 0.0, squash: 1.14, eyeFlare: 1.0, e: 'slam' },
+      { t: 51.98,            pos: M3.lerp3(hitPos, blowPos, 0.55), pose: 'knockback_tumble', facing: face, alpha: 0.92, dissolve: 0.38, e: 'outExpo' },
+      { t: 52.22,            pos: blowPos,  pose: 'knockback_tumble', facing: face, alpha: 0.00, dissolve: 1.00, e: 'outQuad' },
     ]);
 
     CLIMAX_CLONES.push({
@@ -372,7 +389,7 @@
     // 6. S13 Clone Pop Bursts, Vertical Dive Slash Ribbons, Speed Lines & 51.35 Vacuum Breath!
     let focusWorld = [0.0, 2.6, 0.0];
 
-    if (t >= 47.18 && t <= 51.60) {
+    if (t >= 47.18 && t <= 51.92) {
       for (let k = 0; k < CLIMAX_CLONES.length; k++) {
         const cl = CLIMAX_CLONES[k];
         if (t >= cl.tPop && t < cl.tPop + 0.45) {
@@ -380,9 +397,10 @@
             color: '#ff421c', r0: 0.2, r1: 2.4, dur: 0.38, width: 7,
           });
         }
-        if (at >= 49.40 && at <= 51.85) {
+        // Continuous fiery slash ribbons on ALL 8 diving clones across 49.35 – 51.90s!
+        if (t >= 49.35 && t <= 51.90 && at >= 49.35 && at <= 51.90) {
           VFX3D.slashRibbon(C, cam, cl.fn, at, {
-            color: '#ff3814', coreColor: '#fff5de', dur: 0.16, samples: 10, widthScale: 1.15, alpha: 0.85, seed: cl.seed,
+            color: '#ff3814', coreColor: '#fff5de', dur: 0.16, samples: 11, widthScale: 1.18, alpha: 0.88, seed: cl.seed,
           });
         }
       }

@@ -52,21 +52,21 @@
       auraGain: 0.30,
     },
     clone: {
-      heightScale: 2.18 / 2.20,    // ~2.18u pitch-black ink & vermilion shadow clone
+      heightScale: 2.18 / 2.20,    // ~2.18u seamless pitch-black sumi-ink phantom assassin
       bulk: 0.99,
       hipHalf: 0.132,
       shHalf: 0.268,
       headR: 0.140,
       defaultWpnLen: 1.50,
       isPolearm: false,
-      bodyFill: '#050407',         // Rich pitch-black dry-brush sumi-ink core
-      bodyMid: '#1a080a',
-      outline: '#ff4414',          // Crisp blazing vermilion-orange outer outline
-      rimCol: '#ff5c1a',
-      eyeCol: '#ff6620',
+      bodyFill: '#06050a',         // Seamless pitch-black sumi-ink muscular body
+      bodyMid: '#18090c',
+      outline: '#050408',          // Seamless dark sumi-ink outline (ZERO red joint seams!)
+      rimCol: '#ff4a18',           // Fierce crisp outer directional vermilion-orange rim
+      eyeCol: '#ff5c1e',
       eyeCore: '#fff2cc',
-      accentCol: '#ff4414',
-      auraGain: 0.36,
+      accentCol: '#ff3c14',
+      auraGain: 0.34,
     },
     spirit: {
       heightScale: 2.04 / 2.20,    // Base ~2.04u (per-role 0.84x–0.92x Codex; NEVER towering!)
@@ -608,20 +608,12 @@
       const r = Math.max(raPx, rbPx);
       ctx.beginPath();
       ctx.arc(pA.x, pA.y, r, 0, M3.TAU);
-      if (style.isClone) {
-        ctx.strokeStyle = style.outline || '#ff4414';
-        ctx.lineWidth = M3.clamp(r * 0.32, 1.8, 4.8);
+      ctx.fillStyle = style.fill;
+      ctx.fill();
+      if (style.outline) {
+        ctx.strokeStyle = style.outline;
+        ctx.lineWidth = Math.max(1.35, r * 0.20);
         ctx.stroke();
-        ctx.fillStyle = style.fill;
-        ctx.fill();
-      } else {
-        ctx.fillStyle = style.fill;
-        ctx.fill();
-        if (style.outline) {
-          ctx.strokeStyle = style.outline;
-          ctx.lineWidth = Math.max(1.35, r * 0.20);
-          ctx.stroke();
-        }
       }
       return;
     }
@@ -659,57 +651,34 @@
     const gx1 = litSign > 0 ? ax2 : ax1;
     const gy1 = litSign > 0 ? ay2 : ay1;
 
-    if (style.isClone) {
-      // Shadow clone: blazing vermilion-orange outer silhouette contour + pitch-black dry-brush core!
-      ctx.strokeStyle = style.outline || '#ff4414';
-      ctx.lineWidth = M3.clamp(raPx * 0.30, 1.8, 4.8);
+    const grad = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
+    if (style.isCodexSplit) {
+      // Codex: high-contrast deep slate-indigo core + crisp bright silver-white highlight half!
+      grad.addColorStop(0, '#f6fbff');
+      grad.addColorStop(0.25, style.highlight || '#eaf4ff');
+      grad.addColorStop(0.32, '#293c63');
+      grad.addColorStop(0.56, style.fill);
+      grad.addColorStop(1, '#10182b');
+    } else if (style.isClone) {
+      // Phantom Clone: seamless pitch-black sumi-ink muscle core with subtle smoky crimson highlight (ZERO red joint seams!)
+      grad.addColorStop(0, style.mid || '#18090c');
+      grad.addColorStop(0.30, style.fill);
+      grad.addColorStop(1, '#040307');
+    } else {
+      // Claude & Spirit: sculpted matte dark ink / gunmetal cel shading
+      grad.addColorStop(0, style.mid || style.fill);
+      grad.addColorStop(0.36, style.fill);
+      grad.addColorStop(1, style.fill);
+    }
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Bold seamless core ink silhouette outline (dark ink for clones — zero wooden-puppet seams!)
+    if (style.outline) {
+      ctx.strokeStyle = style.outline;
+      ctx.lineWidth = M3.clamp(raPx * 0.21, 1.35, 4.0);
       ctx.lineJoin = 'round';
       ctx.stroke();
-
-      const grad = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
-      grad.addColorStop(0, style.mid || '#1a080a');
-      grad.addColorStop(0.28, style.fill);
-      grad.addColorStop(1, '#030205');
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Calligraphic dry-brush core ink streaks along the limb
-      if (segLen > 10 && raPx > 3.5) {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 76, 24, 0.28)';
-        ctx.lineWidth = M3.clamp(raPx * 0.14, 0.9, 2.2);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(pA.x + ux * segLen * 0.16 + nx * raPx * 0.25 * litSign, pA.y + uy * segLen * 0.16 + ny * raPx * 0.25 * litSign);
-        ctx.lineTo(pA.x + ux * segLen * 0.82 + nx * rbPx * 0.18 * litSign, pA.y + uy * segLen * 0.82 + ny * rbPx * 0.18 * litSign);
-        ctx.stroke();
-        ctx.restore();
-      }
-    } else {
-      const grad = ctx.createLinearGradient(gx0, gy0, gx1, gy1);
-      if (style.isCodexSplit) {
-        // Codex: high-contrast deep slate-indigo core + crisp bright silver-white highlight half!
-        grad.addColorStop(0, '#f6fbff');
-        grad.addColorStop(0.25, style.highlight || '#eaf4ff');
-        grad.addColorStop(0.32, '#293c63');
-        grad.addColorStop(0.56, style.fill);
-        grad.addColorStop(1, '#10182b');
-      } else {
-        // Claude & Spirit: sculpted matte dark ink / gunmetal cel shading
-        grad.addColorStop(0, style.mid || style.fill);
-        grad.addColorStop(0.36, style.fill);
-        grad.addColorStop(1, style.fill);
-      }
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      // Bold crisp core ink silhouette outline (+20% presence for wide 3D shots!)
-      if (style.outline) {
-        ctx.strokeStyle = style.outline;
-        ctx.lineWidth = M3.clamp(raPx * 0.21, 1.35, 4.0);
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-      }
     }
 
     // Combat Gods signature razor-sharp directional luminous rim edge
@@ -774,22 +743,13 @@
         ctx.lineTo(pPelv.x, pPelv.y);
         ctx.lineTo(M3.lerp(pLSh.x, pLHip.x, 0.70), M3.lerp(pLSh.y, pLHip.y, 0.70));
         ctx.closePath();
-        if (style.isClone) {
-          ctx.strokeStyle = style.outline || '#ff4414';
-          ctx.lineWidth = M3.clamp(sc * 0.024, 1.8, 4.8);
+        ctx.fillStyle = style.fill;
+        ctx.fill();
+        if (style.outline) {
+          ctx.strokeStyle = style.outline;
+          ctx.lineWidth = M3.clamp(sc * 0.017, 1.35, 3.8);
           ctx.lineJoin = 'round';
           ctx.stroke();
-          ctx.fillStyle = style.fill;
-          ctx.fill();
-        } else {
-          ctx.fillStyle = style.fill;
-          ctx.fill();
-          if (style.outline) {
-            ctx.strokeStyle = style.outline;
-            ctx.lineWidth = M3.clamp(sc * 0.017, 1.35, 3.8);
-            ctx.lineJoin = 'round';
-            ctx.stroke();
-          }
         }
         ctx.restore();
       }
@@ -1147,21 +1107,7 @@
     }
 
     // 2) Head base silhouette + sculpted directional fill
-    if (style.isClone) {
-      // Clone: blazing vermilion-orange outer outline + pitch-black sumi-ink head core
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, M3.TAU);
-      ctx.strokeStyle = style.outline || '#ff4414';
-      ctx.lineWidth = M3.clamp(rPx * 0.24, 1.7, 4.6);
-      ctx.stroke();
-
-      const gClone = ctx.createRadialGradient(-rx * 0.28, -ry * 0.30, rx * 0.08, 0, 0, ry * 1.12);
-      gClone.addColorStop(0, style.mid || '#1a080a');
-      gClone.addColorStop(0.55, style.fill);
-      gClone.addColorStop(1, '#020204');
-      ctx.fillStyle = gClone;
-      ctx.fill();
-    } else if (J.kind === 'codex') {
+    if (J.kind === 'codex') {
       // Codex: crisp silver-white head with cool slate cel underside & bold dark ink outline
       const gCodex = ctx.createRadialGradient(-rx * 0.26, -ry * 0.32, rx * 0.10, 0, 0, ry * 1.14);
       gCodex.addColorStop(0, style.headMid || '#ffffff');
@@ -1178,11 +1124,11 @@
       ctx.lineWidth = M3.clamp(rPx * 0.16, 1.4, 3.8);
       ctx.stroke();
     } else {
-      // Claude & Spirit: sleek pitch-charcoal / dark gunmetal-black head with crisp ink outline
+      // Claude, Phantom Clone & Spirit: seamless pitch-black sumi-ink / gunmetal head with dark ink outline
       const g = ctx.createRadialGradient(-rx * 0.28, -ry * 0.30, rx * 0.10, 0, 0, ry * 1.12);
       g.addColorStop(0, style.mid);
-      g.addColorStop(0.58, style.fill);
-      g.addColorStop(1, style.fill);
+      g.addColorStop(0.56, style.fill);
+      g.addColorStop(1, style.isClone ? '#030206' : style.fill);
 
       ctx.beginPath();
       ctx.ellipse(0, 0, rx, ry, 0, 0, M3.TAU);
@@ -2310,31 +2256,96 @@
     const glow = C.glowF || C.glowB;
     const alpha = style.alpha != null ? style.alpha : 1;
 
-    // 1) Fast body dash/knockback afterimage silhouette streak
-    if (bodySpeed > 5.2) {
-      const intensity = M3.clamp((bodySpeed - 5.2) / 14.0, 0, 1) * alpha;
-      const trailBones = [
-        [Jp.pelvis, Jp.chest],
-        [Jp.lHip, Jp.lFoot],
-        [Jp.rHip, Jp.rFoot],
-        [Jp.lSh, Jp.lHand],
-        [Jp.rSh, Jp.rHand],
-      ];
-      fg.save();
-      fg.globalAlpha = intensity * 0.24;
-      fg.strokeStyle = style.fill;
-      fg.lineCap = 'round';
-      for (let i = 0; i < trailBones.length; i++) {
-        const a = CAM3D.project(cam, trailBones[i][0]);
-        const b = CAM3D.project(cam, trailBones[i][1]);
-        if (!a.visible || !b.visible) continue;
-        fg.lineWidth = M3.clamp(a.scale * 0.095 * J.bulk, 2, 16);
-        fg.beginPath();
-        fg.moveTo(a.x, a.y);
-        fg.lineTo(b.x, b.y);
-        fg.stroke();
+    // 1) Fast body dash/knockback afterimage silhouette streaks (boosted multi-frame phantom ghosts for clones!)
+    const isClone = J.kind === 'clone';
+    const spdThresh = isClone ? 4.5 : 5.2;
+    if (bodySpeed > spdThresh) {
+      const intensity = M3.clamp((bodySpeed - spdThresh) / (isClone ? 10.5 : 14.0), 0, 1) * alpha;
+
+      const drawGhostPose = (Jg, fillAlpha, rimAlpha, strokeFill, rimStroke) => {
+        const trailBones = [
+          [Jg.pelvis, Jg.chest],
+          [Jg.lHip, Jg.lKnee], [Jg.lKnee, Jg.lFoot],
+          [Jg.rHip, Jg.rKnee], [Jg.rKnee, Jg.rFoot],
+          [Jg.lSh, Jg.lElb], [Jg.lElb, Jg.lHand],
+          [Jg.rSh, Jg.rElb], [Jg.rElb, Jg.rHand],
+        ];
+        fg.save();
+        fg.globalAlpha = M3.clamp(fillAlpha, 0, 0.55);
+        fg.strokeStyle = strokeFill;
+        fg.lineCap = 'round';
+        for (let i = 0; i < trailBones.length; i++) {
+          const a = CAM3D.project(cam, trailBones[i][0]);
+          const b = CAM3D.project(cam, trailBones[i][1]);
+          if (!a.visible || !b.visible) continue;
+          fg.lineWidth = M3.clamp(a.scale * 0.088 * Jg.bulk, 1.8, 15);
+          fg.beginPath();
+          fg.moveTo(a.x, a.y);
+          fg.lineTo(b.x, b.y);
+          fg.stroke();
+        }
+        const ph = CAM3D.project(cam, Jg.head);
+        if (ph.visible) {
+          fg.fillStyle = strokeFill;
+          fg.beginPath();
+          fg.arc(ph.x, ph.y, Math.max(2.2, Jg.headR * ph.scale * 0.92), 0, M3.TAU);
+          fg.fill();
+        }
+        fg.restore();
+
+        if (glow && rimAlpha > 0.02) {
+          glow.save();
+          glow.globalCompositeOperation = 'lighter';
+          glow.globalAlpha = M3.clamp(rimAlpha, 0, 0.52);
+          glow.strokeStyle = rimStroke;
+          glow.lineCap = 'round';
+          for (let i = 0; i < trailBones.length; i += 2) {
+            const a = CAM3D.project(cam, trailBones[i][0]);
+            const b = CAM3D.project(cam, trailBones[i][1]);
+            if (!a.visible || !b.visible) continue;
+            glow.lineWidth = M3.clamp(a.scale * 0.032 * Jg.bulk, 1.0, 5.2);
+            glow.beginPath();
+            glow.moveTo(a.x, a.y);
+            glow.lineTo(b.x, b.y);
+            glow.stroke();
+          }
+          glow.restore();
+        }
+      };
+
+      // Primary afterimage ghost (t - dt)
+      drawGhostPose(
+        Jp,
+        intensity * (isClone ? 0.36 : 0.24),
+        intensity * (isClone ? 0.34 : 0.14),
+        isClone ? '#08050a' : style.fill,
+        style.rimCol
+      );
+
+      // Clones trail a SECOND crisp multi-frame phantom ghost (t - 2.1*dt) + razor ink-fire speed streak!
+      if (isClone && !hasCutBetween(st.cuts, t - dt * 2.5, t)) {
+        const stPrev2 = actorFn(t - dt * 2.1);
+        if (stPrev2 && (stPrev2.alpha == null || stPrev2.alpha >= 0.15)) {
+          const Jp2 = solve(stPrev2);
+          drawGhostPose(Jp2, intensity * 0.20, intensity * 0.22, '#1b070a', '#ff4a18');
+
+          const a2 = CAM3D.project(cam, Jp2.chest);
+          const a1 = CAM3D.project(cam, Jp.chest);
+          const b0 = CAM3D.project(cam, J.chest);
+          if (a2.visible && a1.visible && b0.visible) {
+            fg.save();
+            fg.globalAlpha = M3.clamp(intensity * 0.32, 0, 0.40);
+            fg.strokeStyle = '#070408';
+            fg.lineCap = 'round';
+            fg.lineWidth = M3.clamp(b0.scale * 0.085, 2.0, 12);
+            fg.beginPath();
+            fg.moveTo(a2.x, a2.y);
+            fg.quadraticCurveTo(a1.x, a1.y, b0.x, b0.y);
+            fg.stroke();
+            fg.restore();
+          }
+        }
       }
-      fg.restore();
 
       if (glow) {
         const aP = CAM3D.project(cam, Jp.chest);
@@ -2342,10 +2353,10 @@
         if (aP.visible && bP.visible) {
           glow.save();
           glow.globalCompositeOperation = 'lighter';
-          glow.globalAlpha = intensity * 0.45;
+          glow.globalAlpha = intensity * (isClone ? 0.50 : 0.40);
           glow.strokeStyle = style.rimCol;
           glow.lineCap = 'round';
-          glow.lineWidth = M3.clamp(bP.scale * 0.12, 2.5, 18);
+          glow.lineWidth = M3.clamp(bP.scale * (isClone ? 0.075 : 0.10), 2.0, 13);
           glow.beginPath();
           glow.moveTo(aP.x, aP.y);
           glow.lineTo(bP.x, bP.y);
@@ -2401,13 +2412,26 @@
     }
   }
 
+  function toNumSeed(v, fallback) {
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    if (typeof v === 'string' && v.length > 0) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < v.length; i++) {
+        h ^= v.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return (h % 9973) + 1;
+    }
+    return fallback != null ? fallback : 1;
+  }
+
   // --- Clone Ink-Shard Dissolve & Spirit Recall Dematerialization -----------
   function drawDissolveShards(C, cam, J, dissolve, st, t) {
     const d = M3.clamp(dissolve, 0, 1);
     if (d <= 0.02 || d >= 0.995) return;
     const fg = C.fg;
     const glow = C.glowF || C.glowB;
-    const seed = (st.seed || 1) * 17.3;
+    const seed = toNumSeed(st.seed, 1) * 17.3;
 
     const anchors = [
       J.head, J.chest, J.spine, J.pelvis,
@@ -2487,7 +2511,7 @@
     const glow = C.glowF || C.glowB;
     const fg = C.fg;
     const target3 = st.recallTarget ? M3.toV3(st.recallTarget) : M3.mad(J.chest, [0, 1, 0], 1.8);
-    const seed = (st.seed || 3) * 23.1;
+    const seed = toNumSeed(st.seed, 3) * 23.1;
     const anchors = [J.head, J.chest, J.pelvis, J.lSh, J.rSh, J.lHand, J.rHand, J.lFoot, J.rFoot, J.wpnMid];
 
     const env = Math.sin(rf * Math.PI);
@@ -2542,7 +2566,7 @@
   function drawCloneWisps(C, cam, J, st, t, alpha) {
     const fg = C.fg;
     const glow = C.glowF || C.glowB;
-    const seed = (st.seed || 1) * 31.7;
+    const seed = toNumSeed(st.seed, 1) * 31.7;
     const pts = [J.head, J.lSh, J.rSh, J.chest, J.pelvis];
 
     for (let i = 0; i < 8; i++) {
@@ -2715,7 +2739,7 @@
     // --- Evaluate Stateless 3D Cloth (Headbands, Sash, Cape, Plume) ---------
     const cuts = st.cuts || (actorFn && actorFn.cuts) || [];
     const wind = st.wind || [-2.6, 0.35, -0.45];
-    const seedBase = st.seed != null ? st.seed : (J.kind === 'codex' ? 11 : 3);
+    const seedBase = toNumSeed(st.seed, J.kind === 'codex' ? 11 : 3);
     const clothTasks = [];
 
     if (CLOTH3D && o.cloth !== false) {
@@ -2839,22 +2863,22 @@
           }),
         });
       } else if (J.kind === 'clone') {
-        // Pitch-black ink & blazing vermilion-orange shadow scarf
-        const anchorCloneHead = (tau) => {
+        // Dynamic flowing 3D torn crimson-ink neck streamer (~0.85u jagged fiery ink-wisp tail!)
+        const anchorCloneNeck = (tau) => {
           const Jt = solveAt(tau);
           return {
-            pos: M3.mad(Jt.head, Jt.headFwd, -Jt.headR * 0.80),
-            dir: M3.norm(M3.mad(M3.neg(Jt.headFwd), [0, -0.15, 0], 1), [-1, -0.1, 0]),
+            pos: M3.mad(M3.mad(Jt.neck, Jt.chestFwd, -0.07 * Jt.scale), Jt.chestUp, 0.02 * Jt.scale),
+            dir: M3.norm(M3.mad(M3.neg(Jt.chestFwd), [0, -0.18, 0], 1), [-1, -0.15, 0]),
           };
         };
-        const cScarf = CLOTH3D.ribbon3D(anchorCloneHead, t, cuts, {
-          n: 7, seg: 0.115 * J.scale, lag: 0.018, wind, gravity: 1.2, amp: 0.13, freq: 17.0, seed: seedBase + 3.4,
+        const cStreamer = CLOTH3D.ribbon3D(anchorCloneNeck, t, cuts, {
+          n: 8, seg: 0.112 * J.scale, lag: 0.017, wind, gravity: 1.25, amp: 0.135, freq: 17.5, seed: seedBase + 3.4,
         });
         clothTasks.push({
-          z: M3.dot(M3.sub(cScarf[2], cam.pos), cam.fwd),
-          draw: () => CLOTH3D.drawRibbon3D(fg, glowF, cam, cScarf, {
-            w0: 0.098 * J.scale, w1: 0.014 * J.scale, col0: '#0a0507', col1: '#3a0908', col2: '#ff4e14',
-            rimCol: '#ff6420', outline: '#ff4414', alpha: bodyAlpha * 0.95, glowAlpha: 0.44, twistPhase: t * 6,
+          z: M3.dot(M3.sub(cStreamer[2], cam.pos), cam.fwd),
+          draw: () => CLOTH3D.drawRibbon3D(fg, glowF, cam, cStreamer, {
+            w0: 0.106 * J.scale, w1: 0.010 * J.scale, col0: '#090508', col1: '#4a0b08', col2: '#ff4e14',
+            rimCol: '#ff521c', outline: '#050408', alpha: bodyAlpha * 0.96, glowAlpha: 0.50, swallowtail: true, twistPhase: t * 6.2,
           }),
         });
       } else if (J.kind === 'spirit' && J.spiritRole === 'twinblade') {
@@ -3000,7 +3024,7 @@
 
     // Active Spirit Sub-Agent subtle razor-thin electric-cyan poise sparks (140 BPM stepped micro-arcs!)
     if (J.kind === 'spirit' && bodyAlpha > 0.25 && recallFade < 0.12 && glowF) {
-      const spSeed = (st.seed || 7) * 19.3;
+      const spSeed = toNumSeed(st.seed, 7) * 19.3;
       const stepIdx = Math.floor((t || 0) * 14);
       const anchors = [J.wpnTip, J.lSh, J.rSh, J.lHand, J.chest];
       glowF.save();

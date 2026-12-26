@@ -99,30 +99,49 @@
   ]);
 
   // --------------------------------------------------------------------------
-  // 2 EMERGENCY VERMILION DECOY CLONES (Pop 38.40 / 38.52 -> Shatter 38.98!)
-  // Absorb #3 Breaker's lethal 38.80 greatsword slam so real Claude escapes!
+  // 2 EMERGENCY PHANTOM-ASSASSIN DECOY CLONES (Pop 38.40 / 38.52 -> Shatter 38.98!)
+  // Tight coiled split -> explosive forward leaping intercept -> cross-blade brace
+  // absorbing #3 Breaker's lethal 38.80 greatsword slam -> knockback smoke shatter!
   // --------------------------------------------------------------------------
   const DECOY_SPECS = [
     {
       id: 'decoy1', seed: 4840,
       tPop: 38.40, tHit: 38.80, tPoof: 38.98,
-      spawnPos: [-3.4, 0.0, 0.15], guardPos: [-3.1, 0.0, -0.25], blowPos: [-4.2, 0.65, -0.75],
+      spawnPos: [-3.35, 0.0,  0.16],
+      lungePos: [-3.04, 0.24, -0.08],
+      slashPos: [-2.88, 0.34, -0.22],
+      guardPos: [-2.96, 0.0,  -0.25],
+      blowPos:  [-4.25, 0.78, -0.82],
+      bracePose: 'clash_lock',
     },
     {
       id: 'decoy2', seed: 4852,
       tPop: 38.52, tHit: 38.80, tPoof: 39.04,
-      spawnPos: [-3.5, 0.0, 0.45], guardPos: [-3.2, 0.0,  0.58], blowPos: [-4.3, 0.75,  1.05],
+      spawnPos: [-3.48, 0.0,  0.40],
+      lungePos: [-3.18, 0.28, 0.54],
+      slashPos: [-3.06, 0.22, 0.56],
+      guardPos: [-3.12, 0.0,  0.58],
+      blowPos:  [-4.40, 0.86, 1.12],
+      bracePose: 'guard_block',
     },
   ];
 
-  const DECOY_ACTORS = DECOY_SPECS.map((d) => {
+  const DECOY_ACTORS = DECOY_SPECS.map((d, idx) => {
     const face = POSES3D.facingBetween(d.guardPos, [-1.5, 0.0, 0.1]);
+    const midSwingT = idx === 0 ? 38.68 : 38.70;
     const fn = POSES3D.makeActor(POSES3D.cloneBase(d.id, { cuts: [d.tPop] }), [
-      { t: d.tPop - 0.02,  pos: d.spawnPos, pose: 'guard_block',  facing: face, alpha: 0.0,  dissolve: 0.0 },
-      { t: d.tPop,         pos: d.spawnPos, pose: 'guard_claude', facing: face, alpha: 0.94, dissolve: 0.0, cut: true },
-      { t: d.tHit,         pos: d.guardPos, pose: 'guard_block',  facing: face, alpha: 0.96, dissolve: 0.0, squash: 0.80, e: 'snap' },
-      { t: d.tPoof,        pos: d.blowPos,  pose: 'recoil_hit',   facing: face, alpha: 0.86, dissolve: 0.48, e: 'outExpo' },
-      { t: d.tPoof + 0.18, pos: d.blowPos,  pose: 'recoil_hit',   facing: face, alpha: 0.00, dissolve: 1.00, e: 'outQuad' },
+      { t: d.tPop - 0.02,  pos: d.spawnPos, pose: 'crouch_coil',      facing: face, alpha: 0.0,  dissolve: 0.0, squash: 0.76 },
+      // Tight coiled split right out of Claude's seal_onehand!
+      { t: d.tPop,         pos: d.spawnPos, pose: 'crouch_coil',      facing: face, alpha: 0.94, dissolve: 0.0, squash: 0.76, eyeFlare: 1.0, cut: true },
+      // Explosive forward lunge leaping into #3 Breaker's descending greatsword!
+      { t: d.tPop + 0.14,  pos: d.lungePos, pose: idx === 0 ? 'dash_lean' : 'windup_slash', facing: face, alpha: 0.96, dissolve: 0.0, squash: 1.14, arcY: 0.16, eyeFlare: 1.0, e: 'outExpo' },
+      // Fierce rising counter-slash intercept!
+      { t: midSwingT,      pos: d.slashPos, pose: idx === 0 ? 'slash_upper' : 'windup_slash', facing: face, alpha: 0.98, dissolve: 0.0, squash: 1.08, arcY: 0.14, eyeFlare: 1.0, e: 'whip' },
+      // 38.80 Dramatic cross-blade brace absorbing the lethal slam!
+      { t: d.tHit,         pos: d.guardPos, pose: d.bracePose,        facing: face, alpha: 0.98, dissolve: 0.0, squash: 0.80, eyeFlare: 1.0, e: 'snap' },
+      // 38.98 Flung violently backward shattering into billowing vermilion ink smoke!
+      { t: d.tPoof,        pos: d.blowPos,  pose: 'knockback_tumble', facing: face, alpha: 0.88, dissolve: 0.52, eyeFlare: 0.85, e: 'outExpo' },
+      { t: d.tPoof + 0.18, pos: d.blowPos,  pose: 'knockback_tumble', facing: face, alpha: 0.00, dissolve: 1.00, eyeFlare: 0.0,  e: 'outQuad' },
     ]);
     return { id: d.id, spec: d, fn };
   });
@@ -501,6 +520,18 @@
           color: '#28e0ff', coreColor: '#e8ffff', dur: 0.15, samples: 11,
           widthScale: i === 2 ? 1.32 : 1.12, alpha: 0.86, seed: 420 + i,
         });
+      }
+    }
+
+    // Fiery vermilion slash ribbons on BOTH leaping interceptor decoy clones (38.44 – 39.00s)!
+    if (t >= 38.44 && t <= 39.02) {
+      for (let i = 0; i < DECOY_ACTORS.length; i++) {
+        const da = DECOY_ACTORS[i];
+        if (at >= da.spec.tPop + 0.03 && at <= da.spec.tPoof + 0.04) {
+          VFX3D.slashRibbon(C, cam, da.fn, at, {
+            color: '#ff3b1f', coreColor: '#fff5e0', dur: 0.14, samples: 10, widthScale: 1.14, alpha: 0.92, seed: da.spec.seed,
+          });
+        }
       }
     }
 

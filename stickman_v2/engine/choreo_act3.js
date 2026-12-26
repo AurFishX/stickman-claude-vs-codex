@@ -248,114 +248,245 @@
   ]);
 
   // --------------------------------------------------------------------------
-  // 11 EPHEMERAL CLONES ACROSS ACT III
-  // Wave 1 (2: c1, c2) -> Wave 2 (3+1 flank: c3, c4, c5, c5b) -> 5v4 Brawl (5: B1–B5!)
-  // Every single clone strikes fast & SHATTERS IMMEDIATELY in vermilion embers!
-  // Note: optional atSpawn/atStrike/atPoof align skeleton contact cleanly inside
-  //       the 27.00–27.60s slow-mo window while tSpawn/tStrike/tPoof lock wall-clock cues!
+  // 11 FEROCIOUS *COMBAT GODS* PHANTOM ASSASSIN CLONES (v4 Overhaul!)
+  // Wave 1 (2: c1, c2) -> Wave 2 (4: c3, c4, c5, c5b) -> 5v4 Brawl (5: c6–c10!)
+  // ZERO conveyor-belt lineups, ZERO slow 2-pose drifting statues:
+  // Every clone attacks along a widely separated 360° curved 3D vector at
+  // 8.5–16+ u/s with a bespoke 5-to-8-stage martial-arts keyframe arc!
   // --------------------------------------------------------------------------
   const CLONE_SPECS = [
-    // Wave 1 (2 clones: 23.60, 23.80)
+    // --- WAVE 1 (2 clones: 23.60, 23.80) ---
     {
       id: 'c1', seed: 3101,
       tSpawn: 23.60, tStrike: 24.30, tPoof: 24.45, poofScale: 1.25,
-      spawnPos: [-5.80, 0.0, -0.80], strikePos: [ 0.52, 0.0, -1.30],
-      poseStart: 'dash_lean', poseHit: 'clone_lunge_low', arcY: 0.15,
+      targetPos: [1.20, 0.0, -1.32],
+      waypoints: [
+        { t: 23.60, pos: [-6.40, 0.00, -1.20], pose: 'crouch_coil',     squash: 0.78 },
+        { t: 23.70, pos: [-5.55, 0.00, -1.75], pose: 'dash_lean',       e: 'outQuad' },
+        { t: 23.92, pos: [-2.85, 0.00, -2.25], pose: 'dash_lean',       e: 'linear' },
+        { t: 24.12, pos: [-0.85, 0.00, -1.65], pose: 'windup_slash',    e: 'inQuad' },
+        { t: 24.30, pos: [ 0.52, 0.00, -1.30], pose: 'clone_lunge_low', squash: 1.18, e: 'inQuad', strike: true },
+        { t: 24.45, pos: [ 0.95, 0.35, -1.10], pose: 'recoil_hit',      alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 24.59, pos: [ 1.15, 0.45, -1.00], pose: 'recoil_hit',      alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
       id: 'c2', seed: 3102,
       tSpawn: 23.80, tStrike: 24.78, tPoof: 24.92, poofScale: 1.25,
-      spawnPos: [-4.80, 0.6,  2.80], strikePos: [ 1.12, 0.35, 1.50],
-      poseStart: 'air_leap', poseHit: 'spin_heel_kick', arcY: 1.10,
+      targetPos: [1.85, 0.0, 1.48],
+      waypoints: [
+        { t: 23.80, pos: [-6.20, 0.00,  3.80], pose: 'crouch_coil',    squash: 0.76 },
+        { t: 24.02, pos: [-4.10, 0.35,  4.10], pose: 'dash_lean',      e: 'outQuad' },
+        { t: 24.22, pos: [-2.10, 1.55,  3.45], pose: 'air_leap',       arcY: 0.45, e: 'outCubic' },
+        { t: 24.44, pos: [-0.45, 2.15,  2.55], pose: 'air_flip',       arcY: 0.35, e: 'linear' },
+        { t: 24.62, pos: [ 0.45, 1.15,  1.90], pose: 'windup_slash',   e: 'inQuad' },
+        { t: 24.78, pos: [ 1.12, 0.35,  1.50], pose: 'spin_heel_kick', squash: 1.16, e: 'inQuad', strike: true },
+        { t: 24.92, pos: [ 1.52, 0.65,  1.25], pose: 'recoil_hit',     alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 25.06, pos: [ 1.72, 0.75,  1.15], pose: 'recoil_hit',     alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
-    // Wave 2 (3 clones: 25.10, 25.25, 25.40 — Clones 4 & 5 cleaved in half by #3 Breaker at 26.85!)
+
+    // --- WAVE 2 (3+1 clones: 25.10, 25.25, 25.40, 26.75 — c4 & c5 cleaved in ONE swing by #3 Breaker at 26.85!) ---
     {
       id: 'c3', seed: 3103,
       tSpawn: 25.10, tStrike: 25.95, tPoof: 26.10, poofScale: 1.28,
-      spawnPos: [-4.60, 0.0,  0.20], strikePos: [ 2.02, 0.0,  0.10],
-      poseStart: 'dash_lean', poseHit: 'slash_horiz', arcY: 0.20,
+      targetPos: [2.75, 0.0, 0.08],
+      waypoints: [
+        { t: 25.10, pos: [-6.20, 0.00,  0.30], pose: 'crouch_coil',  squash: 0.76 },
+        { t: 25.24, pos: [-4.85, 0.00,  0.55], pose: 'dash_lean',    e: 'outQuad' },
+        { t: 25.56, pos: [-1.55, 0.00,  0.60], pose: 'dash_lean',    e: 'linear' },
+        { t: 25.78, pos: [ 0.75, 0.00,  0.25], pose: 'windup_slash', e: 'inQuad' },
+        { t: 25.95, pos: [ 2.02, 0.00,  0.10], pose: 'slash_horiz',  squash: 1.16, e: 'inQuad', strike: true },
+        { t: 26.10, pos: [ 2.38, 0.32, -0.18], pose: 'recoil_hit',   alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 26.24, pos: [ 2.55, 0.42, -0.32], pose: 'recoil_hit',   alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
       id: 'c4', seed: 3104,
       tSpawn: 25.25, tStrike: 26.85, tPoof: 27.02, atPoof: 26.94, poofScale: 1.65, bigHit: true,
-      spawnPos: [-3.40, 0.4, -3.10], strikePos: [ 1.48, 0.10, -0.62],
-      poseStart: 'dash_lean', poseHit: 'slash_down', arcY: 0.45,
+      targetPos: [2.38, 0.0, -0.25],
+      waypoints: [
+        { t: 25.25, pos: [-8.20, 0.00, -4.60], pose: 'crouch_coil',  squash: 0.76 },
+        { t: 25.44, pos: [-6.45, 0.00, -4.95], pose: 'dash_lean',    e: 'outQuad' },
+        { t: 25.88, pos: [-2.20, 0.00, -4.85], pose: 'dash_lean',    e: 'linear' },
+        { t: 26.12, pos: [ 0.45, 0.25, -4.15], pose: 'air_leap',     arcY: 0.55, e: 'outCubic' },
+        { t: 26.38, pos: [ 2.05, 1.95, -2.80], pose: 'air_flip',     arcY: 0.45, e: 'linear' },
+        { t: 26.64, pos: [ 1.72, 1.10, -1.55], pose: 'windup_slash', e: 'inQuad' },
+        { t: 26.85, pos: [ 1.48, 0.10, -0.62], pose: 'slash_down',   squash: 1.14, e: 'inQuad', strike: true },
+        { t: 26.94, pos: [ 1.15, 0.48, -1.25], pose: 'recoil_hit',   alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 27.08, pos: [ 0.85, 0.65, -1.70], pose: 'recoil_hit',   alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
       id: 'c5', seed: 3105,
       tSpawn: 25.40, tStrike: 26.85, tPoof: 27.02, atPoof: 26.94, poofScale: 1.65, bigHit: true,
-      spawnPos: [-2.80, 1.2,  3.10], strikePos: [ 1.62, 0.15,  0.52],
-      poseStart: 'air_leap', poseHit: 'clone_drop_slash', arcY: 0.90,
+      targetPos: [2.38, 0.0, -0.25],
+      waypoints: [
+        { t: 25.40, pos: [-7.80, 0.20,  4.65], pose: 'crouch_coil',      squash: 0.76 },
+        { t: 25.60, pos: [-5.85, 0.00,  4.75], pose: 'dash_lean',        e: 'outQuad' },
+        { t: 25.92, pos: [-2.45, 0.90,  4.35], pose: 'air_leap',         arcY: 0.50, e: 'outCubic' },
+        { t: 26.22, pos: [-0.10, 2.45,  3.50], pose: 'air_flip',         arcY: 0.45, e: 'linear' },
+        { t: 26.58, pos: [ 1.15, 1.65,  1.85], pose: 'windup_slash',     e: 'inQuad' },
+        { t: 26.85, pos: [ 1.62, 0.15,  0.52], pose: 'clone_drop_slash', squash: 1.16, e: 'inQuad', strike: true },
+        { t: 26.94, pos: [ 1.95, 0.55,  1.10], pose: 'recoil_hit',       alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 27.08, pos: [ 2.20, 0.72,  1.50], pose: 'recoil_hit',       alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
-    // Concurrent Flank Clone 5B: dives left flank -> SMASHED by #1 Shield's shield_bash at 27.38s (at=27.01)!
+    // Concurrent Flank Clone 5B: supersonic far-flank ambush -> SMASHED by #1 Shield at t=27.38 (at=27.01)!
     {
       id: 'c5b', seed: 3155,
       tSpawn: 26.75, tStrike: 27.38, tPoof: 27.52,
       atSpawn: 26.75, atStrike: 27.01, atPoof: 27.07,
       poofScale: 1.38, shieldHit: true,
-      spawnPos: [-3.35, 0.15, -2.25], strikePos: [-1.70, 0.0, -1.78],
-      poseStart: 'dash_lean', poseHit: 'clone_lunge_low', arcY: 0.25,
+      targetPos: [-1.08, 0.0, -1.82],
+      waypoints: [
+        { t: 26.75, pos: [-6.60, 0.00, -2.85], pose: 'crouch_coil',     squash: 0.76 },
+        { t: 26.81, pos: [-5.10, 0.00, -2.65], pose: 'dash_lean',       e: 'outQuad' },
+        { t: 26.88, pos: [-3.55, 0.00, -2.28], pose: 'dash_lean',       e: 'linear' },
+        { t: 26.95, pos: [-2.45, 0.00, -1.98], pose: 'windup_slash',    e: 'inQuad' },
+        { t: 27.01, pos: [-1.70, 0.00, -1.78], pose: 'clone_lunge_low', squash: 1.18, e: 'inQuad', strike: true },
+        { t: 27.07, pos: [-2.22, 0.35, -1.92], pose: 'recoil_hit',      alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 27.20, pos: [-2.58, 0.48, -2.02], pose: 'recoil_hit',      alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
-    // S08 5v4 Concurrent Team Brawl (5 staggered clones B1–B5 matching cues.js!)
+
+    // --- S08 5v4 CONCURRENT TEAM BRAWL (5 widely spread 360° phantom assassins: c6–c10!) ---
     {
       id: 'c6', seed: 3106, // B1 -> 31.35 clash vs #2 Twin-Blade -> 31.85 poof
       tSpawn: 30.55, tStrike: 31.35, tPoof: 31.85, poofScale: 1.35,
-      spawnPos: [-3.60, 0.0,  1.85], strikePos: [-0.30, 0.0,  1.62],
-      poseStart: 'dash_lean', poseHit: 'slash_horiz', arcY: 0.25,
+      targetPos: [0.38, 0.0, 1.65],
+      waypoints: [
+        { t: 30.55, pos: [-7.20, 0.00,  3.15], pose: 'crouch_coil',  squash: 0.76 },
+        { t: 30.68, pos: [-5.95, 0.00,  3.25], pose: 'dash_lean',    e: 'outQuad' },
+        { t: 30.92, pos: [-3.35, 0.00,  2.85], pose: 'dash_lean',    e: 'linear' },
+        { t: 31.14, pos: [-1.30, 0.00,  2.08], pose: 'windup_slash', e: 'inQuad' },
+        { t: 31.35, pos: [-0.30, 0.00,  1.62], pose: 'slash_horiz',  squash: 1.16, e: 'inQuad', strike: true },
+        { t: 31.58, pos: [-0.08, 0.22,  1.48], pose: 'slash_upper',  e: 'outQuad' },
+        { t: 31.85, pos: [-0.65, 0.55,  1.88], pose: 'recoil_hit',   alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 31.99, pos: [-0.95, 0.65,  2.05], pose: 'recoil_hit',   alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
-      id: 'c7', seed: 3107, // B2 -> 32.35 shield_clang vs #1 Shield -> 32.75 poof
+      id: 'c7', seed: 3107, // B2 -> 32.35 shield_clang vs #1 Shield -> 32.75 poof (wide rear-rim flank!)
       tSpawn: 30.70, tStrike: 32.35, tPoof: 32.75, poofScale: 1.40, shieldHit: true,
-      spawnPos: [-3.50, 0.2, -1.90], strikePos: [-0.95, 0.0, -1.35],
-      poseStart: 'dash_lean', poseHit: 'flying_punch', arcY: 0.45,
+      targetPos: [-0.25, 0.0, -1.35],
+      waypoints: [
+        { t: 30.70, pos: [-10.60, 0.00, -4.40], pose: 'crouch_coil',  squash: 0.76 },
+        { t: 30.88, pos: [ -8.90, 0.00, -5.00], pose: 'dash_lean',    e: 'outQuad' },
+        { t: 31.26, pos: [ -5.10, 0.00, -5.30], pose: 'dash_lean',    e: 'linear' },
+        { t: 31.64, pos: [ -1.60, 0.20, -4.65], pose: 'air_leap',     arcY: 0.55, e: 'outCubic' },
+        { t: 31.95, pos: [  0.15, 2.05, -3.10], pose: 'air_flip',     arcY: 0.45, e: 'linear' },
+        { t: 32.16, pos: [ -0.45, 1.05, -2.05], pose: 'windup_slash', e: 'inQuad' },
+        { t: 32.35, pos: [ -0.95, 0.00, -1.35], pose: 'flying_punch', squash: 1.18, e: 'inQuad', strike: true },
+        { t: 32.56, pos: [ -1.28, 0.25, -1.52], pose: 'skid_brake',   e: 'outQuad' },
+        { t: 32.75, pos: [ -1.75, 0.55, -1.75], pose: 'recoil_hit',   alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 32.89, pos: [ -2.05, 0.68, -1.90], pose: 'recoil_hit',   alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
-      id: 'c8', seed: 3108, // B3 -> 33.40 clash_big vs #3 Breaker + Codex -> 33.80 poof
+      id: 'c8', seed: 3108, // B3 -> 33.40 clash_big vs #3 Breaker + Codex -> 33.80 poof (360° double-vault finisher!)
       tSpawn: 30.85, tStrike: 33.40, tPoof: 33.80, poofScale: 1.50, bigHit: true,
-      spawnPos: [-3.20, 0.5,  0.15], strikePos: [ 0.12, 0.0, -0.35],
-      poseStart: 'air_leap', poseHit: 'slash_down', arcY: 0.70,
+      targetPos: [0.82, 0.0, -0.52],
+      waypoints: [
+        { t: 30.85, pos: [-10.80, 0.00,  2.80], pose: 'crouch_coil',  squash: 0.76 },
+        { t: 31.08, pos: [ -9.00, 0.00,  4.05], pose: 'dash_lean',    e: 'outQuad' },
+        { t: 31.42, pos: [ -6.30, 0.00,  5.25], pose: 'dash_lean',    e: 'linear' },
+        { t: 31.78, pos: [ -3.20, 0.00,  5.55], pose: 'dash_lean',    e: 'linear' },
+        { t: 32.12, pos: [ -0.45, 0.15,  4.65], pose: 'air_leap',     arcY: 0.65, e: 'outCubic' },
+        { t: 32.48, pos: [  1.65, 2.25,  3.15], pose: 'air_flip',     arcY: 0.50, e: 'linear' },
+        { t: 32.78, pos: [  1.45, 0.10,  1.55], pose: 'rock_kickoff', e: 'outQuad' },
+        { t: 33.00, pos: [  0.85, 2.55,  0.55], pose: 'air_flip',     arcY: 0.45, e: 'outCubic' },
+        { t: 33.20, pos: [  0.42, 1.85,  0.02], pose: 'windup_slash', e: 'inQuad' },
+        { t: 33.40, pos: [  0.12, 0.00, -0.35], pose: 'slash_down',   squash: 1.18, e: 'inQuad', strike: true },
+        { t: 33.60, pos: [ -0.28, 0.32, -0.42], pose: 'clash_lock',   e: 'outQuad' },
+        { t: 33.80, pos: [ -0.95, 0.72, -0.68], pose: 'recoil_hit',   alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 33.94, pos: [ -1.35, 0.85, -0.82], pose: 'recoil_hit',   alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
-      id: 'c9', seed: 3109, // B4 -> 31.65 early clash vs #3 Breaker -> 32.05 poof!
+      id: 'c9', seed: 3109, // B4 -> 31.65 early clash vs #3 Breaker -> 32.05 poof (razor-fast 11.5 u/s missile!)
       tSpawn: 31.10, tStrike: 31.65, tPoof: 32.05, poofScale: 1.36,
-      spawnPos: [-2.80, 0.25, -1.25], strikePos: [ 0.58, 0.0, -1.12],
-      poseStart: 'dash_lean', poseHit: 'slash_horiz', arcY: 0.30,
+      targetPos: [1.32, 0.0, -1.12],
+      waypoints: [
+        { t: 31.10, pos: [-5.60, 0.00, -2.40], pose: 'crouch_coil',  squash: 0.75 },
+        { t: 31.18, pos: [-4.60, 0.00, -2.35], pose: 'dash_lean',    e: 'outQuad' },
+        { t: 31.36, pos: [-2.35, 0.00, -1.95], pose: 'dash_lean',    e: 'linear' },
+        { t: 31.50, pos: [-0.65, 0.00, -1.45], pose: 'windup_slash', e: 'inQuad' },
+        { t: 31.65, pos: [ 0.58, 0.00, -1.12], pose: 'slash_horiz',  squash: 1.18, e: 'inQuad', strike: true },
+        { t: 31.86, pos: [ 0.32, 0.30, -1.40], pose: 'guard_block',  e: 'outQuad' },
+        { t: 32.05, pos: [-0.25, 0.55, -1.75], pose: 'recoil_hit',   alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
+        { t: 32.19, pos: [-0.60, 0.68, -1.95], pose: 'recoil_hit',   alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
     {
-      id: 'c10', seed: 3110, // B5 -> 32.95 sniped MID-AIR by #4 Lancer's railBeam -> 33.15 poof!
+      id: 'c10', seed: 3110, // B5 -> 32.95 sniped MID-AIR by #4 Lancer's anti-air railBeam -> 33.15 poof!
       tSpawn: 31.55, tStrike: 32.95, tPoof: 33.15, poofScale: 1.45, railSniped: true,
-      spawnPos: [-2.95, 0.70,  1.95], strikePos: [ 0.25, 2.05,  1.65],
-      poseStart: 'air_leap', poseHit: 'clone_drop_slash', arcY: 1.25,
+      targetPos: [4.82, 0.0, 2.22],
+      waypoints: [
+        { t: 31.55, pos: [-8.60, 0.15,  5.10], pose: 'crouch_coil',      squash: 0.76 },
+        { t: 31.74, pos: [-6.90, 0.00,  4.95], pose: 'dash_lean',        e: 'outQuad' },
+        { t: 32.02, pos: [-4.20, 0.00,  4.35], pose: 'dash_lean',        e: 'linear' },
+        { t: 32.32, pos: [-1.95, 2.35,  3.25], pose: 'air_leap',         arcY: 0.55, e: 'outCubic' },
+        { t: 32.62, pos: [-0.65, 3.15,  2.35], pose: 'air_flip',         arcY: 0.40, e: 'linear' },
+        { t: 32.80, pos: [-0.10, 2.65,  1.95], pose: 'windup_slash',     e: 'inQuad' },
+        { t: 32.95, pos: [ 0.25, 2.05,  1.65], pose: 'clone_drop_slash', squash: 1.18, e: 'inQuad', strike: true },
+        { t: 33.15, pos: [-0.45, 2.60,  1.95], pose: 'knockback_tumble', alpha: 0.85, dissolve: 0.48, e: 'outExpo' },
+        { t: 33.29, pos: [-0.85, 2.85,  2.15], pose: 'knockback_tumble', alpha: 0.00, dissolve: 1.00, e: 'outExpo' },
+      ],
     },
   ];
 
   const CLONE_ACTORS = CLONE_SPECS.map((sp) => {
+    const wps = sp.waypoints;
     const aSpawn = sp.atSpawn != null ? sp.atSpawn : sp.tSpawn;
     const aStrike = sp.atStrike != null ? sp.atStrike : sp.tStrike;
     const aPoof = sp.atPoof != null ? sp.atPoof : sp.tPoof;
-    const face = POSES3D.facingBetween(sp.spawnPos, sp.strikePos);
-    const midPos = [
-      M3.lerp(sp.spawnPos[0], sp.strikePos[0], 0.52),
-      M3.lerp(sp.spawnPos[1], sp.strikePos[1], 0.52) + sp.arcY * 0.55,
-      M3.lerp(sp.spawnPos[2], sp.strikePos[2], 0.52),
-    ];
-    const dirX = sp.strikePos[0] - sp.spawnPos[0];
-    const dirZ = sp.strikePos[2] - sp.spawnPos[2];
-    const dLen = Math.hypot(dirX, dirZ) || 1;
-    const endPos = [
-      sp.strikePos[0] + (sp.railSniped ? -0.65 : (dirX / dLen) * 0.55),
-      sp.strikePos[1] + (sp.railSniped ? 0.55 : 0.30),
-      sp.strikePos[2] + (dirZ / dLen) * 0.55,
-    ];
-    const fn = POSES3D.makeActor(POSES3D.cloneBase(sp.id, { cuts: [aSpawn] }), [
-      { t: aSpawn - 0.02, pos: sp.spawnPos, pose: sp.poseStart, facing: face, alpha: 0.0,  dissolve: 0.0 },
-      { t: aSpawn,        pos: sp.spawnPos, pose: sp.poseStart, facing: face, alpha: 0.94, dissolve: 0.0, cut: true },
-      { t: M3.lerp(aSpawn, aStrike, 0.55), pos: midPos, pose: sp.poseStart, facing: face, alpha: 0.95, dissolve: 0.0, e: 'inQuad' },
-      { t: aStrike,       pos: sp.strikePos, pose: sp.poseHit, facing: face, alpha: 0.98, dissolve: 0.0, e: 'whip' },
-      { t: aPoof,         pos: endPos, pose: sp.poseHit, facing: face, alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
-      { t: aPoof + 0.14,  pos: endPos, pose: sp.poseHit, facing: face, alpha: 0.0,  dissolve: 1.00, e: 'outExpo' },
-    ]);
-    return { id: sp.id, fn, spec: Object.assign({}, sp, { aSpawn, aStrike, aPoof }) };
+    const strikeWp = wps.find((w) => w.strike) || wps[wps.length - 3];
+    const spawnPos = wps[0].pos;
+    const strikePos = strikeWp.pos;
+    const strikeIdx = wps.indexOf(strikeWp);
+
+    // Compute dynamic curved-tangent facing per waypoint so every clone leans naturally into its 360° arc!
+    const keys = [];
+    for (let i = 0; i < wps.length; i++) {
+      const w = wps[i];
+      let face;
+      if (w.facing != null) {
+        face = w.facing;
+      } else if (i >= strikeIdx && sp.targetPos) {
+        face = POSES3D.facingBetween(strikePos, sp.targetPos);
+      } else if (i + 1 < wps.length) {
+        face = POSES3D.facingBetween(w.pos, wps[i + 1].pos);
+      } else {
+        face = POSES3D.facingBetween(wps[Math.max(0, i - 1)].pos, w.pos);
+      }
+
+      if (i === 0) {
+        keys.push({
+          t: aSpawn - 0.02, pos: w.pos, pose: w.pose, facing: face,
+          alpha: 0.0, dissolve: 0.0, squash: w.squash != null ? w.squash : 1.0,
+        });
+      }
+      keys.push({
+        t: w.t,
+        pos: w.pos,
+        pose: w.pose,
+        facing: face,
+        arcY: w.arcY || 0,
+        squash: w.squash != null ? w.squash : 1.0,
+        alpha: w.alpha != null ? w.alpha : (i === 0 ? 0.94 : 0.97),
+        dissolve: w.dissolve != null ? w.dissolve : 0.0,
+        e: w.e || 'linear',
+        cut: i === 0,
+      });
+    }
+
+    const fn = POSES3D.makeActor(POSES3D.cloneBase(sp.id, { cuts: [aSpawn] }), keys);
+    return {
+      id: sp.id,
+      fn,
+      spec: Object.assign({}, sp, { spawnPos, strikePos, aSpawn, aStrike, aPoof }),
+    };
   });
 
   // --------------------------------------------------------------------------
@@ -549,9 +680,9 @@
         });
       }
 
-      if (at >= sp.aSpawn + 0.06 && at <= sp.aPoof + 0.02) {
+      if (at >= sp.aSpawn + 0.08 && at <= sp.aPoof + 0.08) {
         VFX3D.slashRibbon(C, cam, ca.fn, at, {
-          color: '#ff421c', coreColor: '#fff4d8', dur: 0.14, samples: 10, widthScale: 1.10, alpha: 0.88, seed: sp.seed,
+          color: '#ff3410', coreColor: '#fff4dc', dur: 0.13, samples: 10, widthScale: 1.02, alpha: 0.88, seed: sp.seed,
         });
       }
 

@@ -259,66 +259,156 @@
   ]);
 
   // --------------------------------------------------------------------------
-  // 5 AERIAL EPHEMERAL CLONES (A2, A, B, C, D — Continuous Concurrent Skirmishes!)
+  // 5 PHANTOM ASSASSIN AERIAL CLONES (v4 5-Stage Acrobatic Martial-Arts Builder!)
+  // Wide blazing 3D curved paths (9–15 u/s) + 5-6 distinct poses:
+  // Coiled Launch -> Blazing Vault -> Air Flip/Relay -> Windup Backswing -> Explosive Cleave!
   // --------------------------------------------------------------------------
   const AERIAL_CLONE_SPECS = [
     // Concurrent Clone A2 (14.28 -> 14.80 hits #1 Shield -> 14.94 poof!)
     {
       id: 'cA2_act2', seed: 2428,
       tSpawn: 14.28, tStrike: 14.80, tPoof: 14.94, poofScale: 1.35,
-      spawnPos: [-0.95, 6.50,  0.95], strikePos: [-0.95, 5.65,  0.88],
-      poseStart: 'dash_lean', poseHit: 'slash_down', arcY: 0.35,
+      spawnPos:  [-1.05, 6.55,  0.95],
+      dashPos:   [-2.35, 7.35,  2.35],
+      midPos:    [-2.65, 7.65,  2.85],
+      windupPos: [-1.55, 6.75,  1.95],
+      strikePos: [-0.88, 5.65,  0.88],
+      poseLaunch: 'crouch_coil', poseDash: 'dash_lean', poseMid: 'air_flip', poseHit: 'slash_down',
+      arcY: 0.55,
     },
     // Aerial Clone A (14.55 -> 15.10 trades flurry with #2 Twin-Blade -> 15.25 smoke poof!)
     {
       id: 'cA_act2', seed: 2455,
       tSpawn: 14.55, tStrike: 15.10, tPoof: 15.25, poofScale: 1.55,
-      spawnPos: [-2.15, 6.95,  1.75], strikePos: [-0.05, 6.75,  0.02],
-      poseStart: 'dash_lean', poseHit: 'slash_horiz', arcY: 0.45,
+      spawnPos:  [-2.20, 6.88,  1.78],
+      dashPos:   [-1.65, 6.20,  3.05],
+      midPos:    [-0.45, 7.15,  2.75],
+      windupPos: [-0.35, 7.10,  1.35],
+      strikePos: [ 0.02, 6.76, -0.04],
+      poseLaunch: 'rock_kickoff', poseDash: 'dash_lean', poseMid: 'air_flip', poseHit: 'slash_horiz',
+      arcY: 0.60,
     },
     // Aerial Clone B (16.05 -> 16.90 slams #1 Shield's buckler -> 17.05 poof!)
     {
       id: 'cB_act2', seed: 2605,
       tSpawn: 16.05, tStrike: 16.90, tPoof: 17.05, poofScale: 1.40,
-      spawnPos: [-3.65, 6.55, -1.45], strikePos: [-0.62, 5.75, -1.45],
-      poseStart: 'dash_lean', poseHit: 'slash_down', arcY: 0.55,
+      spawnPos:  [-3.85, 6.35, -1.55],
+      dashPos:   [-4.45, 7.45, -3.15],
+      midPos:    [-2.55, 8.65, -3.55],
+      windupPos: [-1.25, 7.45, -2.55],
+      strikePos: [-0.58, 5.75, -1.45],
+      poseLaunch: 'crouch_coil', poseDash: 'air_leap', poseMid: 'air_flip', poseHit: 'slash_down',
+      arcY: 0.75,
     },
-    // Aerial Clone C (16.25 -> 17.65 intercepts Codex mid-air -> 17.80 decoy smoke cloud!)
+    // Aerial Clone C (16.25 -> 17.65 TRUE BOULDER-TO-BOULDER RELAY HOP onto Codex -> 17.80 decoy smoke!)
     {
       id: 'cC_act2', seed: 2625,
       tSpawn: 16.25, tStrike: 17.65, tPoof: 17.80, poofScale: 1.70,
-      spawnPos: [-3.25, 7.15,  0.85], strikePos: [ 1.25, 6.45,  0.42],
-      poseStart: 'air_leap', poseHit: 'clone_drop_slash', arcY: 0.85,
+      spawnPos:  [-3.55, 6.95,  0.65],
+      strikePos: [ 1.35, 6.42,  0.42],
+      relayKeys: [
+        { t: 16.25, pos: [-3.55, 6.95, 0.65], pose: 'crouch_coil',      squash: 0.78, cut: true },
+        { t: 16.46, pos: [-4.45, 7.95, 2.25], pose: 'dash_lean',        squash: 1.12, e: 'outQuad' },
+        // 16.68 Kicks explosively off upper Boulder B8!
+        { t: 16.68, pos: [-4.68, 8.52, 3.05], pose: 'rock_kickoff',     squash: 0.82, e: 'snap' },
+        // 17.08 Full soaring mid-air somersault across center sky!
+        { t: 17.08, pos: [-1.65, 9.55, 2.35], pose: 'air_flip',         squash: 0.90, arcY: 0.85, e: 'inOutQuad' },
+        // 17.38 Exaggerated overhead backswing directly above Codex!
+        { t: 17.38, pos: [ 0.55, 8.35, 1.25], pose: 'windup_slash',     squash: 0.84, e: 'inQuad' },
+        // 17.65 Explosive plunging cleave onto Codex's halberd!
+        { t: 17.65, pos: [ 1.35, 6.42, 0.42], pose: 'clone_drop_slash', squash: 1.18, e: 'outExpo' },
+      ],
     },
     // Concurrent Clone D (18.02 -> 18.62 rushes #1 Shield -> 18.78 poof!)
     {
       id: 'cD_act2', seed: 2802,
       tSpawn: 18.02, tStrike: 18.62, tPoof: 18.78, poofScale: 1.38,
-      spawnPos: [-1.85, 7.15, -0.25], strikePos: [ 0.82, 5.58, -0.25],
-      poseStart: 'dash_lean', poseHit: 'slash_horiz', arcY: 0.45,
+      spawnPos:  [-1.95, 7.25, -0.20],
+      dashPos:   [-2.35, 6.25, -1.65],
+      midPos:    [-0.95, 5.25, -2.05],
+      windupPos: [ 0.15, 5.15, -1.15],
+      strikePos: [ 0.85, 5.58, -0.25],
+      poseLaunch: 'crouch_coil', poseDash: 'dash_lean', poseMid: 'air_flip', poseHit: 'slash_upper',
+      arcY: 0.55,
     },
   ];
 
   const AERIAL_CLONES = AERIAL_CLONE_SPECS.map((sp) => {
-    const face = POSES3D.facingBetween(sp.spawnPos, sp.strikePos);
-    const midPos = [
-      M3.lerp(sp.spawnPos[0], sp.strikePos[0], 0.5),
-      M3.lerp(sp.spawnPos[1], sp.strikePos[1], 0.5) + sp.arcY * 0.55,
-      M3.lerp(sp.spawnPos[2], sp.strikePos[2], 0.5),
+    let keys;
+    let faceEnd;
+    let carryDir;
+    let hitPose;
+
+    if (sp.relayKeys) {
+      // Custom multi-hop boulder relay trajectory (cC_act2)
+      const rk = sp.relayKeys;
+      keys = [
+        {
+          t: sp.tSpawn - 0.02, pos: rk[0].pos, pose: rk[0].pose,
+          facing: POSES3D.facingBetween(rk[0].pos, rk[1].pos), alpha: 0.0, dissolve: 0.0, squash: 0.78,
+        },
+      ];
+      for (let i = 0; i < rk.length; i++) {
+        const cur = rk[i];
+        const next = rk[Math.min(i + 1, rk.length - 1)];
+        const prev = rk[Math.max(i - 1, 0)];
+        const f = i < rk.length - 1
+          ? POSES3D.facingBetween(cur.pos, next.pos)
+          : POSES3D.facingBetween(prev.pos, cur.pos);
+        keys.push(Object.assign({ alpha: i === rk.length - 1 ? 1.0 : 0.96, dissolve: 0.0, facing: f }, cur));
+      }
+      const pPrev = rk[rk.length - 2].pos;
+      const pHit = rk[rk.length - 1].pos;
+      faceEnd = POSES3D.facingBetween(pPrev, pHit);
+      carryDir = M3.norm(M3.sub(pHit, pPrev));
+      hitPose = rk[rk.length - 1].pose;
+    } else {
+      // Dynamic 5-stage acrobatic assassin trajectory!
+      const dur = sp.tStrike - sp.tSpawn;
+      const tDash   = sp.tSpawn + dur * 0.16;
+      const tMid    = sp.tSpawn + dur * 0.48;
+      const tWindup = sp.tSpawn + dur * 0.76;
+
+      const f0 = POSES3D.facingBetween(sp.spawnPos, sp.dashPos);
+      const f1 = POSES3D.facingBetween(sp.dashPos, sp.midPos);
+      const f2 = POSES3D.facingBetween(sp.midPos, sp.windupPos);
+      const f3 = POSES3D.facingBetween(sp.windupPos, sp.strikePos);
+      faceEnd = f3;
+      carryDir = M3.norm(M3.sub(sp.strikePos, sp.windupPos));
+      hitPose = sp.poseHit;
+
+      keys = [
+        { t: sp.tSpawn - 0.02, pos: sp.spawnPos,  pose: sp.poseLaunch, facing: f0, alpha: 0.0,  dissolve: 0.0, squash: 0.78 },
+        // 1. Tight coiled spring launch!
+        { t: sp.tSpawn,        pos: sp.spawnPos,  pose: sp.poseLaunch, facing: f0, alpha: 0.94, dissolve: 0.0, squash: 0.78, cut: true },
+        // 2. Blazing vault/dash acceleration!
+        { t: tDash,            pos: sp.dashPos,   pose: sp.poseDash,   facing: f1, alpha: 0.96, dissolve: 0.0, squash: 1.12, e: 'outQuad' },
+        // 3. Full acrobatic mid-air somersault along wide curved arc!
+        { t: tMid,             pos: sp.midPos,    pose: sp.poseMid,    facing: f2, alpha: 0.98, dissolve: 0.0, squash: 0.90, arcY: sp.arcY, e: 'inOutQuad' },
+        // 4. Exaggerated anime anticipation windup_slash cocking tang dao way back!
+        { t: tWindup,          pos: sp.windupPos, pose: 'windup_slash', facing: f3, alpha: 0.98, dissolve: 0.0, squash: 0.84, e: 'inQuad' },
+        // 5. Explosive outExpo cleave impact!
+        { t: sp.tStrike,       pos: sp.strikePos, pose: sp.poseHit,    facing: f3, alpha: 1.00, dissolve: 0.0, squash: 1.18, e: 'outExpo' },
+      ];
+    }
+
+    // Momentum carry past strike point into billowing vermilion clonePoof!
+    const poofPos = [
+      sp.strikePos[0] + carryDir[0] * 0.85,
+      sp.strikePos[1] + carryDir[1] * 0.45 + 0.18,
+      sp.strikePos[2] + carryDir[2] * 0.85,
     ];
     const endPos = [
-      sp.strikePos[0] + 0.35,
-      sp.strikePos[1] + 0.25,
-      sp.strikePos[2] + 0.15,
+      poofPos[0] + carryDir[0] * 0.45,
+      poofPos[1] + 0.24,
+      poofPos[2] + carryDir[2] * 0.45,
     ];
-    const fn = POSES3D.makeActor(POSES3D.cloneBase(sp.id, { cuts: [sp.tSpawn] }), [
-      { t: sp.tSpawn - 0.02, pos: sp.spawnPos, pose: sp.poseStart, facing: face, alpha: 0.0,  dissolve: 0.0 },
-      { t: sp.tSpawn,        pos: sp.spawnPos, pose: sp.poseStart, facing: face, alpha: 0.94, dissolve: 0.0, cut: true },
-      { t: M3.lerp(sp.tSpawn, sp.tStrike, 0.52), pos: midPos, pose: sp.poseStart, facing: face, alpha: 0.95, dissolve: 0.0, e: 'inQuad' },
-      { t: sp.tStrike,       pos: sp.strikePos, pose: sp.poseHit, facing: face, alpha: 0.98, dissolve: 0.0, e: 'whip' },
-      { t: sp.tPoof,         pos: endPos, pose: sp.poseHit, facing: face, alpha: 0.82, dissolve: 0.50, e: 'outQuad' },
-      { t: sp.tPoof + 0.16,  pos: endPos, pose: sp.poseHit, facing: face, alpha: 0.0,  dissolve: 1.00, e: 'outExpo' },
-    ]);
+    keys.push(
+      { t: sp.tPoof,        pos: poofPos, pose: hitPose, facing: faceEnd, alpha: 0.86, dissolve: 0.48, squash: 1.05, e: 'outQuad' },
+      { t: sp.tPoof + 0.16, pos: endPos,  pose: hitPose, facing: faceEnd, alpha: 0.0,  dissolve: 1.00, e: 'outExpo' }
+    );
+
+    const fn = POSES3D.makeActor(POSES3D.cloneBase(sp.id, { cuts: [sp.tSpawn] }), keys);
     return { id: sp.id, fn, spec: sp };
   });
 
@@ -402,6 +492,7 @@
     { t0: 14.95, pos: [ 4.55, 3.60, -0.58], col: '#38e8ff', seed: 1495 }, // Codex off B9!
     { t0: 15.75, pos: [-4.58, 5.32, -2.18], col: '#ff5228', seed: 1575 },
     { t0: 16.25, pos: [-2.18, 6.72,  1.75], col: '#28e0ff', seed: 1625 }, // #2 Twin-Blade off B3!
+    { t0: 16.68, pos: [-4.68, 8.40,  3.05], col: '#ff3c14', seed: 1668 }, // Clone C boulder-relay kickoff off B8!
   ];
 
   const ACT2_HITS = [
@@ -519,18 +610,18 @@
       }
     }
 
-    // 8. Aerial Ephemeral Clones (A2, A, B, C, D) Lifecycle: Pop -> Smear -> Billowing Ink Smoke Poof!
+    // 8. Aerial Ephemeral Clones (A2, A, B, C, D) Lifecycle: Pop -> Blazing Vermilion Slash Ribbon -> Ink Smoke Poof!
     for (let i = 0; i < AERIAL_CLONES.length; i++) {
       const ca = AERIAL_CLONES[i];
       const sp = ca.spec;
       if (t >= sp.tSpawn && t < sp.tSpawn + 0.38) {
         VFX3D.shockRing(C, cam, sp.spawnPos, [0, 0.3, 0.95], t, sp.tSpawn, {
-          color: '#ff421c', r0: 0.18, r1: 2.2, dur: 0.32, width: 7,
+          color: '#ff421c', r0: 0.18, r1: 2.3, dur: 0.32, width: 7,
         });
       }
-      if (at >= sp.tSpawn + 0.05 && at <= sp.tPoof + 0.02) {
+      if (t >= sp.tSpawn + 0.10 && t <= sp.tPoof + 0.08) {
         VFX3D.slashRibbon(C, cam, ca.fn, at, {
-          color: '#ff421c', coreColor: '#fff4d8', dur: 0.13, samples: 10, widthScale: 1.08, alpha: 0.88, seed: sp.seed,
+          color: '#ff3410', coreColor: '#fff5d8', dur: 0.15, samples: 12, widthScale: 1.24, alpha: 0.94, seed: sp.seed,
         });
       }
       if (t >= sp.tPoof && t < sp.tPoof + 0.85) {

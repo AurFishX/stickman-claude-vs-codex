@@ -192,29 +192,29 @@
     // LOCOMOTION & AERIAL ACROBATICS
     // ------------------------------------------------------------------------
     dash_lean: makePose({
-      // Supersonic horizontal sprint lean: torso almost parallel to ground, blade trailing sparks!
-      pelvisY: 0.78, pelvisPitch: 0.56, hipTwist: 0.28,
-      spinePitch: 0.64, spineYaw: -0.24, spineRoll: 0.12,
-      headPitch: -0.54, headYaw: 0.24,
-      lFoot: { x:  0.56, y: 0.08, z: -0.18 },
-      rFoot: { x: -0.68, y: 0.34, z:  0.20 },
-      lHand: { x:  0.72, y: 1.12, z: -0.24 },
-      rHand: { x: -0.54, y: 1.08, z:  0.34 },
+      // Fierce low-crouching anime shinobi sprint (~58 deg forward dash lean, blade trailing sparks!)
+      pelvisY: 0.72, pelvisPitch: 0.68, hipTwist: 0.30,
+      spinePitch: 0.72, spineYaw: -0.26, spineRoll: 0.12,
+      headPitch: -0.62, headYaw: 0.26,
+      lFoot: { x:  0.58, y: 0.08, z: -0.18 },
+      rFoot: { x: -0.70, y: 0.34, z:  0.20 },
+      lHand: { x:  0.74, y: 1.06, z: -0.24 },
+      rHand: { x: -0.56, y: 1.02, z:  0.34 },
       wpn: { hand: 'R', pitch: -0.18, yaw: -2.88, roll: 0.10, len: 1.78, spin: 0 },
       squash: 1.16, eyeFlare: 0.95,
     }),
 
     air_leap: makePose({
-      // Dynamic mid-air spring vault: front knee tucked high, rear leg extended trailing
-      pelvisY: 1.08, pelvisPitch: 0.22, hipTwist: -0.25,
-      spinePitch: 0.20, spineYaw: -0.20, spineRoll: 0.10,
-      headPitch: -0.16, headYaw: 0.20,
-      lFoot: { x:  0.44, y: 0.62, z: -0.22 },
-      rFoot: { x: -0.52, y: 0.10, z:  0.24 },
-      lHand: { x:  0.58, y: 1.66, z: -0.28 },
-      rHand: { x: -0.34, y: 1.48, z:  0.38 },
-      wpn: { hand: 'R', pitch: 0.62, yaw: -2.10, roll: 0.22, len: 1.78, spin: 0 },
-      squash: 1.10, eyeFlare: 0.80,
+      // Fierce forward-diving shinobi vault: dynamic tucked front knee + whipped trailing leg!
+      pelvisY: 1.02, pelvisPitch: 0.50, hipTwist: -0.34,
+      spinePitch: 0.44, spineYaw: -0.26, spineRoll: 0.14,
+      headPitch: -0.42, headYaw: 0.26,
+      lFoot: { x:  0.42, y: 0.46, z: -0.22 },
+      rFoot: { x: -0.64, y: 0.14, z:  0.24 },
+      lHand: { x:  0.62, y: 1.54, z: -0.26 },
+      rHand: { x: -0.38, y: 1.42, z:  0.36 },
+      wpn: { hand: 'R', pitch: 0.45, yaw: -2.25, roll: 0.24, len: 1.78, spin: 0 },
+      squash: 1.12, eyeFlare: 0.88,
     }),
 
     air_flip: makePose({
@@ -829,6 +829,19 @@
    * Each keyframe: { t, pos:[x,y,z], pose:'name'|obj, facing, arcY, alpha,
    *                  dissolve, portalClipY, scale, eyeFlare, squash, e, cut, wpn }
    */
+  function toNumSeed(v, fallback) {
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    if (typeof v === 'string' && v.length > 0) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < v.length; i++) {
+        h ^= v.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return (h % 9973) + 1;
+    }
+    return fallback != null ? fallback : 1;
+  }
+
   function makeActor(base, keys) {
     const cuts = Array.isArray(base.cuts) ? base.cuts.slice() : [];
     const sorted = (keys || []).map((k, idx) => ({ k, idx }))
@@ -883,7 +896,10 @@
         eyeCol: base.eyeCol || '#ff3b1f',
         accentCol: base.accentCol || '#e63b1c',
         cuts,
-        seed: base.seed != null ? base.seed : (base.spiritId != null ? base.spiritId + 17 : (base.cloneId != null ? base.cloneId + 7 : 1)),
+        seed: toNumSeed(
+          base.seed != null ? base.seed : (base.spiritId != null ? base.spiritId + 17 : (base.cloneId != null ? base.cloneId : 1)),
+          1
+        ),
       };
     }
 
@@ -1026,10 +1042,43 @@
     return 'breaker';
   }
 
+  function hasCutInRange(cuts, tA, tB) {
+    if (!cuts || !cuts.length) return false;
+    for (let i = 0; i < cuts.length; i++) {
+      if (cuts[i] > tA && cuts[i] <= tB) return true;
+    }
+    return false;
+  }
+
+  function estimateSpeedXZ(actorFn, tau, cuts) {
+    if (typeof actorFn !== 'function') return 0;
+    const h = 0.02;
+    const cBack = hasCutInRange(cuts, tau - h, tau);
+    const cFwd  = hasCutInRange(cuts, tau, tau + h);
+    let stA, stB, dt;
+    if (!cBack && !cFwd) {
+      stA = actorFn(tau - h);
+      stB = actorFn(tau + h);
+      dt = h * 2;
+    } else if (!cFwd) {
+      stA = actorFn(tau);
+      stB = actorFn(tau + h);
+      dt = h;
+    } else if (!cBack) {
+      stA = actorFn(tau - h);
+      stB = actorFn(tau);
+      dt = h;
+    } else {
+      return 0;
+    }
+    if (!stA || !stB || !stA.pos || !stB.pos) return 0;
+    if ((stA.alpha != null && stA.alpha <= 0.01) || (stB.alpha != null && stB.alpha <= 0.01)) return 0;
+    return Math.hypot(stB.pos[0] - stA.pos[0], stB.pos[2] - stA.pos[2]) / dt;
+  }
+
   /**
-   * 140 BPM Role-Distinct Procedural Combat Life (100% deterministic pure function of t).
-   * Eliminates frozen idle mannequins between choreographed strikes while freezing
-   * rock-solid during hitstops (because t is action-clock `at`).
+   * 140 BPM Role-Distinct Procedural Combat Life + High-Speed Bipedal Sprint Stride
+   * (100% deterministic pure function of t; freezes dead-solid on hitstop).
    */
   const W_BEAT_140 = Math.PI * 2 * (140 / 60);
 
@@ -1040,7 +1089,6 @@
 
     const kind = st.kind || 'claude';
     const baseAmt = o.lifeAmt != null ? o.lifeAmt : (kind === 'clone' ? 0.35 : 1.0);
-    if (baseAmt <= 1e-4) return st;
 
     const p0 = st.pose;
     const posY = st.pos ? (st.pos[1] || 0) : 0;
@@ -1048,10 +1096,30 @@
     const flipMul = Math.abs(p0.pelvisPitch || 0) > 0.75 ? 0.18 : 1.0;
     const fadeMul = ((st.recallFade || 0) > 0.1 || (st.dissolve || 0) > 0.1) ? 0.18 : 1.0;
     const amt = baseAmt * Math.min(airMul, flipMul, fadeMul);
-    if (amt <= 1e-4) return st;
+
+    const speedXZ = o.speedXZ != null ? o.speedXZ : (o.speed != null ? o.speed : 0);
+    const pelvP = p0.pelvisPitch || 0;
+    const isSkidOrBrake = pelvP < 0
+      || (p0.wpn && p0.wpn.hand === 'BOTH' && (p0.wpn.pitch || 0) < -0.75);
+    const isShieldOrSnipe = (kind === 'spirit' && inferSpiritRole(st) === 'shield' && p0.lHand && p0.lHand.x > 0.76)
+      || (p0.wpn && p0.wpn.hand === 'BOTH' && Math.abs(p0.wpn.pitch || 0) < 0.12 && (p0.wpn.len || 0) >= 2.75 && p0.lHand && p0.lHand.x > 0.78);
+    const isMidSlash = Math.abs(p0.hipTwist || 0) > 0.58
+      || Math.abs(p0.spineYaw || 0) > 0.58
+      || (p0.rHand && p0.rHand.y < 0.72 && p0.wpn && (p0.wpn.pitch || 0) < -0.70)
+      || (p0.rHand && p0.rHand.y < 0.25)
+      || (p0.lHand && p0.lHand.y < 0.25);
+
+    const canSprint = o.noSprint !== true
+      && speedXZ > 2.4
+      && posY < 0.55
+      && pelvP > 0.25 && pelvP < 0.90
+      && !isSkidOrBrake && !isShieldOrSnipe && !isMidSlash
+      && (st.recallFade || 0) < 0.20;
+
+    if (amt <= 1e-4 && !canSprint) return st;
 
     const time = Number.isFinite(t) ? t : 0;
-    const seed = st.seed != null ? st.seed : (kind === 'codex' ? 11 : (kind === 'claude' ? 3 : 7));
+    const seed = toNumSeed(st.seed, kind === 'codex' ? 11 : (kind === 'claude' ? 3 : 7));
     const phi = o.phase != null ? o.phase : (seed * 1.61803398875);
 
     const wBeat = W_BEAT_140;
@@ -1068,74 +1136,100 @@
 
     let swayAmp = 0.032;
 
-    if (kind === 'spirit') {
-      const role = inferSpiritRole(st);
-      if (role === 'shield') {
-        // #1 Shield Vanguard: heavy grounded martial brace + pulsing hexagonal buckler
-        p.pelvisY    += s1 * 0.034 * amt;
-        p.lHand.x    += c1 * 0.045 * amt;
-        p.lHand.y    += s1 * 0.022 * amt;
-        p.rHand.y    += s1 * 0.018 * amt;
-        p.spinePitch += 0.030 * s1 * amt;
-        p.pelvisRoll += 0.024 * sHalf * amt;
-        p.hipTwist   += 0.034 * sHalf * amt;
-        if (!wpnGrounded) p.wpn.pitch += 0.022 * c1 * amt;
-        swayAmp = 0.032;
-      } else if (role === 'twinblade') {
-        // #2 Twin-Blade Striker: crisp double-time agile assassin bounce + opposing dagger sway
-        p.pelvisY    += s2 * 0.040 * amt;
-        p.lHand.y    += s1 * 0.048 * amt;
-        p.rHand.y    -= s1 * 0.048 * amt;
-        p.lHand.x    += c2 * 0.028 * amt;
-        p.rHand.x    -= c2 * 0.028 * amt;
-        p.hipTwist   += 0.090 * s1 * amt;
-        p.spineYaw   += 0.042 * c1 * amt;
-        p.pelvisRoll += 0.038 * s1 * amt;
-        p.spinePitch += 0.024 * c2 * amt;
-        swayAmp = 0.055;
-      } else if (role === 'breaker') {
-        // #3 Breaker: weighty powerhouse shoulder-sway + heavy greatsword heft
-        p.pelvisY    += s1 * 0.036 * amt;
-        p.spineRoll  += 0.045 * sHalf * amt;
-        p.pelvisRoll += 0.028 * sHalf * amt;
-        p.hipTwist   += 0.042 * cHalf * amt;
-        p.rHand.y    += s1 * 0.024 * amt;
-        p.lHand.y    += s1 * 0.020 * amt;
-        if (!wpnGrounded) p.wpn.pitch += 0.055 * c1 * amt;
-        swayAmp = 0.038;
-      } else {
-        // #4 Lancer: taut focused sniper breathing + subtle rail-lance micro-aim tracking
-        p.pelvisY    += s1 * 0.026 * amt;
-        p.spineYaw   += 0.050 * sHalf * amt;
-        p.hipTwist   += 0.026 * sHalf * amt;
-        p.pelvisRoll += 0.016 * cHalf * amt;
-        p.lHand.x    += c1 * 0.020 * amt;
-        if (!wpnGrounded) {
-          p.wpn.pitch += 0.030 * s1 * amt;
-          p.wpn.yaw   += 0.024 * cHalf * amt;
+    if (amt > 1e-4) {
+      if (kind === 'spirit') {
+        const role = inferSpiritRole(st);
+        if (role === 'shield') {
+          // #1 Shield Vanguard: heavy grounded martial brace + pulsing hexagonal buckler
+          p.pelvisY    += s1 * 0.034 * amt;
+          p.lHand.x    += c1 * 0.045 * amt;
+          p.lHand.y    += s1 * 0.022 * amt;
+          p.rHand.y    += s1 * 0.018 * amt;
+          p.spinePitch += 0.030 * s1 * amt;
+          p.pelvisRoll += 0.024 * sHalf * amt;
+          p.hipTwist   += 0.034 * sHalf * amt;
+          if (!wpnGrounded) p.wpn.pitch += 0.022 * c1 * amt;
+          swayAmp = 0.032;
+        } else if (role === 'twinblade') {
+          // #2 Twin-Blade Striker: crisp double-time agile assassin bounce + opposing dagger sway
+          p.pelvisY    += s2 * 0.040 * amt;
+          p.lHand.y    += s1 * 0.048 * amt;
+          p.rHand.y    -= s1 * 0.048 * amt;
+          p.lHand.x    += c2 * 0.028 * amt;
+          p.rHand.x    -= c2 * 0.028 * amt;
+          p.hipTwist   += 0.090 * s1 * amt;
+          p.spineYaw   += 0.042 * c1 * amt;
+          p.pelvisRoll += 0.038 * s1 * amt;
+          p.spinePitch += 0.024 * c2 * amt;
+          swayAmp = 0.055;
+        } else if (role === 'breaker') {
+          // #3 Breaker: weighty powerhouse shoulder-sway + heavy greatsword heft
+          p.pelvisY    += s1 * 0.036 * amt;
+          p.spineRoll  += 0.045 * sHalf * amt;
+          p.pelvisRoll += 0.028 * sHalf * amt;
+          p.hipTwist   += 0.042 * cHalf * amt;
+          p.rHand.y    += s1 * 0.024 * amt;
+          p.lHand.y    += s1 * 0.020 * amt;
+          if (!wpnGrounded) p.wpn.pitch += 0.055 * c1 * amt;
+          swayAmp = 0.038;
+        } else {
+          // #4 Lancer: taut focused sniper breathing + subtle rail-lance micro-aim tracking
+          p.pelvisY    += s1 * 0.026 * amt;
+          p.spineYaw   += 0.050 * sHalf * amt;
+          p.hipTwist   += 0.026 * sHalf * amt;
+          p.pelvisRoll += 0.016 * cHalf * amt;
+          p.lHand.x    += c1 * 0.020 * amt;
+          if (!wpnGrounded) {
+            p.wpn.pitch += 0.030 * s1 * amt;
+            p.wpn.yaw   += 0.024 * cHalf * amt;
+          }
+          swayAmp = 0.026;
         }
-        swayAmp = 0.026;
+      } else if (kind === 'codex') {
+        // Codex: regal commander poise + calm shoulder breath + rock-steady halberd
+        p.pelvisY    += sHalf * 0.022 * amt;
+        p.spinePitch += 0.016 * sHalf * amt;
+        p.pelvisRoll += 0.014 * cHalf * amt;
+        p.rHand.y    += sHalf * 0.016 * amt;
+        p.lHand.y    += sHalf * 0.012 * amt;
+        if (!wpnGrounded) p.wpn.pitch += 0.014 * cHalf * amt;
+        swayAmp = 0.022;
+      } else {
+        // Claude (1.0x) & Phantom Clones (0.35x idle): coiled feline martial-artist spring
+        p.pelvisY    += s1 * 0.032 * amt;
+        p.spinePitch += 0.024 * s1 * amt;
+        p.hipTwist   += 0.042 * sHalf * amt;
+        p.pelvisRoll += 0.026 * sHalf * amt;
+        p.rHand.y    += s1 * 0.028 * amt;
+        p.lHand.y    -= c1 * 0.024 * amt;
+        p.lHand.x    += s1 * 0.020 * amt;
+        if (!wpnGrounded) p.wpn.pitch += 0.028 * c1 * amt;
+        swayAmp = kind === 'clone' ? 0.020 : 0.042;
       }
-    } else if (kind === 'codex') {
-      // Codex: regal commander poise + calm shoulder breath + rock-steady halberd
-      p.pelvisY    += sHalf * 0.022 * amt;
-      p.spinePitch += 0.016 * sHalf * amt;
-      p.pelvisRoll += 0.014 * cHalf * amt;
-      p.rHand.y    += sHalf * 0.016 * amt;
-      p.lHand.y    += sHalf * 0.012 * amt;
-      if (!wpnGrounded) p.wpn.pitch += 0.014 * cHalf * amt;
-      swayAmp = 0.022;
-    } else {
-      // Claude (1.0x) & Shadow Clones (0.35x): coiled feline martial-artist spring
-      p.pelvisY    += s1 * 0.032 * amt;
-      p.spinePitch += 0.024 * s1 * amt;
-      p.hipTwist   += 0.042 * sHalf * amt;
-      p.pelvisRoll += 0.026 * sHalf * amt;
-      p.rHand.y    += s1 * 0.028 * amt;
-      p.lHand.y    -= c1 * 0.024 * amt;
-      p.lHand.x    += s1 * 0.020 * amt;
-      if (!wpnGrounded) p.wpn.pitch += 0.028 * c1 * amt;
-      swayAmp = kind === 'clone' ? 0.020 : 0.042;
+    }
+
+    // Explosive Procedural Bipedal Sprinting Stride Cycle (zero sliding figurines!)
+    if (canSprint) {
+      const dissolveKeep = 1 - clamp((st.dissolve || 0) * 1.4, 0, 1);
+      const runBlend = clamp((speedXZ - 2.4) / 4.5, 0, 1) * dissolveKeep;
+      if (runBlend > 0.01) {
+        const omega = 17.5 + clamp(speedXZ, 0, 16) * 0.45;
+        const ph = time * omega + seed * 1.9;
+        const sRun = Math.sin(ph);
+        const cRun = Math.cos(ph);
+
+        p.lFoot.x = lerp(p.lFoot.x,  sRun * 0.68, runBlend * 0.88);
+        p.lFoot.y = lerp(p.lFoot.y, Math.max(0,  cRun) * 0.42, runBlend * 0.88);
+        p.rFoot.x = lerp(p.rFoot.x, -sRun * 0.68, runBlend * 0.88);
+        p.rFoot.y = lerp(p.rFoot.y, Math.max(0, -cRun) * 0.42, runBlend * 0.88);
+        p.pelvisY += Math.abs(cRun) * 0.085 * runBlend;
+        p.hipTwist += sRun * 0.34 * runBlend;
+        p.spineYaw -= sRun * 0.24 * runBlend;
+        if (!p.wpn || p.wpn.hand !== 'BOTH') {
+          p.lHand.x += -sRun * 0.26 * runBlend;
+          p.lHand.y += Math.max(0, -cRun) * 0.14 * runBlend;
+        }
+      }
     }
 
     // Subtle grounded micro-footwork lateral weight shift (<= 0.055u) with planted-foot compensation
@@ -1143,8 +1237,8 @@
       && (st.portalEmergence == null || st.portalEmergence >= 0.92)
       && (st.recallFade || 0) <= 0.06
       && (st.dissolve || 0) <= 0.06;
-    const speedFade = o.speed != null ? clamp(1 - (o.speed - 0.8) / 2.2, 0, 1) : 1.0;
-    if (grounded && o.lateralSway !== false && speedFade > 0.02) {
+    const speedFade = clamp(1 - (speedXZ - 0.8) / 2.2, 0, 1);
+    if (grounded && o.lateralSway !== false && speedFade > 0.02 && amt > 1e-4) {
       const facing = Number.isFinite(p.facing) ? p.facing : 0;
       const lat = Math.sin(wBeat * 0.5 * time + phi * 1.31) * swayAmp * amt * speedFade;
       const rx = Math.sin(facing);
@@ -1258,6 +1352,87 @@
   }
 
   /**
+   * 5-Stage Martial-Arts Phantom Clone Attack Factory (100% pure deterministic actorFn).
+   * Stages: coiled emergence -> explosive launch -> high-speed curved approach (live sprint
+   * or aerial flip!) -> exaggerated windup anticipation -> full-body strike -> shatter!
+   */
+  function makeCloneAttack(spec) {
+    const s = spec || {};
+    const tSpawn  = s.tSpawn  != null ? s.tSpawn  : 0;
+    const tStrike = s.tStrike != null ? s.tStrike : (tSpawn + 0.65);
+    const tPoof   = s.tPoof   != null ? s.tPoof   : (tStrike + 0.16);
+    const dur = Math.max(0.08, tStrike - tSpawn);
+
+    const spawnPos  = s.spawnPos  ? [s.spawnPos[0],  s.spawnPos[1],  s.spawnPos[2]]  : [0, 0, 0];
+    const strikePos = s.strikePos ? [s.strikePos[0], s.strikePos[1], s.strikePos[2]] : [spawnPos[0] + 4.5, spawnPos[1], spawnPos[2]];
+
+    const dx0 = strikePos[0] - spawnPos[0];
+    const dz0 = strikePos[2] - spawnPos[2];
+    const dXZ = Math.hypot(dx0, dz0);
+    const dirX = dXZ > 1e-4 ? dx0 / dXZ : 1;
+    const dirZ = dXZ > 1e-4 ? dz0 / dXZ : 0;
+
+    const isAir = s.approach === 'air' || s.approach === 'dive' || spawnPos[1] > 0.65 || (s.arcY || 0) > 0.8;
+    const numSeed = toNumSeed(s.seed != null ? s.seed : s.id, 13);
+    const curveSide = (Math.floor(numSeed) % 2 === 0 ? 1 : -1) * Math.min(1.1, dXZ * 0.16);
+
+    const midPos = s.midPos
+      ? [s.midPos[0], s.midPos[1], s.midPos[2]]
+      : [
+          lerp(spawnPos[0], strikePos[0], 0.52) - dirZ * curveSide,
+          lerp(spawnPos[1], strikePos[1], 0.52) + (isAir ? Math.max(0.8, s.arcY || 1.1) : 0),
+          lerp(spawnPos[2], strikePos[2], 0.52) + dirX * curveSide,
+        ];
+
+    const endPos = s.endPos
+      ? [s.endPos[0], s.endPos[1], s.endPos[2]]
+      : [
+          strikePos[0] + dirX * 0.90,
+          strikePos[1],
+          strikePos[2] + dirZ * 0.90,
+        ];
+
+    const lerp3Local = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+    const fLaunch = Math.hypot(midPos[0] - spawnPos[0], midPos[2] - spawnPos[2]) > 0.05
+      ? facingBetween(spawnPos, midPos)
+      : facingBetween(spawnPos, strikePos);
+    const fHit = Math.hypot(strikePos[0] - midPos[0], strikePos[2] - midPos[2]) > 0.05
+      ? facingBetween(midPos, strikePos)
+      : fLaunch;
+
+    const poseHit = s.poseHit || (isAir ? 'clone_drop_slash' : 'slash_horiz');
+    const arcY = s.arcY != null ? s.arcY : (isAir ? 1.0 : 0);
+    const cuts = Array.isArray(s.cuts) ? s.cuts.slice() : [];
+    if (cuts.indexOf(tSpawn) < 0) cuts.push(tSpawn);
+
+    const launchPos = lerp3Local(spawnPos, midPos, 0.28);
+    const windupPos = lerp3Local(midPos, strikePos, 0.68);
+    const poofPos   = lerp3Local(strikePos, endPos, 0.65);
+
+    const keys = [
+      { t: tSpawn - 0.001, pos: spawnPos, pose: isAir ? 'air_flip' : 'crouch_coil', facing: fLaunch, alpha: 0, dissolve: 0 },
+      // 1) Coiled explosive emergence
+      { t: tSpawn, cut: true, pos: spawnPos, pose: isAir ? 'air_flip' : 'crouch_coil', facing: fLaunch, alpha: 1, dissolve: 0, squash: 0.78, eyeFlare: 0.95 },
+      // 2) Explosive launch
+      { t: tSpawn + 0.16 * dur, pos: launchPos, pose: isAir ? 'air_leap' : 'dash_lean', facing: fLaunch, alpha: 1, squash: 1.12, arcY: isAir ? arcY * 0.45 : 0, e: 'outQuad' },
+      // 3) High-speed curved approach (live bipedal sprint stride if grounded, aerial flip if airborne!)
+      { t: tSpawn + 0.52 * dur, pos: midPos, pose: isAir ? 'air_flip' : 'dash_lean', facing: fHit, alpha: 1, squash: 1.14, arcY: isAir ? arcY * 0.55 : 0, e: 'linear' },
+      // 4) Exaggerated anime anticipation windup
+      { t: tSpawn + 0.78 * dur, pos: windupPos, pose: 'windup_slash', facing: fHit, alpha: 1, squash: 0.84, eyeFlare: 1.0, e: 'inQuad' },
+      // 5) Explosive full-body strike follow-through -> momentum shatter!
+      { t: tStrike, pos: strikePos, pose: poseHit, facing: fHit, alpha: 1, dissolve: 0, squash: 1.18, eyeFlare: 1.0, e: 'outExpo' },
+      { t: tPoof, pos: poofPos, pose: poseHit, facing: fHit, alpha: 0.85, dissolve: 0.55, squash: 1.04, eyeFlare: 0.9, e: 'outQuad' },
+      { t: tPoof + 0.14, pos: endPos, pose: poseHit, facing: fHit, alpha: 0, dissolve: 1.0, squash: 1.0, eyeFlare: 0.0, e: 'linear' },
+    ];
+
+    const base = cloneBase(s.id != null ? s.id : 1, {
+      seed: numSeed,
+      cuts,
+    });
+    return makeActor(base, keys);
+  }
+
+  /**
    * True-3D depth-sorted painter rendering for actors + optional deferred items (e.g. boulders).
    * Integrates 140 BPM procedural Combat Life + Real-Time 3D Auto Look-At cleanly via stateless
    * wrapped actorFn(tau) so cloth ribbons, velocity smears, and weapons stay 100% synchronized.
@@ -1320,35 +1495,29 @@
       const baseSt = baseStates[i];
       if (!ent || !baseSt || baseSt.alpha <= 0.01 || baseSt.dissolve >= 0.995 || baseSt.recallFade >= 0.995) continue;
 
-      // Estimate approximate ground speed at `at` so micro-footwork lateral sway fades cleanly during dashes
-      const dtSpd = 0.03;
-      const stPrev = ent.fn(at - dtSpd);
-      let estSpeed = 0;
-      if (stPrev && stPrev.pos) {
-        estSpeed = Math.hypot(baseSt.pos[0] - stPrev.pos[0], baseSt.pos[2] - stPrev.pos[2]) / dtSpd;
-      }
-
-      const lifeOpts = {
+      const actorCuts = ent.fn.cuts || baseSt.cuts || [];
+      const baseLifeOpts = {
         noLife: !!(sOpts.noLife || ent.noLife),
+        noSprint: !!(sOpts.noSprint || ent.noSprint),
         lifeAmt: ent.lifeAmt != null ? ent.lifeAmt : sOpts.lifeAmt,
         phase: ent.lifePhase,
         lateralSway: ent.lateralSway,
-        speed: estSpeed,
       };
       const targetResolver = resolveTargetFn(ent, baseSt);
 
-      // Lightweight stateless wrapper so cloth ribbons, velocity smears & weapons read exact living pose!
+      // Lightweight stateless wrapper so cloth ribbons, velocity smears, stride & weapons stay 100% synced!
       const wrappedFn = (tau) => {
         const raw = (tau === at) ? baseSt : ent.fn(tau);
         if (!raw) return raw;
-        let out = applyCombatLife(raw, tau, lifeOpts);
+        const speedXZ = estimateSpeedXZ(ent.fn, tau, actorCuts);
+        let out = applyCombatLife(raw, tau, Object.assign({ speedXZ }, baseLifeOpts));
         if (targetResolver) {
           const tgtPos = targetResolver(tau);
           if (tgtPos) out = applyAutoTrack(out, tgtPos, ent);
         }
         return out;
       };
-      wrappedFn.cuts = ent.fn.cuts || baseSt.cuts;
+      wrappedFn.cuts = actorCuts;
       wrappedFn.base = ent.fn.base;
 
       const liveSt = wrappedFn(at);
@@ -1393,6 +1562,7 @@
     get,
     blend,
     makeActor,
+    makeCloneAttack,
     claudeBase,
     codexBase,
     cloneBase,

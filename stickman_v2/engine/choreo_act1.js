@@ -164,17 +164,22 @@
   ]);
 
   // --------------------------------------------------------------------------
-  // CLAUDE EPHEMERAL CLONE #1 (6.40 pop -> 6.90 flank kick -> 7.05 INSTANT POOF!)
+  // CLAUDE EPHEMERAL CLONE #1 (v4 Phantom Assassin 5-Stage Flank Burst!)
+  // 6.40 coiled split -> 6.52 sprint curve -> 6.74 air_flip -> 6.90 spin_heel_kick -> 7.05 poof!
   // --------------------------------------------------------------------------
   const clone1Fn = POSES3D.makeActor(POSES3D.cloneBase('c1_act1', { cuts: [6.40] }), [
-    { t: 6.38, pos: [-1.45, 0.15, -1.55], pose: 'dash_lean',      facing: 0.15, alpha: 0.0,  dissolve: 0.0 },
-    { t: 6.40, pos: [-1.45, 0.15, -1.55], pose: 'dash_lean',      facing: 0.15, alpha: 0.94, dissolve: 0.0, cut: true },
-    { t: 6.68, pos: [ 0.65, 0.35, -1.65], pose: 'air_leap',       facing: -0.78, alpha: 0.96, dissolve: 0.0, arcY: 0.45, e: 'inQuad' },
-    // 6.90 Surprise spinning flank kick into Codex's side/back!
-    { t: 6.90, pos: [ 1.52, 0.12, -0.78], pose: 'spin_heel_kick', facing: -1.42, alpha: 0.98, dissolve: 0.0, e: 'whip' },
-    // 7.05 IMMEDIATE vermilion ember shatter & smoke poof!
-    { t: 7.05, pos: [ 1.38, 0.28, -1.05], pose: 'spin_heel_kick', facing: -1.42, alpha: 0.85, dissolve: 0.48, e: 'outQuad' },
-    { t: 7.22, pos: [ 1.25, 0.45, -1.25], pose: 'spin_heel_kick', facing: -1.42, alpha: 0.0,  dissolve: 1.00, e: 'outExpo' },
+    { t: 6.38, pos: [-2.35, 0.00, -0.45], pose: 'crouch_coil',    facing:  0.42, alpha: 0.0,  dissolve: 0.0, squash: 0.78 },
+    // Stage 1 (6.40): Explosive coiled split bursting off Claude's flank!
+    { t: 6.40, pos: [-2.35, 0.00, -0.45], pose: 'crouch_coil',    facing:  0.42, alpha: 0.94, dissolve: 0.0, squash: 0.78, cut: true },
+    // Stage 2 (6.52): Blistering low bipedal sprint curving wide behind Codex's blindspot!
+    { t: 6.52, pos: [-0.65, 0.06, -2.15], pose: 'dash_lean',      facing:  0.10, alpha: 0.96, dissolve: 0.0, squash: 1.14, e: 'outQuad' },
+    // Stage 3 (6.74): Mid-air vaulting somersault & coiled kick windup arcing past Codex's back!
+    { t: 6.74, pos: [ 1.35, 0.85, -2.10], pose: 'air_flip',       facing: -1.12, alpha: 0.98, dissolve: 0.0, squash: 0.86, arcY: 0.55, e: 'inOutQuad' },
+    // Stage 4 (6.90): Explosive spin_heel_kick impact slamming into Codex's flank!
+    { t: 6.90, pos: [ 1.52, 0.16, -0.76], pose: 'spin_heel_kick', facing: -1.42, alpha: 1.00, dissolve: 0.0, squash: 1.18, e: 'outExpo' },
+    // Stage 5 (7.05): Momentum follow-through bursting into billowing vermilion smoke & embers!
+    { t: 7.05, pos: [ 1.36, 0.34, -1.12], pose: 'slash_horiz',    facing: -1.55, alpha: 0.86, dissolve: 0.48, squash: 1.06, e: 'outQuad' },
+    { t: 7.22, pos: [ 1.20, 0.52, -1.42], pose: 'slash_horiz',    facing: -1.65, alpha: 0.0,  dissolve: 1.00, e: 'outExpo' },
   ]);
 
   // --------------------------------------------------------------------------
@@ -551,9 +556,9 @@
           color: '#38e8ff', coreColor: '#e8ffff', dur: 0.14, samples: 12, widthScale: 1.12, alpha: 0.88,
         });
       }
-      if (at >= 6.44 && at <= 7.06) {
+      if (t >= 6.50 && t <= 7.08) {
         VFX3D.slashRibbon(C, cam, clone1Fn, at, {
-          color: '#ff421c', coreColor: '#fff4d8', dur: 0.14, samples: 10, widthScale: 1.08, alpha: 0.88, seed: 640,
+          color: '#ff3410', coreColor: '#fff5d8', dur: 0.15, samples: 12, widthScale: 1.24, alpha: 0.96, seed: 640,
         });
       }
       if (t >= 8.45 && t <= 10.10) {
@@ -562,14 +567,14 @@
         });
       }
 
-      // 6.40 Clone #1 spawn pop!
+      // 6.40 Clone #1 coiled split pop off Claude!
       if (t >= 6.39 && t < 6.82) {
-        focusWorld = [-1.45, 1.0, -1.55];
-        VFX3D.shockRing(C, cam, [-1.45, 0.95, -1.55], [0, 0.25, 0.96], t, 6.40, {
-          color: '#ff421c', r0: 0.18, r1: 2.4, dur: 0.35, width: 7,
+        focusWorld = [-2.35, 0.85, -0.45];
+        VFX3D.shockRing(C, cam, [-2.35, 0.80, -0.45], [0, 0.25, 0.96], t, 6.40, {
+          color: '#ff421c', r0: 0.18, r1: 2.5, dur: 0.35, width: 7,
         });
-        VFX3D.burstSparks(C, cam, [-1.45, 0.95, -1.55], t, 6.40, {
-          color: '#ff421c', coreColor: '#fff4d8', count: 18, speed: 8.0, dur: 0.36, seed: 640,
+        VFX3D.burstSparks(C, cam, [-2.35, 0.80, -0.45], t, 6.40, {
+          color: '#ff421c', coreColor: '#fff4d8', count: 20, speed: 8.5, dur: 0.36, seed: 640,
         });
       }
 
