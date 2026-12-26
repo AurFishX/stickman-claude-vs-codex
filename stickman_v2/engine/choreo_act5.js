@@ -20,8 +20,8 @@
   const claudeFn = POSES3D.makeActor(POSES3D.claudeBase({
     cuts: [46.00, 51.50, 54.50],
   }), [
-    // S11 Skyward Launch (seamless 46.00s handoff from Act IV) -> Apex Starburst -> Vertical Dive!
-    { t: 46.00, pos: [-8.6,  0.0,  0.35], pose: 'crouch_coil',    facing: 0.04, eyeFlare: 1.00, squash: 0.76 },
+    // S11 Skyward Launch (seamless 46.00s handoff from Act IV 4-Way Death Cage!) -> Apex Starburst -> Vertical Dive!
+    { t: 46.00, pos: [-8.6,  0.0,  0.35], pose: 'crouch_coil',    facing: 0.04, eyeFlare: 1.00, squash: 0.72 },
     { t: 46.22, pos: [-6.0,  6.5,  0.22], pose: 'air_leap',       facing: 0.0,  eyeFlare: 1.00, e: 'outExpo' },
     { t: 46.95, pos: [ 0.0, 18.8,  0.00], pose: 'star_dive_apex', facing: 0.0, eyeFlare: 1.00, arcY: 2.2, e: 'outCubic' },
     // Hovering at center of colossal 8-point vermilion starburst as 8 clones lock in!
@@ -50,8 +50,10 @@
   const codexFn = POSES3D.makeActor(POSES3D.codexBase({
     cuts: [46.00, 51.50, 54.50],
   }), [
-    // S11 Steps to center & thrusts halberd skyward channeling colossal cobalt beam!
-    { t: 46.00, pos: [5.0, 0.0, 0.0], pose: 'command_point',   facing: Math.PI, eyeFlare: 1.00 },
+    // S11 Seamless 46.00s handoff from Act IV [3.2,0,0] -> strides cleanly to [0,0,0] by 47.40s -> Sky Beam!
+    { t: 46.00, pos: [3.2, 0.0, 0.0], pose: 'command_point',   facing: Math.PI, eyeFlare: 1.00 },
+    { t: 46.38, pos: [2.5, 0.0, 0.0], pose: 'guard_codex',     facing: Math.PI, eyeFlare: 1.00,
+      poseOverrides: { headPitch: -0.58 }, e: 'outQuad' },
     { t: 47.40, pos: [0.0, 0.0, 0.0], pose: 'guard_codex',     facing: Math.PI, eyeFlare: 1.00, e: 'inOutCubic' },
     { t: 48.60, pos: [0.0, 0.0, 0.0], pose: 'sky_thrust_beam', facing: Math.PI, eyeFlare: 1.00, e: 'whip' },
     { t: 51.48, pos: [0.0, 0.0, 0.0], pose: 'sky_thrust_beam', facing: Math.PI, eyeFlare: 1.00, e: 'linear' },
@@ -135,46 +137,66 @@
   // --------------------------------------------------------------------------
   // CODEX'S 4 DISTINCT PERSISTENT SPECIALISTS (0.84–0.92x Codex height!)
   // #1 Shield, #2 Twin-Blade, #3 Breaker, #4 Lancer:
-  // Seamless handoff from Act IV (46.00s) -> 4-Point Diamond Beam Resonance ->
-  // Survive Nuclear Blast Intact -> Sequential Manual Recall into Closing Portal!
+  // Exact 46.00s handoff from Act IV 4-Way Converging Cage -> Skid & Look Up ->
+  // Bound into 4-Point Diamond Beam Resonance -> Survive Blast -> Anti-Stiffness
+  // Live Attentive Poise -> Sequential Manual Recall into Closing Portal!
   // --------------------------------------------------------------------------
   const RECALL_PORTAL_POS = [5.6, 1.95, -1.85];
 
   const SPIRIT_ACT5_SPECS = [
-    { id: 'sp1', role: 'shield',    weapon: 'shield',    act4Pos: [3.4, 0, -1.7], beamPos: [-2.6, 0, -2.2], standPos: [3.1, 0, -2.2],
-      act4Pose: 'shield_block',        beamPose: 'shield_block',    standPose: 'shield_block', tRecall: 55.60, seed: 5501 },
-    { id: 'sp2', role: 'twinblade', weapon: 'twinblade', act4Pos: [3.6, 0,  1.8], beamPos: [-2.6, 0,  2.2], standPos: [3.8, 0,  2.4],
-      act4Pose: 'twin_flurry',         beamPose: 'sky_thrust_beam', standPose: 'twin_flurry',  tRecall: 55.95, seed: 5502 },
-    { id: 'sp3', role: 'breaker',   weapon: 'breaker',   act4Pos: [5.8, 0, -3.5], beamPos: [ 2.6, 0, -2.2], standPos: [6.4, 0, -2.6],
-      act4Pose: 'spirit_ready_unison', beamPose: 'sky_thrust_beam', standPose: 'spirit_guard', tRecall: 56.30, seed: 5503 },
-    { id: 'sp4', role: 'lancer',    weapon: 'lancer',    act4Pos: [6.4, 0,  3.6], beamPos: [ 2.6, 0,  2.2], standPos: [7.1, 0,  2.0],
-      act4Pose: 'lancer_snipe',        beamPose: 'sky_thrust_beam', standPose: 'lancer_snipe', tRecall: 56.65, seed: 5504 },
+    { id: 'sp1', role: 'shield',    weapon: 'shield',
+      act4Pos: [-5.8, 0, -0.9], skidPos: [-6.3, 0, -0.95], beamPos: [-2.6, 0, -2.2], settlePos: [2.4, 0, -2.0], standPos: [3.1, 0, -2.2],
+      act4Pose: 'shield_bash',    act4Face: Math.PI - 0.16, beamPose: 'shield_block',    standPose: 'shield_block', tRecall: 55.60, seed: 5501 },
+    { id: 'sp2', role: 'twinblade', weapon: 'twinblade',
+      act4Pos: [-6.2, 0,  2.1], skidPos: [-6.7, 0,  1.80], beamPos: [-2.6, 0,  2.2], settlePos: [3.1, 0,  2.2], standPos: [3.8, 0,  2.4],
+      act4Pose: 'twin_flurry',    act4Face: Math.PI + 0.48, beamPose: 'sky_thrust_beam', standPose: 'twin_flurry',  tRecall: 55.95, seed: 5502 },
+    { id: 'sp3', role: 'breaker',   weapon: 'breaker',
+      act4Pos: [-6.4, 0, -2.4], skidPos: [-6.8, 0, -2.10], beamPos: [ 2.6, 0, -2.2], settlePos: [5.5, 0, -2.4], standPos: [6.4, 0, -2.6],
+      act4Pose: 'breaker_cleave', act4Face: Math.PI - 0.44, beamPose: 'sky_thrust_beam', standPose: 'spirit_guard', tRecall: 56.30, seed: 5503 },
+    { id: 'sp4', role: 'lancer',    weapon: 'lancer',
+      act4Pos: [-2.4, 0,  1.9], skidPos: [-2.7, 0,  1.85], beamPos: [ 2.6, 0,  2.2], settlePos: [6.2, 0,  1.9], standPos: [7.1, 0,  2.0],
+      act4Pose: 'lancer_snipe',   act4Face: Math.PI + 0.24, beamPose: 'sky_thrust_beam', standPose: 'lancer_snipe', tRecall: 56.65, seed: 5504 },
   ];
 
   const SPIRIT_ACT5_ACTORS = SPIRIT_ACT5_SPECS.map((sp, idx) => {
     const faceBeam = POSES3D.facingBetween(sp.beamPos, [0, 0, 0]);
+    const faceRetreat = POSES3D.facingBetween(sp.skidPos, sp.beamPos);
+    const facePortal = POSES3D.facingBetween(sp.standPos, RECALL_PORTAL_POS);
+    const alertShiftPose = idx === 2 ? 'spirit_ready_unison' : sp.standPose;
     // Deliberately omit `scale` on keys so POSES3D.makeActor preserves exact 0.84–0.92x Codex scaling!
     const fn = POSES3D.makeActor(POSES3D.spiritBase(idx, sp.weapon, { cuts: [46.00, 51.50, 54.50] }), [
-      // S11 Seamless handoff from Act IV -> 4-Point Diamond Resonance around Codex!
-      // (#1 Shield holds forward barrier stance; #2/#3/#4 channel skyward beam resonance!)
-      { t: 46.00, pos: sp.act4Pos,  pose: sp.act4Pose,  facing: Math.PI,  alpha: 1.0 },
-      { t: 47.45, pos: sp.beamPos,  pose: sp.standPose, facing: faceBeam, alpha: 1.0, e: 'inOutCubic' },
-      { t: 48.60, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, eyeFlare: 1.0, e: 'whip' },
-      { t: 51.48, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, eyeFlare: 1.0, e: 'linear' },
+      // S11 Seamless 46.00s handoff from Act IV 4-Way Death Cage -> Skid halt craning skyward!
+      { t: 46.00, pos: sp.act4Pos, pose: sp.act4Pose,  facing: sp.act4Face, alpha: 1.0, eyeFlare: 1.0 },
+      { t: 46.26, pos: sp.skidPos, pose: sp.standPose, facing: sp.act4Face, alpha: 1.0, squash: 0.88, eyeFlare: 1.0,
+        poseOverrides: { headPitch: -0.62, spinePitch: -0.10 }, e: 'outExpo' },
+      // Athletic upright bound cleanly back to 4-point diamond beam resonance by 47.55s! (ZERO inverted legs!)
+      { t: 46.92, pos: M3.lerp3(sp.skidPos, sp.beamPos, 0.52), pose: 'spirit_charge', facing: faceRetreat,
+        arcY: 1.15 + idx * 0.12, alpha: 1.0, eyeFlare: 1.0, e: 'inOutQuad' },
+      { t: 47.55, pos: sp.beamPos, pose: sp.standPose, facing: faceBeam, alpha: 1.0, squash: 0.90, eyeFlare: 1.0, e: 'slam' },
+      { t: 47.82, pos: sp.beamPos, pose: sp.standPose, facing: faceBeam, alpha: 1.0, squash: 1.00, eyeFlare: 1.0, e: 'outCubic' },
+      // 48.60 4-Point Diamond Beam Resonance (#1 Shield holds barrier; #2/#3/#4 thrust skyward!)
+      { t: 48.60, pos: sp.beamPos, pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, eyeFlare: 1.0, e: 'whip' },
+      { t: 51.48, pos: sp.beamPos, pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, eyeFlare: 1.0, e: 'linear' },
 
-      // S12 Survive nuclear shockwave completely intact -> reform cleanly around taller Codex!
-      { t: 51.50, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, cut: true },
-      { t: 51.80, pos: sp.beamPos,  pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, squash: 0.85, e: 'snap' },
-      { t: 53.05, pos: sp.standPos, pose: sp.standPose, facing: Math.PI,  alpha: 1.0, e: 'outExpo' },
-      { t: 54.48, pos: sp.standPos, pose: sp.standPose, facing: Math.PI,  alpha: 1.0, e: 'linear' },
+      // S12 Survive nuclear shockwave intact -> grounded skid-settle back around taller Codex!
+      { t: 51.50, pos: sp.beamPos,   pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, cut: true },
+      { t: 51.80, pos: sp.beamPos,   pose: sp.beamPose,  facing: faceBeam, alpha: 1.0, squash: 0.84, e: 'snap' },
+      { t: 52.85, pos: sp.settlePos, pose: 'skid_brake', facing: Math.PI,  alpha: 1.0, squash: 0.90, e: 'outExpo' },
+      { t: 53.55, pos: sp.standPos,  pose: sp.standPose, facing: Math.PI,  alpha: 1.0, squash: 0.92, e: 'outCubic' },
+      { t: 54.48, pos: sp.standPos,  pose: sp.standPose, facing: Math.PI,  alpha: 1.0, squash: 1.00, eyeFlare: 0.90, e: 'outQuad' },
 
-      // S13 Standing solidly STILL ALIVE until Codex explicitly recalls #1 -> #2 -> #3 -> #4!
-      { t: 54.50, pos: sp.standPos, pose: sp.standPose, facing: Math.PI, alpha: 1.0, recallFade: 0.0 },
-      { t: sp.tRecall - 0.15, pos: sp.standPos, pose: sp.standPose, facing: Math.PI, alpha: 1.0, recallFade: 0.0 },
-      { t: sp.tRecall,        pos: sp.standPos, pose: 'spirit_salute_recall', facing: Math.PI, alpha: 1.0, recallFade: 0.0, e: 'outCubic' },
+      // S13 Anti-Stiffness Live Attentive Poise -> Crisp Turn-to-Portal Salute -> Helical Recall!
+      { t: 54.50, pos: sp.standPos,  pose: sp.standPose,    facing: Math.PI, alpha: 1.0, recallFade: 0.0, eyeFlare: 0.88 },
+      // Subtle grounded weight-shift & vigilant weapon poise as Codex raises closing seal (55.20s)
+      { t: 55.22, pos: [sp.standPos[0] + (idx % 2 === 0 ? -0.06 : 0.06), 0, sp.standPos[2]],
+        pose: alertShiftPose, facing: Math.PI + (idx % 2 === 0 ? -0.08 : 0.08), alpha: 1.0, recallFade: 0.0, eyeFlare: 0.92, e: 'inOutSine' },
+      { t: sp.tRecall - 0.18, pos: sp.standPos, pose: sp.standPose, facing: M3.lerp(Math.PI, facePortal, 0.35),
+        alpha: 1.0, recallFade: 0.0, eyeFlare: 0.94, e: 'inOutCubic' },
+      // Crisp knightly salute turning toward Codex's portal right on recall cue!
+      { t: sp.tRecall,        pos: sp.standPos, pose: 'spirit_salute_recall', facing: facePortal, alpha: 1.0, recallFade: 0.0, eyeFlare: 1.0, e: 'outCubic' },
       // Smoothly dematerializes into 3D helical cyan-ink ribbon pulled straight into Codex's closing portal!
       { t: sp.tRecall + 0.58, pos: M3.lerp3(sp.standPos, RECALL_PORTAL_POS, 0.25),
-        pose: 'spirit_salute_recall', facing: Math.PI, alpha: 0.0, recallFade: 1.0, e: 'inCubic' },
+        pose: 'spirit_salute_recall', facing: facePortal, alpha: 0.0, recallFade: 1.0, e: 'inCubic' },
     ]);
     return { id: sp.id, spec: sp, fn };
   });
@@ -185,13 +207,13 @@
   function buildCamera(t, at, trauma) {
     let cam;
     if (t < 46.75) {
-      // S13 Launch: Camera rockets upward from behind Claude into the stormy zenith!
+      // S11 Unbroken Launch Take: Seamlessly rockets upward from Act IV's 46.00s closing-cage camera straight into the 90° zenith!
       const u = M3.E.inOutCubic(M3.inv(46.00, 46.75, t));
       cam = CAM3D.make({
-        pos: M3.lerp3([-6.8, 2.2, 10.5], [0.0, 26.8, 2.2], u),
-        target: M3.lerp3([-2.0, 6.5, 0.0], [0.0, 2.0, 0.0], u),
-        fov: M3.lerp(46, 58, u),
-        roll: M3.lerp(-0.08, 0.0, u),
+        pos: M3.lerp3([-7.25, 1.24, 7.85], [0.0, 26.8, 2.2], u),
+        target: M3.lerp3([-7.15, 1.15, 0.12], [0.0, 2.0, 0.0], u),
+        fov: M3.lerp(50, 58, u),
+        roll: M3.lerp(-0.13, 0.0, u),
       });
     } else if (t < 49.40) {
       // S13 VERTIGINOUS ~87° TOP-DOWN BIRD'S-EYE STARBURST POV!

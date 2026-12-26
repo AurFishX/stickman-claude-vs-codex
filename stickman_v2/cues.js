@@ -93,8 +93,11 @@
       { t: 13.45, type: 'slit_open',       strength: 0.95 }, // Codex mid-air 0.3s snappy spatial slit #2 -> #2 Twin-Blade!
       { t: 13.85, type: 'whoosh',          strength: 0.85 }, // #2 Twin-Blade darts across boulders!
       { t: 14.15, type: 'clash',           strength: 0.85 }, // Claude parries #2 Twin-Blade mid-air
+      { t: 14.28, type: 'clone_pop',       strength: 0.80 }, // Concurrent Clone A2 keeps #1 Shield actively fighting!
       { t: 14.55, type: 'clone_pop',       strength: 0.88 }, // Claude pops aerial Clone A off rock kick!
       { t: 14.62, type: 'rock_kick',       strength: 0.78 },
+      { t: 14.80, type: 'shield_clang',    strength: 0.84 }, // #1 Shield intercepts Clone A2 mid-boulder!
+      { t: 14.94, type: 'clone_poof',      strength: 0.76 },
       { t: 15.10, type: 'clash',           strength: 0.90 }, // Clone A trades flurry with #2 Twin-Blade
       { t: 15.25, type: 'clone_poof',      strength: 0.82 }, // Clone A bursts into smoke blinding Twin-Blade!
       { t: 15.75, type: 'rock_kick',       strength: 0.80 },
@@ -104,7 +107,10 @@
       { t: 17.05, type: 'clone_poof',      strength: 0.82 }, // Clone B shatters on shield!
       { t: 17.65, type: 'clash',           strength: 0.90 }, // Clone C intercepts Codex mid-air!
       { t: 17.80, type: 'clone_poof',      strength: 0.82 }, // Clone C shatters in embers!
+      { t: 18.02, type: 'clone_pop',       strength: 0.82 }, // Concurrent Clone D keeps #1 Shield engaged!
       { t: 18.45, type: 'sonic_dash',      strength: 0.92 }, // Real Claude bursts through drifting ink smoke!
+      { t: 18.62, type: 'shield_clang',    strength: 0.84 }, // #1 Shield smashes Clone D aside!
+      { t: 18.78, type: 'clone_poof',      strength: 0.76 },
       { t: 19.20, type: 'clash',           strength: 0.92 }, // Claude cross-slashes past #2 Twin-Blade!
       { t: 19.95, type: 'whoosh_heavy',    strength: 0.95 },
       { t: 20.40, type: 'impact_heavy',    strength: 1.00 }, // Claude overhead aerial cleave spikes Codex down (bw_red hitstop!)
@@ -127,27 +133,36 @@
       { t: 26.40, type: 'slit_open',       strength: 0.98 }, // Codex snappy backhand spatial slit #3 -> #3 Breaker!
       { t: 26.85, type: 'impact_heavy',    strength: 1.00 }, // #3 Breaker horizontally cleaves Clones 4 & 5 in ONE swing (bw_cyan hitstop!)
       { t: 27.02, type: 'clone_poof',      strength: 0.92 }, // Dual clone shatter in slow-mo!
+      { t: 27.38, type: 'shield_clang',    strength: 0.84 }, // Concurrent #1 Shield blocks flank clone during follow-through!
+      { t: 27.52, type: 'clone_poof',      strength: 0.78 },
       { t: 27.95, type: 'skid',            strength: 0.70 },
-      { t: 28.45, type: 'clash',           strength: 0.85 }, // Real Claude tests #3 Breaker's greatsword
+      { t: 28.45, type: 'clash',           strength: 0.85 }, // Real Claude tests #3 Breaker's greatsword while #1/#2 flank!
       { t: 29.25, type: 'slit_open',       strength: 0.98 }, // Codex snappy finger-flick slit #4 -> #4 Lancer!
       { t: 29.75, type: 'rail_shot',       strength: 1.00 }, // #4 Lancer supersonic piercing rail-lance beam!
-      { t: 30.55, type: 'clone_pop',       strength: 0.92 }, // 3v4 TEAM BRAWL: Claude pops 3 fast clones!
+      { t: 30.55, type: 'clone_pop',       strength: 0.92 }, // 5v4 TEAM BRAWL: Claude pops rapid staggered clones!
       { t: 30.70, type: 'clone_pop',       strength: 0.90 },
       { t: 30.85, type: 'clone_pop',       strength: 0.90 },
+      { t: 31.10, type: 'clone_pop',       strength: 0.86 }, // Extra concurrent clone for #3 Breaker
       { t: 31.35, type: 'clash',           strength: 0.88 }, // Team clash 1 (#2 Twin-Blade vs Clone)
+      { t: 31.55, type: 'clone_pop',       strength: 0.86 }, // Extra concurrent clone for #4 Lancer
+      { t: 31.65, type: 'clash',           strength: 0.88 }, // Concurrent #3 Breaker cleave
       { t: 31.85, type: 'clone_poof',      strength: 0.82 },
+      { t: 32.05, type: 'clone_poof',      strength: 0.80 },
       { t: 32.35, type: 'shield_clang',    strength: 0.92 }, // Team clash 2 (#1 Shield + #4 Lancer vs Clone)
       { t: 32.75, type: 'clone_poof',      strength: 0.82 },
+      { t: 32.95, type: 'rail_shot',       strength: 0.88 }, // Covering #4 Lancer rail-lance burst in brawl!
+      { t: 33.15, type: 'clone_poof',      strength: 0.80 },
       { t: 33.40, type: 'clash_big',       strength: 0.95 }, // Team clash 3 (#3 Breaker + Codex vs Clone + Claude)
       { t: 33.80, type: 'clone_poof',      strength: 0.85 },
       { t: 34.45, type: 'skid',            strength: 0.72 }, // All 4 Codex units stand intact!
 
-      // --- ACT IV: 4-Role Squad Relay Combo & Second-Command Persistence (35.0 – 46.0s) ---
+      // --- ACT IV: Concurrent 4-Role Pincer -> Second Command -> 4-Way Converging Rush (35.0 – 46.0s) ---
       { t: 35.10, type: 'palm_slam',       strength: 0.85 }, // Tactical domain shift into deep indigo night
       { t: 35.40, type: 'command_zap',     strength: 0.98 }, // Codex Command Tether #1 to all 4 specialists!
-      { t: 36.15, type: 'rail_shot',       strength: 0.95 }, // Relay 1: #4 Lancer piercing rail-pin!
+      { t: 36.15, type: 'rail_shot',       strength: 0.95 }, // Relay 1: #4 Lancer piercing rail-pin while #1/#2/#3 sprint!
       { t: 36.75, type: 'whoosh',          strength: 0.85 },
       { t: 37.00, type: 'clash',           strength: 0.92 }, // Relay 2: #2 Twin-Blade blitz uppercut juggle!
+      { t: 37.45, type: 'rail_shot',       strength: 0.82 }, // Concurrent #4 Lancer mid-air suppression bolt!
       { t: 37.85, type: 'shield_clang',    strength: 0.96 }, // Relay 3: #1 Shield heavy buckler intercept slam!
       { t: 38.40, type: 'clone_pop',       strength: 0.92 }, // Emergency: Claude pops 2 decoy clones!
       { t: 38.52, type: 'clone_pop',       strength: 0.88 },
@@ -155,11 +170,14 @@
       { t: 38.98, type: 'clone_poof',      strength: 0.92 }, // Both decoys burst into ink smoke covering Claude's escape!
       { t: 39.55, type: 'skid',            strength: 0.88 },
       { t: 39.90, type: 'blade_brake',     strength: 0.88 }, // Claude plants katana carving sparks into stone!
-      // Persistence & Reuse Beat!
-      { t: 41.90, type: 'armor_lock',      strength: 0.80 }, // #1 Shield & #2 Twin-Blade lock back into formation!
+      // Persistence Lock -> Command #2 -> 4-Way Converging Death-Rush Forcing Claude Skyward!
+      { t: 41.90, type: 'armor_lock',      strength: 0.80 }, // #1 Shield & #2 Twin-Blade slide-lock into formation!
       { t: 42.15, type: 'armor_lock',      strength: 0.82 }, // #3 Breaker & #4 Lancer lock into diamond flank!
       { t: 43.50, type: 'command_zap',     strength: 1.00 }, // Codex Command Tether #2 — RE-TASKING PERSISTENT SQUAD!
-      { t: 43.95, type: 'war_hum',         strength: 0.90, dur: 1.4 }, // All 4 raise signature weapons in unison!
+      { t: 43.85, type: 'sonic_dash',      strength: 0.96 }, // ALL 4 SPECIALISTS EXPLODE FORWARD IN 4-VECTOR RUSH!
+      { t: 44.35, type: 'rail_shot',       strength: 0.92 }, // #4 Lancer pins Claude's rear escape lane!
+      { t: 44.85, type: 'whoosh_heavy',    strength: 0.94 }, // #1 Shield / #2 Twin-Blade / #3 Breaker closing jaws!
+      { t: 45.55, type: 'clash',           strength: 0.92 }, // Claude parries closing pinch -> forced skyward at 46.0s!
 
       // --- ACT V: 90° Starburst Climax, Nuclear Contrast & Explicit Manual Recall (46.0 – 60.0s) ---
       { t: 46.10, type: 'sonic_dash',      strength: 0.95 }, // Claude launches skyward!

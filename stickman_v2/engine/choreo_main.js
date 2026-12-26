@@ -29,14 +29,15 @@
   }
 
   // --------------------------------------------------------------------------
-  // PEAK RAPID-STRIKE WINDOWS FOR SUBTLE 15FPS ANIME "ON-TWOS" STEPPING (v2)
+  // PEAK RAPID-STRIKE WINDOWS FOR SUBTLE 15FPS ANIME "ON-TWOS" STEPPING (v3)
   // --------------------------------------------------------------------------
   const ON_TWOS_WINDOWS = [
     [ 4.36,  6.18], // S03 270° Orbit Flurry
     [ 8.20, 10.10], // S04 First Sub-Agent Exchange (#1 Shield & Codex CQC)
     [23.50, 26.80], // S07 Clone Wave Blitz (#3 Breaker debut)
     [30.80, 34.20], // S08 3v4 Multi-Agent Team Brawl
-    [36.00, 38.70], // S09 4-Role Squad Relay Combo
+    [36.00, 38.70], // S09 Concurrent 4-Vector Squad Pincer
+    [43.85, 45.95], // S10 4-Way Converging Death-Rush!
   ];
 
   function inOnTwosWindow(t) {

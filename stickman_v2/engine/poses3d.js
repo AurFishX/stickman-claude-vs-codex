@@ -996,14 +996,278 @@
     return Math.atan2(-dz, dx);
   }
 
+  function clamp(x, a, b) {
+    return x < a ? a : (x > b ? b : x);
+  }
+
+  function wrapPi(a) {
+    let d = (a + Math.PI) % (Math.PI * 2);
+    if (d < 0) d += Math.PI * 2;
+    return d - Math.PI;
+  }
+
+  function clonePosePreserve(p) {
+    const src = p || {};
+    const out = Object.assign({}, src);
+    out.lFoot = src.lFoot ? Object.assign({}, src.lFoot) : { x: -0.18, y: 0.0, z: -0.18 };
+    out.rFoot = src.rFoot ? Object.assign({}, src.rFoot) : { x:  0.20, y: 0.0, z:  0.18 };
+    out.lHand = src.lHand ? Object.assign({}, src.lHand) : { x:  0.14, y: 1.12, z: -0.32 };
+    out.rHand = src.rHand ? Object.assign({}, src.rHand) : { x:  0.26, y: 1.10, z:  0.32 };
+    out.wpn   = src.wpn   ? Object.assign({}, src.wpn)   : { hand: 'R', pitch: 0, yaw: 0, roll: 0, len: 1.75, spin: 0 };
+    return out;
+  }
+
+  function inferSpiritRole(st) {
+    const raw = (st && (st.spiritRole || st.weaponType)) || 'breaker';
+    const r = String(raw).toLowerCase();
+    if (r === 'shield' || r === 'twinblade' || r === 'breaker' || r === 'lancer') return r;
+    if (r === 'poleaxe') return 'shield';
+    if (r === 'spear') return 'lancer';
+    return 'breaker';
+  }
+
+  /**
+   * 140 BPM Role-Distinct Procedural Combat Life (100% deterministic pure function of t).
+   * Eliminates frozen idle mannequins between choreographed strikes while freezing
+   * rock-solid during hitstops (because t is action-clock `at`).
+   */
+  const W_BEAT_140 = Math.PI * 2 * (140 / 60);
+
+  function applyCombatLife(st, t, opts) {
+    if (!st || !st.pose) return st;
+    const o = opts || {};
+    if (o.noLife) return st;
+
+    const kind = st.kind || 'claude';
+    const baseAmt = o.lifeAmt != null ? o.lifeAmt : (kind === 'clone' ? 0.35 : 1.0);
+    if (baseAmt <= 1e-4) return st;
+
+    const p0 = st.pose;
+    const posY = st.pos ? (st.pos[1] || 0) : 0;
+    const airMul = posY > 2.0 ? 0.18 : (posY > 0.65 ? lerp(1.0, 0.18, (posY - 0.65) / 1.35) : 1.0);
+    const flipMul = Math.abs(p0.pelvisPitch || 0) > 0.75 ? 0.18 : 1.0;
+    const fadeMul = ((st.recallFade || 0) > 0.1 || (st.dissolve || 0) > 0.1) ? 0.18 : 1.0;
+    const amt = baseAmt * Math.min(airMul, flipMul, fadeMul);
+    if (amt <= 1e-4) return st;
+
+    const time = Number.isFinite(t) ? t : 0;
+    const seed = st.seed != null ? st.seed : (kind === 'codex' ? 11 : (kind === 'claude' ? 3 : 7));
+    const phi = o.phase != null ? o.phase : (seed * 1.61803398875);
+
+    const wBeat = W_BEAT_140;
+    const s1 = Math.sin(wBeat * time + phi);
+    const c1 = Math.cos(wBeat * time + phi);
+    const sHalf = Math.sin(wBeat * 0.5 * time + phi * 0.73);
+    const cHalf = Math.cos(wBeat * 0.5 * time + phi * 0.73);
+    const s2 = Math.sin(wBeat * 2.0 * time + phi);
+    const c2 = Math.cos(wBeat * 2.0 * time + phi);
+
+    const p = clonePosePreserve(p0);
+    const pos = st.pos ? [st.pos[0], st.pos[1], st.pos[2]] : [0, 0, 0];
+    const wpnGrounded = p.wpn && p.wpn.hand === 'GROUND';
+
+    let swayAmp = 0.032;
+
+    if (kind === 'spirit') {
+      const role = inferSpiritRole(st);
+      if (role === 'shield') {
+        // #1 Shield Vanguard: heavy grounded martial brace + pulsing hexagonal buckler
+        p.pelvisY    += s1 * 0.034 * amt;
+        p.lHand.x    += c1 * 0.045 * amt;
+        p.lHand.y    += s1 * 0.022 * amt;
+        p.rHand.y    += s1 * 0.018 * amt;
+        p.spinePitch += 0.030 * s1 * amt;
+        p.pelvisRoll += 0.024 * sHalf * amt;
+        p.hipTwist   += 0.034 * sHalf * amt;
+        if (!wpnGrounded) p.wpn.pitch += 0.022 * c1 * amt;
+        swayAmp = 0.032;
+      } else if (role === 'twinblade') {
+        // #2 Twin-Blade Striker: crisp double-time agile assassin bounce + opposing dagger sway
+        p.pelvisY    += s2 * 0.040 * amt;
+        p.lHand.y    += s1 * 0.048 * amt;
+        p.rHand.y    -= s1 * 0.048 * amt;
+        p.lHand.x    += c2 * 0.028 * amt;
+        p.rHand.x    -= c2 * 0.028 * amt;
+        p.hipTwist   += 0.090 * s1 * amt;
+        p.spineYaw   += 0.042 * c1 * amt;
+        p.pelvisRoll += 0.038 * s1 * amt;
+        p.spinePitch += 0.024 * c2 * amt;
+        swayAmp = 0.055;
+      } else if (role === 'breaker') {
+        // #3 Breaker: weighty powerhouse shoulder-sway + heavy greatsword heft
+        p.pelvisY    += s1 * 0.036 * amt;
+        p.spineRoll  += 0.045 * sHalf * amt;
+        p.pelvisRoll += 0.028 * sHalf * amt;
+        p.hipTwist   += 0.042 * cHalf * amt;
+        p.rHand.y    += s1 * 0.024 * amt;
+        p.lHand.y    += s1 * 0.020 * amt;
+        if (!wpnGrounded) p.wpn.pitch += 0.055 * c1 * amt;
+        swayAmp = 0.038;
+      } else {
+        // #4 Lancer: taut focused sniper breathing + subtle rail-lance micro-aim tracking
+        p.pelvisY    += s1 * 0.026 * amt;
+        p.spineYaw   += 0.050 * sHalf * amt;
+        p.hipTwist   += 0.026 * sHalf * amt;
+        p.pelvisRoll += 0.016 * cHalf * amt;
+        p.lHand.x    += c1 * 0.020 * amt;
+        if (!wpnGrounded) {
+          p.wpn.pitch += 0.030 * s1 * amt;
+          p.wpn.yaw   += 0.024 * cHalf * amt;
+        }
+        swayAmp = 0.026;
+      }
+    } else if (kind === 'codex') {
+      // Codex: regal commander poise + calm shoulder breath + rock-steady halberd
+      p.pelvisY    += sHalf * 0.022 * amt;
+      p.spinePitch += 0.016 * sHalf * amt;
+      p.pelvisRoll += 0.014 * cHalf * amt;
+      p.rHand.y    += sHalf * 0.016 * amt;
+      p.lHand.y    += sHalf * 0.012 * amt;
+      if (!wpnGrounded) p.wpn.pitch += 0.014 * cHalf * amt;
+      swayAmp = 0.022;
+    } else {
+      // Claude (1.0x) & Shadow Clones (0.35x): coiled feline martial-artist spring
+      p.pelvisY    += s1 * 0.032 * amt;
+      p.spinePitch += 0.024 * s1 * amt;
+      p.hipTwist   += 0.042 * sHalf * amt;
+      p.pelvisRoll += 0.026 * sHalf * amt;
+      p.rHand.y    += s1 * 0.028 * amt;
+      p.lHand.y    -= c1 * 0.024 * amt;
+      p.lHand.x    += s1 * 0.020 * amt;
+      if (!wpnGrounded) p.wpn.pitch += 0.028 * c1 * amt;
+      swayAmp = kind === 'clone' ? 0.020 : 0.042;
+    }
+
+    // Subtle grounded micro-footwork lateral weight shift (<= 0.055u) with planted-foot compensation
+    const grounded = posY <= 0.12
+      && (st.portalEmergence == null || st.portalEmergence >= 0.92)
+      && (st.recallFade || 0) <= 0.06
+      && (st.dissolve || 0) <= 0.06;
+    const speedFade = o.speed != null ? clamp(1 - (o.speed - 0.8) / 2.2, 0, 1) : 1.0;
+    if (grounded && o.lateralSway !== false && speedFade > 0.02) {
+      const facing = Number.isFinite(p.facing) ? p.facing : 0;
+      const lat = Math.sin(wBeat * 0.5 * time + phi * 1.31) * swayAmp * amt * speedFade;
+      const rx = Math.sin(facing);
+      const rz = Math.cos(facing);
+      pos[0] += rx * lat;
+      pos[2] += rz * lat;
+      // Counter-shift local feet slightly so boots stay rooted in stone while hips transfer weight!
+      p.lFoot.z -= lat * 0.55;
+      p.rFoot.z -= lat * 0.55;
+    }
+
+    // Keep pelvis safely above floor & give subtle rhythmic eye-glint pulse
+    p.pelvisY = Math.max(0.32, p.pelvisY);
+    if (p.eyeFlare != null && p.eyeFlare > 0.12) {
+      p.eyeFlare = clamp(p.eyeFlare + 0.04 * (0.5 + 0.5 * s2) * amt, 0, 1.4);
+    }
+
+    return Object.assign({}, st, { pos, pose: p });
+  }
+
+  /**
+   * Real-time 3D Auto Look-At & Facing Tracking (pure deterministic function).
+   * Smoothly biases facing, spineYaw, headYaw, and vertical headPitch toward targetPos.
+   */
+  function applyAutoTrack(st, targetPos, ent) {
+    if (!st || !st.pose || !targetPos) return st;
+    const p0 = st.pose;
+    // Preserve dignified recall salute / sky-beam upward channel / heavy knockback tumbles
+    if ((st.recallFade || 0) > 0.08 || (st.dissolve || 0) > 0.08) return st;
+    if (p0.wpn && p0.wpn.pitch > 1.30 && (p0.headPitch || 0) < -0.45) return st;
+
+    const dx = targetPos[0] - st.pos[0];
+    const dz = targetPos[2] - st.pos[2];
+    const distXZ = Math.hypot(dx, dz);
+    if (distXZ < 0.20) return st;
+
+    const p = clonePosePreserve(p0);
+    const desiredFacing = Math.atan2(-dz, dx);
+    const baseFacing = Number.isFinite(p.facing) ? p.facing : 0;
+    const dYaw0 = wrapPi(desiredFacing - baseFacing);
+
+    // Detect knockback / mid-flip / extreme mid-combo spin torque so we never fight big strikes
+    const isKnockOrFlip = Math.abs(p.pelvisPitch || 0) > 0.65 || Math.abs(p.pelvisRoll || 0) > 0.40;
+    const isHeavySpin = Math.abs(p.hipTwist || 0) > 0.62 || Math.abs(p.spineYaw || 0) > 0.58;
+
+    const allowAutoFace = (ent && ent.autoFace !== undefined) ? !!ent.autoFace : true;
+    const autoFaceStr = (ent && ent.autoFaceStrength != null) ? ent.autoFaceStrength : 0.45;
+    if (allowAutoFace && !isKnockOrFlip && !isHeavySpin && Math.abs(dYaw0) > 0.08) {
+      // Smooth continuous falloff near exact 180 deg behind avoids sudden sign-flip discontinuity
+      const contMul = clamp((Math.PI - Math.abs(dYaw0)) / 0.25, 0, 1);
+      p.facing = wrapPi(baseFacing + dYaw0 * autoFaceStr * contMul);
+    }
+
+    const dYaw = wrapPi(desiredFacing - p.facing);
+    const lookMul = isKnockOrFlip ? 0.25 : 1.0;
+
+    // Subtle torso & razor-locked head yaw toward target
+    const goalSpine = clamp(dYaw * 0.35, -0.26, 0.26);
+    const spineWeight = isHeavySpin ? 0.15 : 0.45;
+    p.spineYaw = clamp(lerp(p.spineYaw || 0, (p.spineYaw || 0) * 0.55 + goalSpine, spineWeight * lookMul), -0.88, 0.88);
+
+    const remHeadYaw = clamp(dYaw - goalSpine * 0.55, -0.62, 0.62);
+    p.headYaw = clamp(lerp(p.headYaw || 0, remHeadYaw, 0.78 * lookMul), -0.78, 0.78);
+
+    // Vertical 3D look-at pitch (RIG3D: negative headPitch looks UP, positive headPitch looks DOWN!)
+    const myEyeY = st.pos[1] + 1.72 * (st.scale || 1);
+    const tgtAimY = targetPos[1] + 1.35;
+    const dy = tgtAimY - myEyeY;
+    const elev = Math.atan2(dy, distXZ);
+    const pitchAdj = clamp(-elev, -0.42, 0.42);
+    p.headPitch = clamp((p.headPitch || 0) + pitchAdj * 0.78 * lookMul, -0.84, 0.74);
+
+    return Object.assign({}, st, { pose: p });
+  }
+
+  /**
+   * Handy stateless choreographer helper for live tactical circling/strafing around an opponent.
+   */
+  function tacticalStrafe(basePos, targetPos, t, opts) {
+    const o = opts || {};
+    const amp = o.amp != null ? o.amp : 0.35;
+    const freq = o.freq != null ? o.freq : 1.8;
+    const seed = o.seed != null ? o.seed : 1;
+    const radialAmp = o.radialAmp != null ? o.radialAmp : amp * 0.28;
+    const bobY = o.bobY != null ? o.bobY : 0;
+    const time = Number.isFinite(t) ? t : 0;
+
+    const bx = basePos ? basePos[0] : 0;
+    const by = basePos ? basePos[1] : 0;
+    const bz = basePos ? basePos[2] : 0;
+    const tx = targetPos ? targetPos[0] : bx + 1;
+    const tz = targetPos ? targetPos[2] : bz;
+
+    let fx = tx - bx;
+    let fz = tz - bz;
+    const fl = Math.hypot(fx, fz);
+    if (fl > 1e-4) { fx /= fl; fz /= fl; } else { fx = 1; fz = 0; }
+    const sx = -fz;
+    const sz = fx;
+
+    const ph = time * freq + seed * 2.3999632;
+    const lat = (Math.sin(ph) * 0.78 + Math.sin(ph * 1.93 + seed * 1.37) * 0.22) * amp;
+    const rad = Math.cos(ph * 0.85 + seed * 1.71) * radialAmp;
+    const yOff = bobY ? Math.abs(Math.sin(ph)) * bobY : 0;
+
+    return [
+      bx + sx * lat + fx * rad,
+      by + yOff,
+      bz + sz * lat + fz * rad,
+    ];
+  }
+
   /**
    * True-3D depth-sorted painter rendering for actors + optional deferred items (e.g. boulders).
-   * Draws ground contact shadows first, then sorts all items back-to-front by camera z.
+   * Integrates 140 BPM procedural Combat Life + Real-Time 3D Auto Look-At cleanly via stateless
+   * wrapped actorFn(tau) so cloth ribbons, velocity smears, and weapons stay 100% synchronized.
+   * Backward-compatible with 4-, 5-, and 6-argument calls.
    */
-  function renderSceneActors(C, cam, actorEntries, at, extraDeferred) {
+  function renderSceneActors(C, cam, actorEntries, at, extraDeferred, sceneOpts) {
     const CAM = root.CAM3D;
     const RIG = root.RIG3D;
     const ARENA = root.ARENA3D;
+    const sOpts = sceneOpts || {};
     const drawList = [];
 
     if (Array.isArray(extraDeferred)) {
@@ -1015,35 +1279,101 @@
       }
     }
 
-    const states = new Map();
-    for (let i = 0; i < actorEntries.length; i++) {
-      const ent = actorEntries[i];
+    // Pass 1: Pre-evaluate base states & world positions for real-time cross-actor target lookup
+    const entries = Array.isArray(actorEntries) ? actorEntries : [];
+    const baseStates = new Array(entries.length);
+    const entryById = new Map();
+    let claudeEntry = null;
+
+    for (let i = 0; i < entries.length; i++) {
+      const ent = entries[i];
       if (!ent || typeof ent.fn !== 'function') continue;
       const st = ent.fn(at);
-      if (!st || st.alpha <= 0.01 || st.dissolve >= 0.995 || st.recallFade >= 0.995) continue;
-      states.set(ent.id || i, st);
+      baseStates[i] = st;
+      if (ent.id != null) entryById.set(ent.id, ent);
+      if (!claudeEntry && st && st.kind === 'claude') claudeEntry = ent;
+    }
+
+    const resolveTargetFn = (ent, baseSt) => {
+      if (sOpts.noTrack || ent.noTrack === true) return null;
+      let spec = ent.trackTarget;
+      if (spec === undefined && baseSt && baseSt.kind === 'spirit') {
+        spec = sOpts.defaultSpiritTarget !== undefined ? sOpts.defaultSpiritTarget : 'claude';
+      }
+      if (!spec) return null;
+      if (Array.isArray(spec)) return () => spec;
+      if (typeof spec === 'function') return spec;
+      if (typeof spec === 'string') {
+        const tgtEnt = entryById.get(spec) || (spec === 'claude' ? claudeEntry : null);
+        if (!tgtEnt || tgtEnt === ent) return null;
+        return (tau) => {
+          const ts = tgtEnt.fn(tau);
+          return ts && ts.pos ? ts.pos : null;
+        };
+      }
+      return null;
+    };
+
+    const states = new Map();
+    for (let i = 0; i < entries.length; i++) {
+      const ent = entries[i];
+      const baseSt = baseStates[i];
+      if (!ent || !baseSt || baseSt.alpha <= 0.01 || baseSt.dissolve >= 0.995 || baseSt.recallFade >= 0.995) continue;
+
+      // Estimate approximate ground speed at `at` so micro-footwork lateral sway fades cleanly during dashes
+      const dtSpd = 0.03;
+      const stPrev = ent.fn(at - dtSpd);
+      let estSpeed = 0;
+      if (stPrev && stPrev.pos) {
+        estSpeed = Math.hypot(baseSt.pos[0] - stPrev.pos[0], baseSt.pos[2] - stPrev.pos[2]) / dtSpd;
+      }
+
+      const lifeOpts = {
+        noLife: !!(sOpts.noLife || ent.noLife),
+        lifeAmt: ent.lifeAmt != null ? ent.lifeAmt : sOpts.lifeAmt,
+        phase: ent.lifePhase,
+        lateralSway: ent.lateralSway,
+        speed: estSpeed,
+      };
+      const targetResolver = resolveTargetFn(ent, baseSt);
+
+      // Lightweight stateless wrapper so cloth ribbons, velocity smears & weapons read exact living pose!
+      const wrappedFn = (tau) => {
+        const raw = (tau === at) ? baseSt : ent.fn(tau);
+        if (!raw) return raw;
+        let out = applyCombatLife(raw, tau, lifeOpts);
+        if (targetResolver) {
+          const tgtPos = targetResolver(tau);
+          if (tgtPos) out = applyAutoTrack(out, tgtPos, ent);
+        }
+        return out;
+      };
+      wrappedFn.cuts = ent.fn.cuts || baseSt.cuts;
+      wrappedFn.base = ent.fn.base;
+
+      const liveSt = wrappedFn(at);
+      states.set(ent.id || i, liveSt);
 
       // Ground contact shadow beneath character when near ground
-      if (ARENA && ARENA.drawContactShadow && st.pos[1] < 10) {
-        const archMul = st.kind === 'spirit' ? 0.92 : 1.0;
-        const shadowR = 0.84 * archMul * (st.scale || 1);
-        const visFade = (1 - (st.dissolve || 0)) * (1 - (st.recallFade || 0)) * (st.portalEmergence != null ? st.portalEmergence : 1);
-        const shadowA = 0.56 * st.alpha * visFade * Math.max(0, 1 - st.pos[1] / 10);
+      if (ARENA && ARENA.drawContactShadow && liveSt.pos[1] < 10) {
+        const archMul = liveSt.kind === 'spirit' ? 0.92 : 1.0;
+        const shadowR = 0.84 * archMul * (liveSt.scale || 1);
+        const visFade = (1 - (liveSt.dissolve || 0)) * (1 - (liveSt.recallFade || 0)) * (liveSt.portalEmergence != null ? liveSt.portalEmergence : 1);
+        const shadowA = 0.56 * liveSt.alpha * visFade * Math.max(0, 1 - liveSt.pos[1] / 10);
         if (shadowA > 0.01) {
-          ARENA.drawContactShadow(C, cam, st.pos[0], st.pos[2], shadowR, shadowA);
+          ARENA.drawContactShadow(C, cam, liveSt.pos[0], liveSt.pos[2], shadowR, shadowA);
         }
       }
 
-      const proj = CAM.project(cam, [st.pos[0], st.pos[1] + 1.0 * (st.scale || 1), st.pos[2]]);
+      const proj = CAM.project(cam, [liveSt.pos[0], liveSt.pos[1] + 1.0 * (liveSt.scale || 1), liveSt.pos[2]]);
       if (!proj.visible && proj.z < 0.15) continue;
 
-      const fnRef = ent.fn;
       const optsRef = ent.opts || {};
       drawList.push({
         depth: proj.z,
         draw: () => {
           if (RIG && RIG.drawActor) {
-            return RIG.drawActor(C, cam, fnRef, at, optsRef);
+            return RIG.drawActor(C, cam, wrappedFn, at, optsRef);
           }
           return null;
         },
@@ -1068,6 +1398,9 @@
     cloneBase,
     spiritBase,
     facingBetween,
+    applyCombatLife,
+    applyAutoTrack,
+    tacticalStrafe,
     renderSceneActors,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.POSES3D;

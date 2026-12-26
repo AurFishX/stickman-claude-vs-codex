@@ -17,8 +17,9 @@
 //                       → 26.85s Breaker dual-cleave → 29.75s Lancer rail-shot →
 //                       frantic 3v4 team brawl (30.5–34.8s)!
 //    Act IV  (35–46s) : 35.10s midnight-indigo brass/choir & taiko squad relay
-//                       (35.4–39.9s) → dramatic drop-out tension (40.8–43.4s) →
-//                       triumphant dark-epic swell at 43.50s 2nd command tether!
+//                       (35.4–39.9s) → dramatic drop-out tension (40.8–43.45s) →
+//                       43.50s Command #2 launching a relentless surging 140 BPM
+//                       4-vector tactical death-rush (43.80–46.00s) forcing Claude skyward!
 //    Act V   (46–60s) : Vertical dive riser (46–51.35s) → -75 dBFS VACUUM VOID
 //                       (51.35–51.80s) → 51.80s nuclear sub-drop + slow-mo choir
 //                       → serene koto/strings 4-spirit recall (54.5–57.8s) →
@@ -880,40 +881,77 @@ function act4(T, M, r) {
   }
 
   // -------------------------------------------------------------------------
-  //  43.50 – 46.00s (S10_persistence Part 2): TRIUMPHANT DARK-EPIC SWELL!
-  //  43.50s Second Command Tether re-tasking the persistent 4-unit squad!
+  //  43.50 – 46.00s (S10_persistence Part 2): COMMAND #2 -> RELENTLESS SURGING
+  //  140 BPM 4-VECTOR TACTICAL DEATH-RUSH FORCING CLAUDE SKYWARD AT 46.00s!
   // -------------------------------------------------------------------------
-  const swellDur = 2.52;
-  M(43.50, reeseBass(r, { note: 33, dur: swellDur, att: 0.08, rel: 0.12, vel: 0.98, cut0: 420, cut1: 1150 }), 0.30, 0, 0.12);
+  // 43.50s Command Tether #2 ignition + surging dark brass/choir/Reese bed
   M(43.50, epicBrass(r, {
-    notes: [33, 40, 45, 52, 57, 61], dur: swellDur, att: 0.14, rel: 0.12, vel: 1.0,
-    cut0: 480, cutPk: 2900, cutSus: 1950, voices: 4, detune: 13,
-  }), 0.30, 0, 0.38);
-  M(43.55, I.choir(r, {
-    notes: [45, 52, 57, 61, 64], dur: swellDur - 0.05, att: 0.35, rel: 0.12,
+    notes: [33, 40, 45, 52, 57], dur: 0.36, att: 0.015, rel: 0.14, vel: 1.0,
+    cut0: 650, cutPk: 3400, cutSus: 1800, voices: 4, detune: 12,
+  }), 0.32, 0.12, 0.34);
+  M(43.50, reeseBass(r, { note: 33, dur: 1.35, att: 0.05, rel: 0.12, vel: 0.96, cut0: 520, cut1: 1200 }), 0.20, 0, 0.10);
+  M(44.85, reeseBass(r, { note: 34, dur: 1.15, att: 0.03, rel: 0.08, vel: 0.98, cut0: 760, cut1: 1500 }), 0.22, 0, 0.10);
+  M(43.80, epicBrass(r, {
+    notes: [33, 40, 45, 52, 57, 61], dur: 2.18, att: 0.08, rel: 0.08, vel: 1.0,
+    cut0: 600, cutPk: 3200, cutSus: 2100, voices: 4, detune: 13,
+  }), 0.23, 0, 0.36);
+  M(43.80, I.choir(r, {
+    notes: [45, 52, 57, 61, 64], dur: 2.18, att: 0.22, rel: 0.08,
     vowel: 'ah', voices: 5, detune: 15, vel: 1.0,
-  }), 0.22, 0, 0.48);
-  M(43.50, I.cymbal(r, { dur: 2.0, vel: 0.9 }), 0.14, 0, 0.40);
+  }), 0.20, 0, 0.44);
 
-  // Thundering dark-epic war march building straight into Act V skyward launch!
-  const SWELL_MARCH = 'X...x...X...x.x.';
+  // Pinpoint tactical accents locked to every beat of the 4-way converging death-rush!
+  M(43.85, I.cymbal(r, { dur: 1.9, vel: 1.0 }), 0.17, 0, 0.36); // 43.85s: ALL 4 SPECIALISTS EXPLODE FORWARD!
+  M(43.85, I.taiko(r, { f0: 46, vel: 1.0, decay: 0.42, slap: 0.7 }), 0.52, 0, 0.32);
+  M(44.35, epicBrass(r, { notes: [38, 45, 50, 57, 62], dur: 0.32, att: 0.012, rel: 0.14, cut0: 850, cutPk: 3700, cutSus: 1400, voices: 3 }), 0.30, 0.22, 0.30); // 44.35s: Lancer rail-shot lane pin!
+  M(44.85, epicBrass(r, { notes: [34, 41, 46, 53, 58], dur: 0.42, att: 0.014, rel: 0.16, cut0: 750, cutPk: 3600, cutSus: 1500, voices: 4 }), 0.32, -0.18, 0.32); // 44.85s: Closing jaws!
+  M(44.85, I.taiko(r, { f0: 48, vel: 1.0, decay: 0.38, slap: 0.78 }), 0.50, -0.22, 0.30);
+  M(44.85, I.taiko(r, { f0: 54, vel: 0.96, decay: 0.38, slap: 0.78 }), 0.48, 0.22, 0.30);
+  M(45.55, epicBrass(r, { notes: [33, 40, 45, 52, 61], dur: 0.42, att: 0.012, rel: 0.08, cut0: 950, cutPk: 3900, cutSus: 2200, voices: 4 }), 0.34, 0, 0.32); // 45.55s: Desperate parry -> skyward launch!
+  M(45.55, I.cymbal(r, { dur: 0.65, vel: 0.95 }), 0.15, 0, 0.30);
+
+  // Relentless surging 140 BPM accelerating taiko/shime roll + urgent shamisen ostinato (43.80–45.98s)!
+  const RUSH_ARP = [0, 3, 5, 7, 5, 3, 7, 8, 5, 7, 8, 10, 8, 7, 10, 12];
+  const RUSH_KICK = 'X..x..X.x.X.x.X.';
   for (let k = 0; ; k++) {
-    const t = 43.50 + k * T.s16;
-    if (t >= 45.96) break;
+    const t = 43.80 + k * T.s16;
+    if (t >= 45.97) break;
     const st = k % 16;
-    const u = clamp((t - 43.50) / 2.46, 0, 1);
-    if (t >= 44.90) {
-      // Accelerating snare + taiko crescendo into 46.00s Act V!
-      const ru = clamp((t - 44.90) / 1.06, 0, 1);
-      M(t, I.taiko(r, { f0: 84 + 48 * ru, vel: lerp(0.65, 1.0, ru), decay: 0.15, slap: 0.92 }), 0.42, st % 2 ? 0.28 : -0.28, 0.28);
-      M(t, crackSnare(r, { vel: lerp(0.55, 1.0, ru), decay: 0.10 }), 0.38, st % 2 ? -0.22 : 0.22, 0.22);
+    const u = clamp((t - 43.80) / 2.17, 0, 1);
+    const inFinalRocket = (t >= 45.55);
+
+    // Accelerating war taiko + shime-daiko roll
+    M(t, I.taiko(r, { f0: 66 + 62 * u, vel: lerp(0.72, 1.0, u), decay: 0.14, slap: 0.94 }), 0.44, st % 2 ? 0.28 : -0.28, 0.24);
+    M(t, I.taiko(r, { f0: 365 + 45 * u, vel: lerp(0.65, 1.0, u), decay: 0.04, slap: 1.0 }), 0.14, st % 2 ? -0.34 : 0.34, 0.14);
+    if (t >= 44.85) {
+      // Double-time 32nd taiko/shime subdivision ratcheting up urgency into 46.00s!
+      M(t + T.s32, I.taiko(r, { f0: 98 + 42 * u, vel: lerp(0.65, 1.0, u), decay: 0.10, slap: 0.96 }), 0.36, st % 2 ? -0.22 : 0.22, 0.20);
+      M(t + T.s32, I.taiko(r, { f0: 395, vel: lerp(0.55, 0.95, u), decay: 0.035, slap: 1.0 }), 0.12, st % 2 ? 0.32 : -0.32, 0.12);
+    }
+
+    // Driving breakbeat kick & snare escalating into final 32nd rocket roll at 45.55s!
+    if (inFinalRocket) {
+      const ru = clamp((t - 45.55) / 0.42, 0, 1);
+      M(t, crackSnare(r, { vel: lerp(0.85, 1.0, ru), decay: 0.085, tone: 220 }), 0.48, st % 2 ? 0.26 : -0.26, 0.20);
+      M(t + T.s32, crackSnare(r, { vel: lerp(0.78, 1.0, ru), decay: 0.075, tone: 230 }), 0.42, st % 2 ? -0.24 : 0.24, 0.18);
     } else {
-      if (SWELL_MARCH[st] !== '.') {
-        const heavy = SWELL_MARCH[st] === 'X';
-        M(t, I.taiko(r, { f0: heavy ? 46 : 56, vel: lerp(0.8, 1.0, u) * (heavy ? 1 : 0.72), decay: 0.46, slap: 0.55 }), heavy ? 0.50 : 0.36, st % 4 === 0 ? -0.15 : 0.15, 0.36);
-        if (heavy) M(t, punchKick(r, { vel: 0.94, f0: 44, dur: 0.28 }), 0.46, 0, 0.08);
+      if (RUSH_KICK[st] !== '.') M(t, punchKick(r, { vel: RUSH_KICK[st] === 'X' ? 1.0 : 0.78, f0: 47, dur: 0.20 }), 0.60, 0, 0.05);
+      if (st === 4 || st === 12 || (t >= 44.85 && st % 4 === 2)) {
+        M(t, crackSnare(r, { vel: lerp(0.82, 1.0, u), decay: 0.12, tone: 210 }), 0.48, 0, 0.22);
       }
-      if (st === 8) M(t, crackSnare(r, { vel: 0.92, decay: 0.22, tone: 170 }), 0.40, 0, 0.36);
+    }
+    M(t, hihat(r, { vel: 0.88, open: st === 6 || st === 14 }), 0.15, st % 2 ? 0.26 : -0.26, 0.08);
+    M(t + T.s32, hihat(r, { vel: 0.52, dur: 0.03 }), 0.12, st % 2 ? -0.26 : 0.26, 0.06);
+
+    // Urgent ascending 16th-note shamisen ostinato climbing toward Claude's desperate launch!
+    const lift = t >= 44.85 ? 5 : 0;
+    const smMidi = deg(RUSH_ARP[st] + lift, 62);
+    M(t, shamisen(r, { freq: mtof(smMidi), dur: 0.24, t60: 0.42, vel: lerp(0.82, 1.0, u), bachi: 0.98, sawari: 0.35 }), 0.28, st % 2 ? 0.42 : -0.42, 0.22);
+
+    // Syncopated dark combat bass pulse locking with the rush
+    if (st % 2 === 0) {
+      const bNote = (t >= 44.85 ? 34 : 33) + (st % 4 === 2 ? 12 : 0);
+      M(t, combatBass(r, { note: bNote, dur: T.s16 * 1.7, vel: 0.94, cut0: lerp(1800, 2900, u), cut1: 300, grit: 2.45 }), 0.36, 0, 0.08);
     }
   }
 }

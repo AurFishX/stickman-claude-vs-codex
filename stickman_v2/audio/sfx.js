@@ -1039,9 +1039,9 @@ const SFX = {
     ]);
   },
 
-  // 42. v2: Heavy resonant titanium/hex-energy buckler parry CLANG (#1 Shield Vanguard!)
+  // 42. v2/v3: Heavy resonant titanium/hex-energy buckler parry CLANG (#1 Shield Vanguard!)
   shield_clang(rng, ev, ctx) {
-    const pan = [0.14, -0.18, 0.22, -0.10][ctx.occ % 4];
+    const pan = [0.14, -0.45, -0.18, 0.42, -0.35, 0.22, -0.10][ctx.occ % 7];
     // 1. Punchy forged low-mid titanium slab impact + guard-shock sub
     const sub = tone(0.68, {
       f: (u, t) => 38 + 68 * expd(t, 0.042),
@@ -1085,11 +1085,11 @@ const SFX = {
     ]);
   },
 
-  // 43. v2: Supersonic rail-lance electromagnetic sonic crack (#4 Lancer!)
+  // 43. v2/v3: Supersonic rail-lance electromagnetic sonic crack (#4 Lancer!)
   rail_shot(rng, ev, ctx) {
     const pre = 0.06; // 0.06s hyper-fast capacitor pitch-up chirp!
-    const pStart = ctx.occ % 2 === 0 ? 0.85 : 0.78;
-    const pEnd = ctx.occ % 2 === 0 ? -0.88 : -0.82;
+    const pStart = [0.85, -0.78, 0.82, -0.70, 0.88][ctx.occ % 5];
+    const pEnd = [-0.88, 0.75, -0.82, 0.72, -0.86][ctx.occ % 5];
     // Phase 1 (0 -> 0.06s): Blistering electromagnetic capacitor chirp
     const cap = fmTone(pre, {
       fc: (u) => 340 * Math.pow(17.5, Math.pow(u, 1.15)),

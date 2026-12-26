@@ -69,18 +69,19 @@
     { t: 7.75, pos: [-0.62, 0.0,  0.16], pose: 'slash_horiz',  facing: 0.02, eyeFlare: 1.00, e: 'whip' },
     { t: 8.20, pos: [-0.72, 0.0,  0.18], pose: 'clash_lock',   facing: 0.02, eyeFlare: 0.96, e: 'outQuad' },
 
-    // 8.65 Takes #1 Shield's heavy shield_bash -> skids back!
-    { t: 8.65, pos: [-1.18, 0.08, 0.26], pose: 'recoil_hit',   facing: 0.04, eyeFlare: 0.82, e: 'snap' },
-    { t: 9.02, pos: [-2.25, 0.0,  0.34], pose: 'skid_brake',   facing: 0.06, eyeFlare: 0.92, e: 'outCubic' },
+    // 8.65 Takes #1 Shield's heavy shield_bash -> skids back into crisscrossing 2v1 pincer!
+    { t: 8.65, pos: [-1.25, 0.10, 0.28], pose: 'recoil_hit',   facing: 0.04, eyeFlare: 0.84, e: 'snap' },
+    { t: 9.00, pos: [-2.20, 0.0,  0.34], pose: 'skid_brake',   facing: 0.06, eyeFlare: 0.94, e: 'outCubic' },
 
-    // 9.35 & 9.85 Snappy 2v1 blade trades (Codex + #1 Shield vs Claude!)
-    { t: 9.35, pos: [-1.35, 0.0,  0.18], pose: 'guard_block',  facing: 0.08, eyeFlare: 1.00, e: 'snap' },
-    { t: 9.60, pos: [-1.05, 0.15, 0.42], pose: 'windup_slash', facing: -0.18, eyeFlare: 1.00, e: 'outQuad' },
+    // 9.35 & 9.85 Frantic parries against crisscrossing Codex (high-flank) + #1 Shield (low-front)!
+    { t: 9.35, pos: [-1.35, 0.0,  0.20], pose: 'guard_block',  facing: 0.10, eyeFlare: 1.00, e: 'snap' },
+    { t: 9.62, pos: [-1.05, 0.55, 0.44], pose: 'air_leap',     facing: -0.20, eyeFlare: 1.00, arcY: 0.35, e: 'outQuad' },
     { t: 9.85, pos: [-0.95, 0.0,  0.22], pose: 'slash_upper',  facing: 0.04, eyeFlare: 1.00, e: 'whip' },
 
-    // 10.35–11.00 Vaults back to [-3.2, 0, 0.4], bracing as #1 Shield locks solidly beside Codex!
-    { t: 10.22, pos: [-2.45, 0.72, 0.34], pose: 'air_flip',     facing: 0.08, eyeFlare: 0.92, arcY: 0.55, e: 'outCubic' },
-    { t: 10.52, pos: [-3.20, 0.0,  0.40], pose: 'skid_brake',   facing: 0.08, eyeFlare: 0.94, e: 'outQuart' },
+    // 10.22–11.00 Vaults back to [-3.2, 0, 0.4] bracing as Codex & #1 Shield immediately launch combo-slam!
+    { t: 10.22, pos: [-2.45, 0.72, 0.34], pose: 'air_flip',     facing: 0.08, eyeFlare: 0.94, arcY: 0.55, e: 'outCubic' },
+    { t: 10.52, pos: [-3.20, 0.0,  0.40], pose: 'skid_brake',   facing: 0.08, eyeFlare: 0.95, e: 'outQuart' },
+    { t: 10.82, pos: [-3.25, 0.0,  0.42], pose: 'crouch_coil',  facing: 0.08, eyeFlare: 0.96, squash: 0.88, e: 'inOutQuad' },
     { t: 11.00, pos: [-3.20, 0.0,  0.40], pose: 'guard_claude', facing: 0.08, eyeFlare: 0.96, e: 'outQuad' },
   ]);
 
@@ -137,23 +138,29 @@
     // 6.90 Takes Clone #1's surprise spinning flank kick -> staggers slightly forward-left!
     { t: 6.92, pos: [ 1.55, 0.0,  0.12], pose: 'recoil_hit',   facing: Math.PI + 0.14, eyeFlare: 0.78, e: 'snap',
       wpn: { hand: 'R', pitch: 0.78, yaw: -0.95, roll: -0.22, len: 2.60 } },
-    // 7.50 ULTRA-SNAPPY 0.3s codex_quick_flick -> tears Spatial Slit #1 at [0.6, 1.3, 0.1]!
+    // 7.50 ULTRA-SNAPPY 0.3s codex_quick_flick -> immediately flanks into crisscrossing 2v1 pincer!
     { t: 7.46, pos: [ 1.72, 0.0,  0.14], pose: 'codex_quick_flick', facing: Math.PI + 0.06, eyeFlare: 1.00, e: 'snap' },
-    { t: 7.82, pos: [ 1.78, 0.0,  0.14], pose: 'codex_quick_flick', facing: Math.PI + 0.06, eyeFlare: 1.00, e: 'linear' },
-    { t: 8.55, pos: [ 1.55, 0.0,  0.02], pose: 'guard_codex',       facing: Math.PI + 0.04, eyeFlare: 0.95, e: 'outCubic' },
+    { t: 7.82, pos: [ 1.74, 0.0,  0.02], pose: 'codex_quick_flick', facing: Math.PI + 0.04, eyeFlare: 1.00, e: 'outQuad' },
+    // 8.15–8.72 Vaults wide right-high while #1 Shield delivers 8.65 buckler bash low-front!
+    { t: 8.20, pos: [ 1.35, 0.0, -0.58], pose: 'dash_lean',    facing: Math.PI - 0.22, eyeFlare: 0.98,
+      wpn: { hand: 'BOTH', pitch: 0.16, yaw: 0.10, roll: 0.0, len: 2.62 }, e: 'inQuad' },
+    { t: 8.72, pos: [ 0.95, 1.35, -0.95], pose: 'air_leap',    facing: Math.PI - 0.30, eyeFlare: 1.00, arcY: 0.55,
+      wpn: { hand: 'BOTH', pitch: 0.55, yaw: 0.15, roll: 0.0, len: 2.62 }, e: 'outCubic' },
 
-    // 9.35 & 9.85 Snappy 2v1 pressure alongside #1 Shield!
-    { t: 9.10, pos: [ 0.75, 0.0, -0.32], pose: 'dash_lean',    facing: Math.PI - 0.16, eyeFlare: 0.98,
-      wpn: { hand: 'BOTH', pitch: 0.14, yaw: 0.08, roll: 0.0, len: 2.62 }, e: 'inQuad' },
-    { t: 9.35, pos: [ 0.15, 0.0, -0.18], pose: 'halberd_sweep', facing: Math.PI - 0.14, eyeFlare: 1.00, e: 'whip' },
-    { t: 9.85, pos: [ 0.48, 0.0, -0.06], pose: 'halberd_parry_high', facing: Math.PI + 0.05, eyeFlare: 1.00, e: 'snap' },
+    // 9.12–9.85 Plunging crisscrossing halberd sweep -> vaults OVER #1 Shield's back for opposite-side strike!
+    { t: 9.12, pos: [ 0.38, 0.52, -0.45], pose: 'dash_lean',   facing: Math.PI - 0.18, eyeFlare: 1.00,
+      wpn: { hand: 'BOTH', pitch: 0.10, yaw: 0.08, roll: 0.0, len: 2.62 }, e: 'inQuad' },
+    { t: 9.35, pos: [ 0.08, 0.0,  -0.18], pose: 'halberd_sweep', facing: Math.PI - 0.14, eyeFlare: 1.00, e: 'whip' },
+    { t: 9.62, pos: [ 0.45, 1.15,  0.42], pose: 'air_leap',    facing: Math.PI + 0.16, eyeFlare: 1.00, arcY: 0.45,
+      wpn: { hand: 'BOTH', pitch: 0.42, yaw: 0.10, roll: 0.0, len: 2.62 }, e: 'outCubic' },
+    { t: 9.85, pos: [ 0.42, 0.0,   0.08], pose: 'halberd_parry_high', facing: Math.PI + 0.06, eyeFlare: 1.00, e: 'snap' },
 
-    // 10.35–11.00 Steps smoothly into [1.45, 0, 0.32] beside persistent #1 Shield -> ready for 11.20 crater slam!
-    { t: 10.35, pos: [ 1.55, 0.0,  0.26], pose: 'guard_codex', facing: Math.PI + 0.08, eyeFlare: 0.94, e: 'outCubic' },
-    { t: 10.86, pos: [ 1.48, 0.0,  0.30], pose: 'crouch_coil', facing: Math.PI + 0.08, eyeFlare: 0.98, squash: 0.86,
-      wpn: { hand: 'BOTH', pitch: 0.85, yaw: 0.0, roll: 0.0, len: 2.64 }, e: 'inQuad' },
-    { t: 11.00, pos: [ 1.45, 0.0,  0.32], pose: 'guard_codex', facing: Math.PI + 0.08, eyeFlare: 1.00,
-      wpn: { hand: 'BOTH', pitch: 1.15, yaw: 0.0, roll: 0.0, len: 2.64 }, e: 'outQuad' },
+    // 10.35–11.00 Slides to [1.55, 0, 0.28], coils at 10.68 & ALREADY rises into 11.20 combo crater slam (ZERO idle!)
+    { t: 10.35, pos: [ 1.55, 0.0,  0.28], pose: 'guard_codex', facing: Math.PI + 0.08, eyeFlare: 0.96, e: 'outCubic' },
+    { t: 10.70, pos: [ 1.48, 0.0,  0.30], pose: 'crouch_coil', facing: Math.PI + 0.08, eyeFlare: 1.00, squash: 0.84,
+      wpn: { hand: 'BOTH', pitch: 0.85, yaw: 0.0, roll: 0.0, len: 2.66 }, e: 'inQuad' },
+    { t: 11.00, pos: [ 1.40, 0.85, 0.34], pose: 'air_leap',    facing: Math.PI + 0.10, eyeFlare: 1.00,
+      wpn: { hand: 'BOTH', pitch: 1.32, yaw: 0.0, roll: 0.0, len: 2.66 }, e: 'outCubic' },
   ]);
 
   // --------------------------------------------------------------------------
@@ -180,16 +187,18 @@
     { t: 7.56, pos: [ 0.66, 0.0, 0.12], pose: 'shield_block', facing: Math.PI + 0.04, alpha: 0.96, portalEmergence: 0.55, cut: true },
     // 7.75 Bursts fully out in grounded heavy shield_block HARD-BLOCKING Claude's slash (CLANG!)
     { t: 7.75, pos: [ 0.34, 0.0, 0.12], pose: 'shield_block', facing: Math.PI + 0.02, alpha: 1.00, portalEmergence: 1.0, squash: 0.90, e: 'snap' },
-    { t: 8.28, pos: [ 0.36, 0.0, 0.14], pose: 'shield_block', facing: Math.PI + 0.02, alpha: 1.00, portalEmergence: 1.0, squash: 1.00, e: 'outQuad' },
+    { t: 8.20, pos: [ 0.24, 0.0, 0.15], pose: 'crouch_coil',  facing: Math.PI + 0.04, alpha: 1.00, portalEmergence: 1.0, squash: 0.86, e: 'inQuad' },
     // 8.65 Heavy Shield Bash counter-drive pushing Claude back!
-    { t: 8.65, pos: [-0.26, 0.0, 0.22], pose: 'shield_bash',  facing: Math.PI + 0.04, alpha: 1.00, portalEmergence: 1.0, squash: 1.08, e: 'whip' },
-    // 9.35 & 9.85 Coordinated 2v1 flank & shield cover beside Codex
-    { t: 9.35, pos: [-0.22, 0.0, 0.68], pose: 'halberd_thrust', facing: Math.PI + 0.28, alpha: 1.00, portalEmergence: 1.0, e: 'whip' },
-    { t: 9.85, pos: [ 0.28, 0.0, 0.62], pose: 'shield_block',   facing: Math.PI + 0.18, alpha: 1.00, portalEmergence: 1.0, e: 'snap' },
-    // 10.35–11.00 Steps cleanly back beside Codex at [2.2, 0, 0.9] & LOCKS SOLIDLY (NEVER VANISHES!)
-    { t: 10.35, pos: [ 2.20, 0.0, 0.90], pose: 'shield_block', facing: Math.PI + 0.12, alpha: 1.00, portalEmergence: 1.0, squash: 0.92, e: 'outCubic' },
-    { t: 10.55, pos: [ 2.20, 0.0, 0.90], pose: 'shield_block', facing: Math.PI + 0.12, alpha: 1.00, portalEmergence: 1.0, squash: 1.00, e: 'outQuad' },
-    { t: 11.00, pos: [ 2.20, 0.0, 0.90], pose: 'shield_block', facing: Math.PI + 0.12, alpha: 1.00, portalEmergence: 1.0, e: 'linear' },
+    { t: 8.65, pos: [-0.42, 0.0, 0.24], pose: 'shield_bash',  facing: Math.PI + 0.05, alpha: 1.00, portalEmergence: 1.0, squash: 1.08, e: 'whip' },
+    // 8.95–9.85 Continuous crisscrossing low-left vanguard pressure under Codex's high flank!
+    { t: 8.98, pos: [-0.96, 0.0, 0.58], pose: 'spirit_charge',  facing: Math.PI + 0.22, alpha: 1.00, portalEmergence: 1.0, e: 'inQuad' },
+    { t: 9.35, pos: [-0.48, 0.0, 0.52], pose: 'halberd_thrust', facing: Math.PI + 0.26, alpha: 1.00, portalEmergence: 1.0, e: 'whip' },
+    { t: 9.66, pos: [ 0.05, 0.0, 0.72], pose: 'spirit_charge',  facing: Math.PI + 0.20, alpha: 1.00, portalEmergence: 1.0, e: 'outQuad' },
+    { t: 9.85, pos: [-0.15, 0.0, 0.55], pose: 'shield_block',   facing: Math.PI + 0.18, alpha: 1.00, portalEmergence: 1.0, e: 'snap' },
+    // 10.35 Slides smoothly onto Codex's flank [2.2, 0, 0.9] (PERSISTENT LOCK!) -> ALREADY coils & launches into 11.20 slam!
+    { t: 10.35, pos: [ 2.20, 0.0, 0.90], pose: 'shield_block',  facing: Math.PI + 0.12, alpha: 1.00, portalEmergence: 1.0, squash: 0.92, e: 'outCubic' },
+    { t: 10.70, pos: [ 2.12, 0.0, 0.92], pose: 'crouch_coil',   facing: Math.PI + 0.12, alpha: 1.00, portalEmergence: 1.0, squash: 0.85, e: 'inQuad' },
+    { t: 11.00, pos: [ 2.02, 0.55, 0.93], pose: 'spirit_charge', facing: Math.PI + 0.12, alpha: 1.00, portalEmergence: 1.0, e: 'outCubic' },
   ]);
 
   // --------------------------------------------------------------------------

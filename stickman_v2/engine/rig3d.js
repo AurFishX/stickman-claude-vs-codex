@@ -1573,9 +1573,10 @@
   }
 
   // --- #1 Shield Vanguard: 3D Beveled Hex/Kite Obsidian-Cyan Energy Buckler -
-  function drawEnergyShield3D(ctx, glowCtx, cam, J, style) {
+  function drawEnergyShield3D(ctx, glowCtx, cam, J, style, t) {
     const S = J.scale;
     const alpha = style.alpha != null ? style.alpha : 1;
+    const beatPulse = 0.86 + 0.14 * Math.sin((t || 0) * Math.PI * 2 * (140 / 60) + 1.1);
     const lFore = M3.norm(M3.sub(J.lHand, J.lElb), J.fwd);
     // Face forward along attack line with slight outward cant so kite face reads cleanly in profile & 3/4!
     const sNormRaw = [
@@ -1624,7 +1625,7 @@
     const inLL = [M3.lerp(pMid.x, pLL.x, 0.72), M3.lerp(pMid.y, pLL.y, 0.72)];
     const inLR = [M3.lerp(pMid.x, pLR.x, 0.72), M3.lerp(pMid.y, pLR.y, 0.72)];
 
-    ctx.strokeStyle = 'rgba(38, 224, 255, 0.55)';
+    ctx.strokeStyle = `rgba(38, 224, 255, ${(0.52 * beatPulse).toFixed(3)})`;
     ctx.lineWidth = M3.clamp(sc * 0.008, 0.85, 2.0);
     ctx.beginPath();
     ctx.moveTo(pTop.x, pTop.y); ctx.lineTo(pMid.x, pMid.y); ctx.lineTo(pBot.x, pBot.y);
@@ -1653,7 +1654,7 @@
     if (glowCtx) {
       glowCtx.save();
       glowCtx.globalCompositeOperation = 'lighter';
-      glowCtx.globalAlpha = M3.clamp(alpha * 0.44, 0, 0.50);
+      glowCtx.globalAlpha = M3.clamp(alpha * 0.44 * beatPulse, 0, 0.52);
       glowCtx.strokeStyle = '#26e0ff';
       glowCtx.lineWidth = M3.clamp(sc * 0.013, 1.1, 3.0);
       glowCtx.lineJoin = 'miter';
@@ -2955,7 +2956,7 @@
       const shCenter = M3.mad(J.lHand, J.fwd, 0.09 * J.scale);
       parts.push({
         z: M3.dot(M3.sub(shCenter, cam.pos), cam.fwd) - 0.04,
-        draw: () => drawEnergyShield3D(fg, glowF, cam, J, style),
+        draw: () => drawEnergyShield3D(fg, glowF, cam, J, style, t),
       });
     }
 
@@ -2995,6 +2996,39 @@
     // Clone fiery ink wisps
     if (J.kind === 'clone' && bodyAlpha > 0.15) {
       drawCloneWisps(C, cam, J, st, t, bodyAlpha);
+    }
+
+    // Active Spirit Sub-Agent subtle razor-thin electric-cyan poise sparks (140 BPM stepped micro-arcs!)
+    if (J.kind === 'spirit' && bodyAlpha > 0.25 && recallFade < 0.12 && glowF) {
+      const spSeed = (st.seed || 7) * 19.3;
+      const stepIdx = Math.floor((t || 0) * 14);
+      const anchors = [J.wpnTip, J.lSh, J.rSh, J.lHand, J.chest];
+      glowF.save();
+      glowF.globalCompositeOperation = 'lighter';
+      for (let si = 0; si < 2; si++) {
+        const h = M3.hash(spSeed + stepIdx * 7.13 + si * 31.7);
+        if (h < 0.35) continue; // Crisp intermittent electric snap
+        const a3 = anchors[(stepIdx + si * 2) % anchors.length];
+        if (!a3) continue;
+        const p0 = CAM3D.project(cam, a3);
+        if (!p0.visible) continue;
+        const lenPx = M3.clamp(p0.scale * (0.11 + 0.08 * h) * J.scale, 4, 28);
+        const ang = M3.hash(spSeed + stepIdx * 11.9 + si * 5.3) * M3.TAU;
+        const midX = p0.x + Math.cos(ang + 0.45) * lenPx * 0.52;
+        const midY = p0.y + Math.sin(ang + 0.45) * lenPx * 0.52;
+        const endX = p0.x + Math.cos(ang) * lenPx;
+        const endY = p0.y + Math.sin(ang) * lenPx;
+        glowF.globalAlpha = M3.clamp(bodyAlpha * (0.28 + 0.30 * h), 0, 0.52);
+        glowF.strokeStyle = si === 0 ? '#26e0ff' : '#d8fcff';
+        glowF.lineWidth = M3.clamp(p0.scale * 0.007, 0.9, 2.0);
+        glowF.lineCap = 'round';
+        glowF.beginPath();
+        glowF.moveTo(p0.x, p0.y);
+        glowF.lineTo(midX, midY);
+        glowF.lineTo(endX, endY);
+        glowF.stroke();
+      }
+      glowF.restore();
     }
 
     if (clipped) {
