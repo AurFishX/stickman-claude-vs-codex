@@ -65,9 +65,9 @@
     // 33.40 Heavy peak team clash locking blades against #3 Breaker & Codex!
     { t: 33.40, pos: [-0.82, 0.0,  0.08], pose: 'clash_lock',   facing: 0.04, eyeFlare: 1.00, e: 'whip',
       wpn: { hand: 'BOTH', pitch: 0.40, yaw: 0.16, roll: 0.10, len: 1.85 } },
-    // 33.95–35.00 Rebound backflip & skid into EXACT Act IV handoff [-5.20, 0.0, 0.35]!
-    { t: 33.95, pos: [-3.40, 0.95, 0.24], pose: 'air_flip',     facing: 0.06, eyeFlare: 0.92, arcY: 0.65, e: 'outCubic' },
-    { t: 34.45, pos: [-4.95, 0.0,  0.34], pose: 'skid_brake',   facing: 0.06, eyeFlare: 0.94, e: 'outQuart' },
+    // 33.95–35.00 Continuous high-momentum backflip & late skid-brake right into Act IV (ZERO 0.6s dead pause!)
+    { t: 34.12, pos: [-3.20, 1.05, 0.24], pose: 'air_flip',     facing: 0.06, eyeFlare: 0.94, arcY: 0.72, e: 'outCubic' },
+    { t: 34.72, pos: [-4.95, 0.0,  0.34], pose: 'skid_brake',   facing: 0.06, eyeFlare: 0.96, e: 'outQuart' },
     { t: 35.00, pos: [-5.20, 0.0,  0.35], pose: 'guard_claude', facing: 0.06, eyeFlare: 0.96, e: 'outCubic' },
   ]);
 
@@ -111,9 +111,9 @@
     { t: 32.98, pos: [ 0.78, 0.0,  0.16], pose: 'halberd_thrust',    facing: Math.PI + 0.04, eyeFlare: 1.00, e: 'whip' },
     // 33.40 Heavy peak team sweep alongside #3 Breaker vs Clone B3 + Real Claude!
     { t: 33.40, pos: [ 1.12, 0.0,  0.22], pose: 'halberd_sweep',     facing: Math.PI + 0.04, eyeFlare: 1.00, e: 'whip' },
-    // 33.95–35.00 Smooth regal glide into EXACT Act IV handoff [4.80, 0.0, 0.00]!
-    { t: 33.95, pos: [ 2.95, 0.0,  0.10], pose: 'skid_brake',        facing: Math.PI, eyeFlare: 0.96, wpn: CODEX_SKID_WPN, e: 'outCubic' },
-    { t: 34.45, pos: [ 4.55, 0.0,  0.02], pose: 'guard_codex',       facing: Math.PI, eyeFlare: 0.96, e: 'outCubic' },
+    // 33.95–35.00 Smooth regal glide right into 35.10 Act IV palm-drop (zero premature dead-stop!)
+    { t: 34.12, pos: [ 2.85, 0.0,  0.10], pose: 'skid_brake',        facing: Math.PI, eyeFlare: 0.96, wpn: CODEX_SKID_WPN, e: 'outCubic' },
+    { t: 34.72, pos: [ 4.55, 0.0,  0.02], pose: 'guard_codex',       facing: Math.PI, eyeFlare: 0.98, e: 'outCubic' },
     { t: 35.00, pos: [ 4.80, 0.0,  0.00], pose: 'guard_codex',       facing: Math.PI, eyeFlare: 0.98, e: 'outQuad' },
   ]);
 
@@ -154,9 +154,9 @@
     { t: 32.35, pos: [-0.25, 0.0, -1.35], pose: 'shield_block',  facing: Math.PI - 0.12, alpha: 1.0, squash: 0.84, e: 'snap' },
     { t: 32.68, pos: [-0.45, 0.0, -1.38], pose: 'shield_bash',   facing: Math.PI - 0.12, alpha: 1.0, squash: 1.08, e: 'whip' },
     { t: 33.35, pos: [ 0.35, 0.0, -1.75], pose: 'spirit_charge', facing: Math.PI - 0.10, alpha: 1.0, e: 'inOutCubic' },
-    { t: 33.95, pos: [ 1.35, 0.0, -1.92], pose: 'shield_block',  facing: Math.PI - 0.06, alpha: 1.0, e: 'outQuad' },
-    // Dynamic slide into EXACT 35.00s Act IV handoff [2.40, 0.0, -1.80]!
-    { t: 34.45, pos: [ 2.20, 0.0, -1.82], pose: 'shield_block',  facing: Math.PI, alpha: 1.0, e: 'outCubic' },
+    { t: 33.95, pos: [ 1.15, 0.0, -1.94], pose: 'spirit_charge', facing: Math.PI - 0.08, alpha: 1.0, e: 'outQuad' },
+    // Smooth decelerating slide across 34.0–35.0s into EXACT Act IV handoff [2.40, 0.0, -1.80]!
+    { t: 34.68, pos: [ 2.18, 0.0, -1.83], pose: 'shield_block',  facing: Math.PI - 0.02, alpha: 1.0, e: 'outCubic' },
     { t: 35.00, pos: [ 2.40, 0.0, -1.80], pose: 'shield_block',  facing: Math.PI, alpha: 1.0, e: 'outQuad' },
   ]);
 
@@ -190,9 +190,9 @@
     { t: 32.35, pos: [-1.05, 0.0,  2.20], pose: 'dash_lean',   facing: Math.PI + 0.28, alpha: 1.0, e: 'inOutCubic' },
     { t: 32.90, pos: [-0.15, 0.0,  1.35], pose: 'twin_flurry', facing: Math.PI + 0.18, alpha: 1.0, e: 'inQuad' },
     { t: 33.40, pos: [ 0.55, 0.0,  1.40], pose: 'twin_launch', facing: Math.PI + 0.14, alpha: 1.0, e: 'whip' },
-    { t: 33.98, pos: [ 1.75, 0.0,  2.05], pose: 'dash_lean',   facing: Math.PI + 0.06, alpha: 1.0, e: 'outCubic' },
-    // Dynamic slide into EXACT 35.00s Act IV handoff [2.90, 0.0, 2.20]!
-    { t: 34.45, pos: [ 2.78, 0.0,  2.18], pose: 'twin_flurry', facing: Math.PI, alpha: 1.0, e: 'outCubic' },
+    { t: 33.98, pos: [ 1.55, 0.0,  2.02], pose: 'dash_lean',   facing: Math.PI + 0.08, alpha: 1.0, e: 'outCubic' },
+    // Smooth decelerating slide across 34.0–35.0s into EXACT Act IV handoff [2.90, 0.0, 2.20]!
+    { t: 34.68, pos: [ 2.66, 0.0,  2.16], pose: 'twin_flurry', facing: Math.PI + 0.02, alpha: 1.0, e: 'outCubic' },
     { t: 35.00, pos: [ 2.90, 0.0,  2.20], pose: 'twin_flurry', facing: Math.PI, alpha: 1.0, e: 'outQuad' },
   ]);
 
@@ -219,9 +219,9 @@
     { t: 32.30, pos: [ 2.25, 0.0, -0.85], pose: 'spirit_charge',       facing: Math.PI - 0.08, alpha: 1.0,  portalEmergence: 1.0, e: 'inOutCubic' },
     { t: 32.90, pos: [ 1.60, 0.0, -0.70], pose: 'spirit_ready_unison', facing: Math.PI - 0.08, alpha: 1.0,  portalEmergence: 1.0, e: 'outQuad' },
     { t: 33.40, pos: [ 0.82, 0.0, -0.52], pose: 'breaker_cleave',      facing: Math.PI - 0.08, alpha: 1.0,  portalEmergence: 1.0, e: 'whip' },
-    { t: 33.95, pos: [ 3.10, 0.0, -1.45], pose: 'air_leap',            facing: Math.PI, alpha: 1.0, portalEmergence: 1.0, arcY: 0.72, e: 'outCubic' },
-    // Dynamic slide into EXACT 35.00s Act IV handoff [5.80, 0.0, -2.50]!
-    { t: 34.45, pos: [ 5.45, 0.0, -2.35], pose: 'spirit_guard',        facing: Math.PI, alpha: 1.0, portalEmergence: 1.0, e: 'outCubic' },
+    { t: 33.95, pos: [ 2.85, 0.0, -1.35], pose: 'air_leap',            facing: Math.PI - 0.05, alpha: 1.0, portalEmergence: 1.0, arcY: 0.72, e: 'outCubic' },
+    // Smooth decelerating slide across 34.0–35.0s into EXACT Act IV handoff [5.80, 0.0, -2.50]!
+    { t: 34.68, pos: [ 5.25, 0.0, -2.28], pose: 'spirit_charge',       facing: Math.PI - 0.02, alpha: 1.0, portalEmergence: 1.0, e: 'outCubic' },
     { t: 35.00, pos: [ 5.80, 0.0, -2.50], pose: 'spirit_guard',        facing: Math.PI, alpha: 1.0, portalEmergence: 1.0, e: 'outQuad' },
   ]);
 
@@ -241,9 +241,9 @@
     { t: 32.85, pos: [ 4.55, 0.0, 2.15], pose: 'lancer_snipe',  facing: Math.PI + 0.08, alpha: 1.0,  portalEmergence: 1.0, wpn: LANCER_AA_WPN, e: 'outQuad' },
     { t: 32.95, pos: [ 4.82, 0.0, 2.22], pose: 'lancer_snipe',  facing: Math.PI + 0.08, alpha: 1.0,  portalEmergence: 1.0, wpn: LANCER_AA_WPN, squash: 0.90, e: 'snap' },
     { t: 33.55, pos: [ 4.65, 0.0, 1.92], pose: 'spirit_charge', facing: Math.PI + 0.06, alpha: 1.0,  portalEmergence: 1.0, e: 'inOutQuad' },
-    { t: 34.05, pos: [ 5.85, 0.0, 1.85], pose: 'dash_lean',     facing: Math.PI + 0.04, alpha: 1.0,  portalEmergence: 1.0, wpn: LANCER_STRAFE_WPN, e: 'outCubic' },
-    // Dynamic slide into EXACT 35.00s Act IV handoff [6.50, 0.0, 1.80]!
-    { t: 34.45, pos: [ 6.42, 0.0, 1.76], pose: 'lancer_snipe',  facing: Math.PI, alpha: 1.0, portalEmergence: 1.0, e: 'outCubic' },
+    { t: 34.05, pos: [ 5.45, 0.0, 1.92], pose: 'dash_lean',     facing: Math.PI + 0.05, alpha: 1.0,  portalEmergence: 1.0, wpn: LANCER_STRAFE_WPN, e: 'outCubic' },
+    // Smooth decelerating slide across 34.0–35.0s into EXACT Act IV handoff [6.50, 0.0, 1.80]!
+    { t: 34.68, pos: [ 6.28, 0.0, 1.82], pose: 'spirit_charge', facing: Math.PI + 0.02, alpha: 1.0,  portalEmergence: 1.0, e: 'outCubic' },
     { t: 35.00, pos: [ 6.50, 0.0, 1.80], pose: 'lancer_snipe',  facing: Math.PI, alpha: 1.0, portalEmergence: 1.0, e: 'outQuad' },
   ]);
 
@@ -573,13 +573,15 @@
         roll: Math.sin(u * Math.PI * 3.0) * 0.09,
       });
     } else {
-      // S08C Dynamic Slide into 4-Unit Squad Survival Showcase leading into Act IV (33.95–35.00s)!
-      const u = M3.E.outCubic(M3.inv(33.95, 35.00, t));
+      // S08C Seamless Continuous Camera Sweep into Act IV (matches Act IV 35.00s camera EXACTLY — ZERO jump-cut!)
+      const u = M3.E.inOutCubic(M3.inv(33.95, 35.00, t));
+      const angEnd = -0.35 + 0.92;
+      const p0 = [1.15 + Math.sin(angEnd) * 10.4, 1.52, Math.cos(angEnd) * 10.4];
       cam = CAM3D.make({
-        pos: M3.lerp3([2.0, 1.60, 9.6], [-0.8, 1.82, 12.8], u),
-        target: M3.lerp3([0.8, 1.22, 0.10], [0.8, 1.28, 0.0], u),
-        fov: M3.lerp(46, 43, u),
-        roll: M3.lerp(0.04, 0.0, u),
+        pos: M3.lerp3(p0, [-0.9, 2.00, 12.2], u),
+        target: M3.lerp3([1.15, 1.42, 0.35], [2.2, 1.38, 0.0], u),
+        fov: M3.lerp(47, 45, u),
+        roll: M3.lerp(0.0, -0.02, u),
       });
     }
     return CAM3D.shake(cam, t, trauma, 33);
@@ -591,7 +593,7 @@
   function render(ctx) {
     const { t, at, C, craters, trauma, fx } = ctx;
     const env = {
-      domainMix: M3.smooth(34.20, 35.00, t) * 0.22,
+      domainMix: M3.smooth(34.10, 35.00, t) * 0.30,
       storm: 0.56 + 0.16 * M3.smooth(23.0, 34.5, t),
       flashAmt: 0,
     };

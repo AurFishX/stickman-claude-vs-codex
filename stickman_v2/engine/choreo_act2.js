@@ -118,13 +118,19 @@
     { t: 15.80, pos: [-4.56, 5.52, -2.16], pose: 'rock_kickoff', facing: 0.32, eyeFlare: 1.00, e: 'snap' },
     // 16.05 & 16.25 Forced by Twin-Blade's chase to chain-pop Aerial Clone B & Clone C!
     { t: 16.18, pos: [-3.65, 6.85, -1.25], pose: 'seal_onehand', facing: 0.25, eyeFlare: 1.00, e: 'outQuad' },
-    { t: 16.85, pos: [-3.85, 8.20,  1.85], pose: 'air_flip',     facing: 0.18, eyeFlare: 0.98, arcY: 0.65, e: 'inOutCubic' },
-    { t: 17.45, pos: [-2.55, 7.65, -0.55], pose: 'dash_lean',    facing: 0.12, eyeFlare: 1.00, e: 'outQuad' },
-    // 18.02 Flicks distraction Clone D at #1 Shield -> 18.45 Sonic Dash straight out of smoke!
-    { t: 18.02, pos: [-1.95, 7.25, -0.20], pose: 'seal_onehand', facing: 0.08, eyeFlare: 1.00, e: 'snap' },
-    { t: 18.45, pos: [-1.45, 7.05,  0.10], pose: 'dash_lean',    facing: 0.05, eyeFlare: 1.00, e: 'outExpo' },
+    // 16.85 Kicks cleanly off upper Boulder B8 -> 17.16 whips around spotting #2 Twin-Blade -> 17.42 MID-AIR SPINNING PARRY CLASH!
+    { t: 16.85, pos: [-3.85, 8.20,  1.85], pose: 'rock_kickoff', facing: 0.22, eyeFlare: 1.00, arcY: 0.55, e: 'outCubic' },
+    { t: 17.16, pos: [-2.85, 7.82,  0.88], pose: 'windup_slash', facing: Math.PI - 0.35, eyeFlare: 1.00, e: 'inQuad' },
+    { t: 17.42, pos: [-2.55, 7.58,  0.62], pose: 'spin_heel_kick', facing: Math.PI - 0.28, eyeFlare: 1.00, squash: 1.16, e: 'outExpo' },
+    // 17.74 Acrobatic backflip rebounding onto upper-center sky apex -> 18.02 coiled seal launching Clone D!
+    { t: 17.74, pos: [-1.15, 8.65,  0.35], pose: 'air_flip',     facing: 0.14, eyeFlare: 0.98, arcY: 0.72, e: 'outCubic' },
+    { t: 18.02, pos: [-0.85, 8.45,  0.22], pose: 'seal_onehand', facing: 0.10, eyeFlare: 1.00, squash: 0.86, e: 'snap' },
+    // 18.24 Explosive mid-air dive plunge straight through drifting smoke -> 18.88 windup -> 19.20 cross-slash clash!
+    { t: 18.24, pos: [-0.95, 8.25,  0.18], pose: 'rock_kickoff', facing: 0.08, eyeFlare: 1.00, e: 'snap' },
+    { t: 18.55, pos: [-1.15, 7.05,  0.12], pose: 'air_dive_slash', facing: 0.06, eyeFlare: 1.00, e: 'outExpo' },
+    { t: 18.88, pos: [-0.45, 6.72,  0.18], pose: 'windup_slash', facing: 0.05, eyeFlare: 1.00, e: 'inQuad' },
     // 19.20 Cross-slashes past #2 Twin-Blade mid-air!
-    { t: 19.20, pos: [ 0.35, 6.65,  0.22], pose: 'slash_horiz',  facing: 0.04, eyeFlare: 1.00, e: 'whip' },
+    { t: 19.20, pos: [ 0.35, 6.65,  0.22], pose: 'slash_horiz',  facing: 0.04, eyeFlare: 1.00, e: 'outExpo' },
     // 19.95 Rockets overhead above Codex -> 20.40 BLAZING AERIAL CLEAVE (bw_red hitstop!)
     { t: 19.95, pos: [ 1.65, 8.95,  0.08], pose: 'star_dive_apex', facing: 0.04, eyeFlare: 1.00, arcY: 0.85, e: 'outCubic' },
     { t: 20.40, pos: [ 1.55, 6.20,  0.04], pose: 'air_dive_slash', facing: 0.04, eyeFlare: 1.00, e: 'slam',
@@ -246,9 +252,11 @@
     { t: 15.65, pos: [-0.65, 6.95,  0.72], pose: 'dash_lean',    facing: Math.PI + 0.28, alpha: 1.0, portalEmergence: 1.0, arcY: 0.45, e: 'outQuad' },
     { t: 16.25, pos: [-2.18, 6.85,  1.75], pose: 'rock_kickoff', facing: Math.PI + 0.34, alpha: 1.0, portalEmergence: 1.0, arcY: 0.40, e: 'inOutCubic' },
     { t: 16.85, pos: [-4.35, 8.25,  2.75], pose: 'twin_launch',  facing: Math.PI - 0.45, alpha: 1.0, portalEmergence: 1.0, arcY: 0.55, e: 'whip' },
-    { t: 17.45, pos: [-3.20, 7.55,  1.25], pose: 'dash_lean',    facing: -0.35,          alpha: 1.0, portalEmergence: 1.0, arcY: 0.45, e: 'outCubic' },
-    // 18.25 Circles fast high-left tightening the net -> 19.20 cross-clash with Real Claude!
-    { t: 18.25, pos: [-1.55, 7.45,  1.45], pose: 'twin_flurry',  facing: -0.22,          alpha: 1.0, portalEmergence: 1.0, arcY: 0.50, e: 'inOutCubic' },
+    // 17.42 Dives directly into Claude's mid-air spinning counter-parry! -> 17.78 rebounds wide-flipping onto upper right!
+    { t: 17.42, pos: [-3.15, 7.60,  0.82], pose: 'twin_flurry',  facing: -0.22,          alpha: 1.0, portalEmergence: 1.0, squash: 1.12, e: 'outExpo' },
+    { t: 17.82, pos: [-2.85, 8.15,  2.05], pose: 'air_flip',     facing: -0.35,          alpha: 1.0, portalEmergence: 1.0, arcY: 0.55, e: 'outCubic' },
+    // 18.38 Springs cleanly forward-right tightening the net -> 19.20 cross-clash with Real Claude!
+    { t: 18.38, pos: [-0.65, 7.65,  1.65], pose: 'rock_kickoff', facing: -0.18,          alpha: 1.0, portalEmergence: 1.0, arcY: 0.48, e: 'inOutCubic' },
     { t: 19.20, pos: [ 1.15, 6.68,  0.48], pose: 'twin_flurry',  facing: Math.PI + 0.15, alpha: 1.0, portalEmergence: 1.0, e: 'whip' },
     // 19.88–20.48 Rebounds wide right & dives cleanly down beside Codex -> EXACT [2.20, 0, 1.80]!
     { t: 19.88, pos: [ 2.35, 6.45,  1.45], pose: 'twin_launch',  facing: Math.PI + 0.14, alpha: 1.0, portalEmergence: 1.0, arcY: 0.45, e: 'outQuad' },
@@ -493,6 +501,8 @@
     { t0: 15.75, pos: [-4.58, 5.32, -2.18], col: '#ff5228', seed: 1575 },
     { t0: 16.25, pos: [-2.18, 6.72,  1.75], col: '#28e0ff', seed: 1625 }, // #2 Twin-Blade off B3!
     { t0: 16.68, pos: [-4.68, 8.40,  3.05], col: '#ff3c14', seed: 1668 }, // Clone C boulder-relay kickoff off B8!
+    { t0: 16.85, pos: [-3.85, 8.05,  1.85], col: '#ff4a20', seed: 1685 }, // Claude springs off B8!
+    { t0: 18.24, pos: [-0.95, 8.15,  0.18], col: '#ff3814', seed: 1824 }, // Claude mid-air plunge kickoff!
   ];
 
   const ACT2_HITS = [
@@ -500,6 +510,7 @@
     { t0: 14.80, pos: [-0.75, 5.65,  0.88], col: '#28e0ff', big: false, seed: 1480 }, // #1 Shield smashes Clone A2!
     { t0: 15.10, pos: [ 0.35, 6.76, -0.10], col: '#ff4a20', big: false, seed: 1510 }, // Clone A vs #2 Twin-Blade!
     { t0: 16.90, pos: [-0.28, 5.74, -1.46], col: '#28e0ff', big: true,  seed: 1690 }, // Clone B CLANGS #1 Shield!
+    { t0: 17.42, pos: [-2.85, 7.60,  0.72], col: '#ff4a20', big: false, seed: 1742 }, // Real Claude mid-air spin-parry vs #2 Twin-Blade!
     { t0: 17.65, pos: [ 1.65, 6.35,  0.42], col: '#ff421c', big: false, seed: 1765 }, // Clone C intercepts Codex!
     { t0: 18.62, pos: [ 1.08, 5.56, -0.25], col: '#28e0ff', big: false, seed: 1862 }, // #1 Shield smashes Clone D!
     { t0: 19.20, pos: [ 0.78, 6.66,  0.35], col: '#ff3814', big: false, seed: 1920 }, // Real Claude cross-slash past #2!

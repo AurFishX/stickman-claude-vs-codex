@@ -296,13 +296,13 @@
   function buildCamera(t, at, trauma) {
     let cam;
     if (t < 35.95) {
-      // S09 Opening: Crisp hero push framing Codex + Command Tether #1 launching all 4 concurrently!
+      // S09 Opening: Exact seamless camera continuation from Act III 35.00s [-0.9, 2.00, 12.2] -> hero push onto Codex!
       const u = M3.E.inOutCubic(M3.inv(35.00, 35.95, t));
       cam = CAM3D.make({
-        pos: M3.lerp3([-1.2, 2.25, 11.4], [0.6, 1.78, 9.2], u),
-        target: M3.lerp3([3.8, 1.45, 0.0], [4.6, 1.48, 0.0], u),
-        fov: M3.lerp(46, 42, u),
-        roll: M3.lerp(-0.04, 0.05, u),
+        pos: M3.lerp3([-0.9, 2.00, 12.2], [0.6, 1.78, 9.2], u),
+        target: M3.lerp3([2.2, 1.38, 0.0], [4.6, 1.48, 0.0], u),
+        fov: M3.lerp(45, 42, u),
+        roll: M3.lerp(-0.02, 0.05, u),
       });
     } else if (t < 36.75) {
       // Relay 1 (#4 Lancer railBeam + #1/#2/#3 already sprinting in background!): Whip-track along beam!
@@ -478,11 +478,11 @@
   function render(ctx) {
     const { t, at, C, craters, trauma, fx } = ctx;
 
-    // Sky swiftly shifts into brooding midnight-indigo tactical night (35.00 -> 36.10s)
-    const domainMix = M3.smooth(35.00, 36.10, t);
+    // Seamless continuous sky transition from Act III's 0.30 -> brooding midnight-indigo night (35.00 -> 36.05s)
+    const domainMix = M3.lerp(0.30, 1.00, M3.smooth(35.00, 36.05, t));
     const env = {
       domainMix,
-      storm: 0.58 + 0.28 * domainMix,
+      storm: 0.72 + 0.20 * (domainMix - 0.30),
       flashAmt: 0,
     };
     const cam = buildCamera(t, at, trauma);

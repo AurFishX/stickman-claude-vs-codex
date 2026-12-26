@@ -103,12 +103,14 @@
       { t: 15.75, type: 'rock_kick',       strength: 0.80 },
       { t: 16.05, type: 'clone_pop',       strength: 0.90 }, // Claude chain-pops aerial Clone B & Clone C!
       { t: 16.25, type: 'clone_pop',       strength: 0.88 },
+      { t: 16.85, type: 'rock_kick',       strength: 0.72 }, // Real Claude springs off upper Boulder B8!
       { t: 16.90, type: 'shield_clang',    strength: 0.92 }, // Clone B slams into #1 Shield's mid-air buckler!
       { t: 17.05, type: 'clone_poof',      strength: 0.82 }, // Clone B shatters on shield!
+      { t: 17.42, type: 'clash',           strength: 0.90 }, // Real Claude mid-air spinning counter-parry vs #2 Twin-Blade!
       { t: 17.65, type: 'clash',           strength: 0.90 }, // Clone C intercepts Codex mid-air!
       { t: 17.80, type: 'clone_poof',      strength: 0.82 }, // Clone C shatters in embers!
       { t: 18.02, type: 'clone_pop',       strength: 0.82 }, // Concurrent Clone D keeps #1 Shield engaged!
-      { t: 18.45, type: 'sonic_dash',      strength: 0.92 }, // Real Claude bursts through drifting ink smoke!
+      { t: 18.30, type: 'sonic_dash',      strength: 0.92 }, // Real Claude launches diagonal mid-air dive plunge through ink smoke!
       { t: 18.62, type: 'shield_clang',    strength: 0.84 }, // #1 Shield smashes Clone D aside!
       { t: 18.78, type: 'clone_poof',      strength: 0.76 },
       { t: 19.20, type: 'clash',           strength: 0.92 }, // Claude cross-slashes past #2 Twin-Blade!
@@ -154,7 +156,8 @@
       { t: 33.15, type: 'clone_poof',      strength: 0.80 },
       { t: 33.40, type: 'clash_big',       strength: 0.95 }, // Team clash 3 (#3 Breaker + Codex vs Clone + Claude)
       { t: 33.80, type: 'clone_poof',      strength: 0.85 },
-      { t: 34.45, type: 'skid',            strength: 0.72 }, // All 4 Codex units stand intact!
+      { t: 34.55, type: 'skid',            strength: 0.74 }, // Smooth decelerating formation slide across 34.1–35.0s!
+      { t: 34.70, type: 'sub_swell',       strength: 0.65, dur: 0.42 }, // Rising dark sub-swell bridging smoothly into Act IV!
 
       // --- ACT IV: Concurrent 4-Role Pincer -> Second Command -> 4-Way Converging Rush (35.0 – 46.0s) ---
       { t: 35.10, type: 'palm_slam',       strength: 0.85 }, // Tactical domain shift into deep indigo night

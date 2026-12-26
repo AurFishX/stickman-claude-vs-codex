@@ -732,8 +732,15 @@ function act3(T, M, r) {
     const inOutroBrake = (t >= 34.45);
 
     if (inOutroBrake) {
-      // Quick tension cut into Act IV's 35.10s midnight-indigo drop
-      if (st % 4 === 0) M(t, I.taiko(r, { f0: 54, vel: 0.72, decay: 0.25, slap: 0.5 }), 0.36, 0, 0.28);
+      // Smooth 0.65s rising taiko/shime roll + low brass swell bridging Act III brawl -> Act IV 35.10s drop!
+      const bu = clamp((t - 34.45) / 0.65, 0, 1);
+      M(t, I.taiko(r, { f0: lerp(62, 108, bu), vel: lerp(0.58, 1.0, bu), decay: 0.16, slap: lerp(0.55, 0.95, bu) }), 0.36, st % 2 ? 0.22 : -0.22, 0.28);
+      if (bu > 0.35) {
+        M(t + T.s32, crackSnare(r, { vel: lerp(0.45, 0.92, bu), decay: 0.085, tone: 195 }), 0.30, st % 2 ? -0.20 : 0.20, 0.22);
+      }
+      if (st % 2 === 0) {
+        M(t, combatBass(r, { note: p.bass, dur: T.s16 * 1.6, vel: lerp(0.75, 0.95, bu), cut0: lerp(1600, 750, bu), cut1: 240, grit: 2.0 }), 0.32, 0, 0.12);
+      }
       continue;
     }
 
