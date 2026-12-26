@@ -190,7 +190,8 @@
   // MASTER FRAME RENDERER: CHOREO.render(t, C) -> POST_GL FX Object
   // --------------------------------------------------------------------------
   function render(t, C) {
-    const clampedT = M3.clamp(t, 0, CUES ? CUES.DURATION : 60.0);
+    const maxT = (typeof window !== 'undefined' && window.END_CARD_MAX_T) ? window.END_CARD_MAX_T : (CUES ? CUES.DURATION : 60.0);
+    const clampedT = M3.clamp(t, 0, maxT);
     const shot = getShot(clampedT);
     const hitstop = getActiveHitstop(clampedT);
     const at = actionTime(clampedT);

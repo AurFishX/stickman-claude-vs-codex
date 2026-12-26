@@ -3005,7 +3005,7 @@ const VFX3D = (() => {
       ui.save();
       ui.translate(jx, jy);
 
-      const cy = H * 0.51;
+      const cy = o.teaser !== false ? H * 0.41 : H * 0.51;
       const lineSpan = 740 * slamE;
 
       // Twin razor-tapered horizontal energy slash accents framing the title
@@ -3208,6 +3208,129 @@ const VFX3D = (() => {
         }
         glowF.restore();
       }
+    }
+
+    // 5. Sleek Animated "Style 3" Next-Episode Teaser & Open-Source Repo Credit (v9!)
+    if (o.teaser !== false && dt >= 0.38) {
+      const SANS = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif';
+      const MONO = '"SF Mono", "JetBrains Mono", "Menlo", monospace';
+      const tU = outCubic(clamp((dt - 0.38) / 0.38, 0, 1));
+      const fU = outCubic(clamp((dt - 0.60) / 0.38, 0, 1));
+      const repoName = o.repoName || 'stickman-claude-vs-codex';
+
+      const yTeaser = 708 + lerp(18, 0, tU);
+      const ySub = yTeaser + 72;
+      const yFoot = 918 + lerp(12, 0, fU);
+
+      ui.save();
+      // Seamless elliptical dark wash so diagonal streaks stay soft behind crisp typography
+      ui.save();
+      ui.translate(W * 0.5, 815);
+      ui.scale(1.0, 0.34);
+      const wash = ui.createRadialGradient(0, 0, 110, 0, 0, 780);
+      wash.addColorStop(0.0, `rgba(3, 5, 10, ${(0.84 * tU).toFixed(4)})`);
+      wash.addColorStop(0.62, `rgba(3, 5, 10, ${(0.45 * tU).toFixed(4)})`);
+      wash.addColorStop(1.0, 'rgba(3, 5, 10, 0)');
+      ui.fillStyle = wash;
+      ui.beginPath();
+      ui.arc(0, 0, 780, 0, TAU);
+      ui.fill();
+      ui.restore();
+
+      ui.textAlign = 'center';
+      ui.textBaseline = 'middle';
+      ui.lineJoin = 'round';
+
+      // Line 1: 48px Bold Mobile-Readable Next-Episode Headline
+      ui.globalAlpha = tU;
+      const line1 = '下期预告 · Sub-Agent 底层原理深度解析';
+      ui.font = `700 48px ${SANS}`;
+      ui.strokeStyle = '#03050a';
+      ui.lineWidth = 9;
+      ui.strokeText(line1, W * 0.5, yTeaser);
+      const hg = ui.createLinearGradient(0, yTeaser - 26, 0, yTeaser + 26);
+      hg.addColorStop(0.0, '#ffffff');
+      hg.addColorStop(1.0, '#e2eef8');
+      ui.fillStyle = hg;
+      ui.fillText(line1, W * 0.5, yTeaser);
+
+      if (glowF) {
+        glowF.save();
+        glowF.globalAlpha = 0.22 * tU;
+        glowF.font = `700 48px ${SANS}`;
+        glowF.textAlign = 'center';
+        glowF.textBaseline = 'middle';
+        glowF.fillStyle = '#a8e0ff';
+        glowF.fillText(line1, W * 0.5, yTeaser);
+        glowF.restore();
+      }
+
+      // Line 2: 29px Vivid Vermilion × Cyan Mechanism Callback
+      ui.font = `700 29px ${MONO}, ${SANS}`;
+      const p1 = 'Claude Code › Agent()';
+      const p2 = '   ×   ';
+      const p3 = 'Codex [ spawn_agent / close_agent ]';
+      const w1 = ui.measureText(p1).width;
+      const w2 = ui.measureText(p2).width;
+      const w3 = ui.measureText(p3).width;
+      let sx = W * 0.5 - (w1 + w2 + w3) * 0.5;
+      ui.textAlign = 'left';
+      ui.strokeStyle = '#03050a';
+      ui.lineWidth = 6.5;
+      ui.strokeText(p1, sx, ySub); ui.fillStyle = '#ff8856'; ui.fillText(p1, sx, ySub); sx += w1;
+      ui.strokeText(p2, sx, ySub); ui.fillStyle = 'rgba(205, 218, 232, 0.65)'; ui.fillText(p2, sx, ySub); sx += w2;
+      ui.strokeText(p3, sx, ySub); ui.fillStyle = '#5eeeff'; ui.fillText(p3, sx, ySub);
+
+      // Line 3: Safe-Margin Open-Source Credit + Clean Project Name (zero platform-sensitive URLs!)
+      if (fU > 0.01) {
+        ui.globalAlpha = fU;
+        const ruleHalf = 380 * fU;
+        const dg = ui.createLinearGradient(W * 0.5 - 380, yFoot - 46, W * 0.5 + 380, yFoot - 46);
+        dg.addColorStop(0.0, 'rgba(255, 76, 30, 0)');
+        dg.addColorStop(0.32, 'rgba(255, 96, 48, 0.38)');
+        dg.addColorStop(0.50, 'rgba(220, 235, 248, 0.42)');
+        dg.addColorStop(0.68, 'rgba(48, 224, 255, 0.38)');
+        dg.addColorStop(1.0, 'rgba(48, 224, 255, 0)');
+        ui.strokeStyle = dg;
+        ui.lineWidth = 1.4;
+        ui.beginPath();
+        ui.moveTo(W * 0.5 - ruleHalf, yFoot - 46);
+        ui.lineTo(W * 0.5 + ruleHalf, yFoot - 46);
+        ui.stroke();
+
+        const fp1 = '100% 纯代码渲染  ·  动画源码已开源  ·  ';
+        ui.font = `600 27px ${SANS}`;
+        const fw1 = ui.measureText(fp1).width;
+        ui.font = `700 29px ${MONO}`;
+        const fw2 = ui.measureText(repoName).width;
+        let fx0 = W * 0.5 - (fw1 + fw2) * 0.5;
+
+        ui.textAlign = 'left';
+        ui.lineWidth = 6;
+        ui.strokeStyle = '#03050a';
+        ui.font = `600 27px ${SANS}`;
+        ui.strokeText(fp1, fx0, yFoot);
+        ui.fillStyle = 'rgba(210, 222, 236, 0.84)';
+        ui.fillText(fp1, fx0, yFoot);
+        fx0 += fw1;
+
+        ui.font = `700 29px ${MONO}`;
+        ui.strokeText(repoName, fx0, yFoot);
+        ui.fillStyle = '#ffffff';
+        ui.fillText(repoName, fx0, yFoot);
+
+        if (glowF) {
+          glowF.save();
+          glowF.globalAlpha = 0.25 * fU;
+          glowF.font = `700 29px ${MONO}`;
+          glowF.textAlign = 'left';
+          glowF.textBaseline = 'middle';
+          glowF.fillStyle = '#88e4ff';
+          glowF.fillText(repoName, fx0, yFoot);
+          glowF.restore();
+        }
+      }
+      ui.restore();
     }
 
     ui.restore();

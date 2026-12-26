@@ -287,9 +287,11 @@
 
     // S16 Clean Pure Title Screen (t >= 58.00s): ZERO S15 actors or glow bleed behind "Claude Code VS Codex"!
     if (t >= 58.00) {
-      VFX3D.titleSmash(C, t, { t0: 57.80 });
-      if (t >= 59.30) {
-        fx.fade = Math.max(fx.fade, M3.E.inCubic(M3.inv(59.30, 60.00, t)));
+      const endMax = (typeof window !== 'undefined' && window.END_CARD_MAX_T) ? window.END_CARD_MAX_T : 60.00;
+      const fadeStart = endMax - 0.58;
+      VFX3D.titleSmash(C, t, { t0: 57.80, teaser: true, repoName: 'stickman-claude-vs-codex' });
+      if (t >= fadeStart) {
+        fx.fade = Math.max(fx.fade, M3.E.inCubic(M3.inv(fadeStart, endMax, t)));
       }
       return { cam: null, env: { domainMix: 0, storm: 0, flashAmt: 0 }, focusScreenPt: { x: 960, y: 540 } };
     }
