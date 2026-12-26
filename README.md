@@ -15,18 +15,24 @@
 
 ---
 
-## 🎬 完整成片演示
+## 🎬 完整成片演示（有声可播）
 
-<!-- VIDEO_EMBED_SLOT -->
+https://github.com/user-attachments/assets/a504dd59-d90c-4ca8-84b0-08d4bb9a919d
+
 <div align="center">
-  <img src="docs/preview.gif" alt="Claude Code VS Codex 精彩高燃片段预览" width="100%" />
-  <br />
   <sub>
-    🎬 <b>高清无损原片（1920×1080 · 30 fps · 48 kHz 立体声 · 100 MB）</b>：前往
+    🔊 点击上方播放器直接观看完整 60 秒有声成片 · 下载 <b>1920×1080 无损原片（100 MB · 13.6 Mbps · 48 kHz 立体声）</b> 请前往
     <a href="https://github.com/AurFishX/stickman-claude-vs-codex/releases/tag/v1.0.0"><b>Releases v1.0.0</b></a>
-    下载观看
   </sub>
 </div>
+
+<details>
+<summary>🎞️ 展开查看轻量动图精选预览（GIF）</summary>
+<br />
+<div align="center">
+  <img src="docs/preview.gif" alt="Claude Code VS Codex 精彩高燃片段预览" width="100%" />
+</div>
+</details>
 
 ---
 
