@@ -679,5 +679,58 @@
     return { cam, env, focusScreenPt };
   }
 
-  root.CHOREO_ACT1 = { render, claudeFn, codexFn, clone1Fn, sp1Fn };
+  // --------------------------------------------------------------------------
+  // V8 VIRAL 3-SECOND HOOK OPENER: Low Heroic Standoff + Diegetic Faction Labels
+  // (0.000–0.867s -> cuts directly into Crimson Eye -> Cyan Eye -> Split -> 2.77s Clash!)
+  // --------------------------------------------------------------------------
+  function renderHeroStandoff(t, dur, C) {
+    const u = M3.clamp(t / dur, 0, 1);
+    const at = M3.lerp(0.85, 1.78, u);
+    const e = M3.E.outCubic(u);
+
+    const cam = CAM3D.shake(CAM3D.make({
+      pos: [
+        M3.lerp(1.2, -1.3, e),
+        M3.lerp(1.38, 1.56, e) + Math.sin(u * Math.PI) * 0.12,
+        M3.lerp(15.2, 12.6, e),
+      ],
+      target: [M3.lerp(0.0, -0.2, e), 1.32, 0.0],
+      fov: M3.lerp(52, 50, e),
+      roll: M3.lerp(-0.038, 0.025, e),
+    }), t, 0.14 * (1 - u * 0.5) + 0.06, 71);
+
+    const env = { domainMix: 0.06 * (1 - u), storm: 0.40 + 0.12 * u, flashAmt: 0 };
+    ARENA3D.drawSkyAndMountains(C, cam, at, env);
+    ARENA3D.drawPlateau(C, cam, at, env, []);
+
+    POSES3D.renderSceneActors(C, cam, [
+      { id: 'claude', fn: claudeFn },
+      { id: 'codex',  fn: codexFn  },
+    ], at);
+
+    VFX3D.shockRing(C, cam, [-6.75, 0.14, 0.40], [0, 1, 0], u, 0.00, {
+      color: '#ff421c', r0: 0.4, r1: 5.0, dur: 0.58, width: 10,
+    });
+    VFX3D.shockRing(C, cam, [6.75, 0.14, -0.40], [0, 1, 0], u, 0.03, {
+      color: '#28e0ff', r0: 0.4, r1: 5.0, dur: 0.58, width: 10,
+    });
+    VFX3D.burstSparks(C, cam, [-6.65, 1.25, 0.40], u, 0.00, {
+      color: '#ff4a20', coreColor: '#fff5de', count: 24, speed: 9.5, dur: 0.60, seed: 901,
+    });
+    VFX3D.burstSparks(C, cam, [6.65, 1.35, -0.40], u, 0.02, {
+      color: '#28e0ff', coreColor: '#e8ffff', count: 24, speed: 9.5, dur: 0.60, seed: 902,
+    });
+
+    if (VFX3D.fighterNameplates) VFX3D.fighterNameplates(C, t, dur);
+
+    return {
+      rblur: 0.0, rblurCenter: [0.5, 0.5], chroma: 0.003, invert: 0.0,
+      flash: u < 0.06 ? (1 - u / 0.06) * 0.16 : 0.0,
+      hitColor: [1.0, 0.32, 0.12], impactMode: null, grain: 0.020,
+      fade: 0.0, fadeWhite: 0.0, contrast: 1.10, sat: 1.13,
+      tint: [1.01, 1.00, 0.99], glowGain: 1.26, vignette: 0.27, uiAlpha: 1.0,
+    };
+  }
+
+  root.CHOREO_ACT1 = { render, renderHeroStandoff, claudeFn, codexFn, clone1Fn, sp1Fn };
 })(typeof window !== 'undefined' ? window : globalThis);

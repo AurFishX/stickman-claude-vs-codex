@@ -3605,6 +3605,202 @@ const VFX3D = (() => {
     }
   }
 
+  // ==========================================================================
+  //  16. VFX3D.fighterNameplates(C, t, dur)
+  //      Opening Hook Diegetic Faction Identity:
+  //      Left: CLAUDE CODE / › Agent()  |  VS  |  Right: [ CODEX ] / [ spawn_agent() ]
+  // ==========================================================================
+  function fighterNameplates(C, t, dur) {
+    const fg = C.fg;
+    const glowF = C.glowF;
+    if (!fg || t < 0 || t > dur) return;
+
+    const uIn = outExpo(clamp(t / 0.12, 0, 1));
+    const uOut = outCubic(clamp((dur - t) / 0.09, 0, 1));
+    const env = Math.min(uIn, uOut);
+    if (env <= 0.01) return;
+
+    const topY = 228;
+    const lx = 395 + lerp(-52, 0, uIn);
+    const rx = 1525 + lerp(52, 0, uIn);
+
+    // LEFT: CLAUDE CODE + › Agent()
+    fg.save();
+    fg.translate(lx, topY + 8);
+    fg.scale(1, 0.36);
+    const hl = fg.createRadialGradient(0, 0, 22, 0, 0, 260);
+    hl.addColorStop(0, `rgba(6, 7, 12, ${(0.34 * env).toFixed(4)})`);
+    hl.addColorStop(1, 'rgba(6, 7, 12, 0)');
+    fg.fillStyle = hl;
+    fg.beginPath();
+    fg.arc(0, 0, 260, 0, TAU);
+    fg.fill();
+    fg.restore();
+
+    const drawClaude = (ctx, isGlow) => {
+      ctx.save();
+      ctx.globalAlpha = isGlow ? env * 0.50 : env;
+      ctx.font = 'italic 900 56px "Impact", "Arial Black", "Helvetica Neue", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      if (isGlow) {
+        ctx.strokeStyle = '#ff3814';
+        ctx.lineWidth = 10;
+        ctx.strokeText('CLAUDE CODE', lx, topY);
+      } else {
+        ctx.strokeStyle = '#07050a';
+        ctx.lineWidth = 9.5;
+        ctx.strokeText('CLAUDE CODE', lx, topY);
+        const g = ctx.createLinearGradient(lx, topY - 26, lx, topY + 26);
+        g.addColorStop(0.0, '#ffffff');
+        g.addColorStop(0.65, '#ffe4d4');
+        g.addColorStop(1.0, '#ff8652');
+        ctx.fillStyle = g;
+        ctx.fillText('CLAUDE CODE', lx, topY);
+      }
+      ctx.restore();
+    };
+    if (glowF) drawClaude(glowF, true);
+    drawClaude(fg, false);
+
+    const slashW = lerp(0, 210, uIn);
+    const drawSlash = (ctx, th, col, a) => {
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(lx - 185, topY + 34 - th * 0.5);
+      ctx.lineTo(lx - 185 + slashW * 1.85, topY + 29);
+      ctx.lineTo(lx - 175, topY + 34 + th * 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+    drawSlash(fg, 5.2, '#07050a', env * 0.9);
+    drawSlash(fg, 3.0, '#ff4818', env * 0.98);
+    if (glowF) drawSlash(glowF, 5.5, '#ff3814', env * 0.65);
+
+    fg.save();
+    fg.globalAlpha = env * 0.92;
+    fg.font = 'italic 700 21px "SF Mono", "JetBrains Mono", "Menlo", monospace';
+    fg.textAlign = 'center';
+    fg.textBaseline = 'middle';
+    fg.lineJoin = 'round';
+    fg.strokeStyle = '#06050a';
+    fg.lineWidth = 4.6;
+    fg.strokeText('› Agent()', lx - 6, topY + 56);
+    fg.fillStyle = '#ff9868';
+    fg.fillText('› Agent()', lx - 6, topY + 56);
+    fg.restore();
+
+    // RIGHT: [ CODEX ] + [ spawn_agent() ]
+    fg.save();
+    fg.translate(rx, topY + 8);
+    fg.scale(1, 0.36);
+    const hr = fg.createRadialGradient(0, 0, 22, 0, 0, 230);
+    hr.addColorStop(0, `rgba(4, 10, 20, ${(0.34 * env).toFixed(4)})`);
+    hr.addColorStop(1, 'rgba(4, 10, 20, 0)');
+    fg.fillStyle = hr;
+    fg.beginPath();
+    fg.arc(0, 0, 230, 0, TAU);
+    fg.fill();
+    fg.restore();
+
+    const bx = 132 * uIn;
+    const by = 34;
+    const arm = 16;
+    const drawBr = (ctx, lw, col, a) => {
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(rx - bx + arm, topY - by);
+      ctx.lineTo(rx - bx, topY - by);
+      ctx.lineTo(rx - bx, topY + by);
+      ctx.lineTo(rx - bx + arm, topY + by);
+      ctx.moveTo(rx + bx - arm, topY - by);
+      ctx.lineTo(rx + bx, topY - by);
+      ctx.lineTo(rx + bx, topY + by);
+      ctx.lineTo(rx + bx - arm, topY + by);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawBr(fg, 5.2, '#040914', env * 0.88);
+    drawBr(fg, 2.2, '#5cf0ff', env * 0.96);
+    if (glowF) drawBr(glowF, 4.6, '#28e0ff', env * 0.65);
+
+    const drawCodex = (ctx, isGlow) => {
+      ctx.save();
+      ctx.globalAlpha = isGlow ? env * 0.50 : env;
+      ctx.font = '900 56px "Impact", "Arial Black", "Helvetica Neue", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      if (isGlow) {
+        ctx.strokeStyle = '#28e0ff';
+        ctx.lineWidth = 10;
+        ctx.strokeText('CODEX', rx, topY);
+      } else {
+        ctx.strokeStyle = '#040914';
+        ctx.lineWidth = 9.5;
+        ctx.strokeText('CODEX', rx, topY);
+        const g = ctx.createLinearGradient(rx, topY - 26, rx, topY + 26);
+        g.addColorStop(0.0, '#ffffff');
+        g.addColorStop(0.65, '#dafbff');
+        g.addColorStop(1.0, '#4beaff');
+        ctx.fillStyle = g;
+        ctx.fillText('CODEX', rx, topY);
+      }
+      ctx.restore();
+    };
+    if (glowF) drawCodex(glowF, true);
+    drawCodex(fg, false);
+
+    fg.save();
+    fg.globalAlpha = env * 0.92;
+    fg.font = '700 21px "SF Mono", "JetBrains Mono", "Menlo", monospace';
+    fg.textAlign = 'center';
+    fg.textBaseline = 'middle';
+    fg.lineJoin = 'round';
+    fg.strokeStyle = '#040914';
+    fg.lineWidth = 4.6;
+    fg.strokeText('[ spawn_agent() ]', rx, topY + 56);
+    fg.fillStyle = '#74f2ff';
+    fg.fillText('[ spawn_agent() ]', rx, topY + 56);
+    fg.restore();
+
+    // CENTER VS
+    const vPop = outExpo(clamp((t - 0.04) / 0.13, 0, 1));
+    if (vPop > 0.02) {
+      const drawVS = (ctx, isGlow) => {
+        ctx.save();
+        ctx.translate(960, topY);
+        ctx.scale(lerp(1.4, 1.0, vPop), lerp(1.4, 1.0, vPop));
+        ctx.globalAlpha = isGlow ? env * 0.55 : env;
+        ctx.font = 'italic 900 42px "Impact", "Arial Black", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        if (isGlow) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 8;
+          ctx.strokeText('VS', 0, 0);
+        } else {
+          ctx.strokeStyle = '#05070e';
+          ctx.lineWidth = 9;
+          ctx.strokeText('VS', 0, 0);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('VS', 0, 0);
+        }
+        ctx.restore();
+      };
+      if (glowF) drawVS(glowF, true);
+      drawVS(fg, false);
+    }
+  }
+
   return {
     slashRibbon,
     shockRing,
@@ -3623,6 +3819,7 @@ const VFX3D = (() => {
     splitSlashDivider,
     titleSmash,
     skillCallout,
+    fighterNameplates,
   };
 })();
 if (typeof globalThis !== 'undefined') globalThis.VFX3D = VFX3D;
